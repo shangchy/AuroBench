@@ -20,8 +20,9 @@ def make_llm(model: str = "qwen2.5:7b") -> ChatOpenAI:
 async def main():
     agent = Agent(
         task="打开 https://example.com 并告诉我页面标题",
-        llm=make_llm("qwen2.5:1.5b"),
+        llm=make_llm("qwen2.5:7b"),
         browser=Browser("chromium", headless=True),
+        judge=False,
     )
     result = await agent.run(max_steps=5)
     print(result)
