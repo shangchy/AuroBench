@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Card, Col, Form, Input, Row, Select, Table, Tag, message } from 'antd'
+import { Button, Card, Col, Form, Row, Select, Table, Tag, message } from 'antd'
 import client from '../api/client'
+import { useI18n } from '../i18n'
 
 export default function Permissions() {
+  const { t } = useI18n()
   const [roles, setRoles] = useState<any[]>([])
   const [permissions, setPermissions] = useState<any[]>([])
   const [selected, setSelected] = useState<any>(null)
@@ -24,7 +26,7 @@ export default function Permissions() {
       code: selected.code,
       permission_codes: selected.permissions,
     })
-    message.success('已保存')
+    message.success(t('permissions.saved'))
     load()
   }
 
@@ -33,15 +35,15 @@ export default function Permissions() {
   return (
     <Row gutter={16}>
       <Col span={6}>
-        <Card title="角色列表">
+        <Card title={t('permissions.roleList')}>
           <Table
             rowKey="id"
             size="small"
             pagination={false}
             dataSource={roles}
             columns={[
-              { title: '角色', dataIndex: 'name' },
-              { title: '编码', dataIndex: 'code', render: (c) => <Tag>{c}</Tag> },
+              { title: t('permissions.role'), dataIndex: 'name' },
+              { title: t('permissions.code'), dataIndex: 'code', render: (c) => <Tag>{c}</Tag> },
             ]}
             onRow={(r) => ({ onClick: () => setSelected(r), style: { cursor: 'pointer' } })}
             rowClassName={(r) => (selected?.id === r.id ? 'ant-table-row-selected' : '')}
@@ -49,7 +51,7 @@ export default function Permissions() {
         </Card>
       </Col>
       <Col span={18}>
-        <Card title={selected ? `权限配置 — ${selected.name}` : '请选择角色'}>
+        <Card title={selected ? `${t('permissions.configTitle')} — ${selected.name}` : t('permissions.selectRole')}>
           {selected && (
             <>
               {modules.map((m) => (
@@ -68,8 +70,9 @@ export default function Permissions() {
                   />
                 </Form.Item>
               ))}
-              <Input type="hidden" />
-              <button onClick={onSave} style={{ marginTop: 8 }}>保存</button>
+              <Button type="primary" onClick={onSave} style={{ marginTop: 8 }}>
+                {t('common.save')}
+              </Button>
             </>
           )}
         </Card>

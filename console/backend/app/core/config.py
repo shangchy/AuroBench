@@ -18,6 +18,15 @@ class Settings(BaseSettings):
     LITELLM_BASE_URL: str = "http://localhost:4000/v1"
     LITELLM_MASTER_KEY: str = "sk-local-eval"
 
+    OLLAMA_URL: str = "http://localhost:11434"
+    EVAL_GEN_TEMPERATURE: float = 0.2
+    EVAL_GEN_TOP_P: float = 0.9
+    EVAL_GEN_NUM_PREDICT: int = 384
+    EVAL_JUDGE_NUM_PREDICT: int = 128
+    EVAL_TIMEOUT_SECONDS: int = 900
+
+    EVIDENCE_DIR: str = "./evidence"
+
     class Config:
         env_file = ".env"
         extra = "ignore"

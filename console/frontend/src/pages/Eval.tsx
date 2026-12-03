@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { Button, Modal, Space, Table, Tag, message } from 'antd'
 import { PlayCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import client from '../api/client'
+import { useI18n } from '../i18n'
 
 export default function Eval() {
+  const { t } = useI18n()
   const [data, setData] = useState<any[]>([])
   const [open, setOpen] = useState(false)
 
@@ -18,16 +20,16 @@ export default function Eval() {
 
   const onCreate = async () => {
     await client.post('/eval/tasks', { type: 'scripts-eval' })
-    message.success('任务已创建')
+    message.success(t('common.success'))
     setOpen(false)
     load()
   }
 
   const onRun = async (id: number) => {
-    message.loading('任务执行中，耗时较长…', 0)
+    message.loading(t('evalStatus.running'), 0)
     await client.post(`/eval/tasks/${id}/run`)
     message.destroy()
-    message.success('任务执行完成')
+    message.success(t('evalStatus.completed'))
     load()
   }
 
@@ -38,21 +40,27 @@ export default function Eval() {
     failed: 'error',
   }
 
+  const statusLabel = (s: string) => {
+    const key = `evalStatus.${s}`
+    const v = t(key)
+    return v === key ? s : v
+  }
+
   const columns = [
     { title: 'ID', dataIndex: 'id', width: 60 },
-    { title: '类型', dataIndex: 'type' },
+    { title: t('common.actions') + ' type', dataIndex: 'type' },
     {
-      title: '状态',
+      title: t('common.status'),
       dataIndex: 'status',
-      render: (s: string) => <Tag color={statusColor[s]}>{s}</Tag>,
+      render: (s: string) => <Tag color={statusColor[s]}>{statusLabel(s)}</Tag>,
     },
-    { title: '进度', dataIndex: 'progress', render: (p: number) => `${p}%` },
-    { title: '结果路径', dataIndex: 'result_path' },
+    { title: 'Progress', dataIndex: 'progress', render: (p: number) => `${p}%` },
+    { title: 'Result', dataIndex: 'result_path' },
     {
-      title: '操作',
+      title: t('common.actions'),
       render: (_: any, r: any) => (
         <Button size="small" icon={<PlayCircleOutlined />} onClick={() => onRun(r.id)}>
-          运行
+          {t('common.run')}
         </Button>
       ),
     },
@@ -62,12 +70,12 @@ export default function Eval() {
     <div>
       <Space style={{ marginBottom: 16 }}>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
-          新建任务
+          {t('common.create')}
         </Button>
       </Space>
       <Table rowKey="id" columns={columns} dataSource={data} />
-      <Modal title="新建评测任务" open={open} onOk={onCreate} onCancel={() => setOpen(false)}>
-        将创建 scripts-eval 类型的评测任务，运行后触发本地 8 模型评测。
+      <Modal title={t('common.create')} open={open} onOk={onCreate} onCancel={() => setOpen(false)}>
+        scripts-eval
       </Modal>
     </div>
   )

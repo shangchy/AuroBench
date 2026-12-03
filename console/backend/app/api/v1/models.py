@@ -7,23 +7,39 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.deps import get_current_user, require_permission
 from app.db import get_db
-from app.models import ModelConfig
+from app.models import ModelConfig, User
 
 router = APIRouter()
 
 
 class ModelCreate(BaseModel):
     name: str
+    model_id: str | None = None
     backend: str = "ollama_chat"
+    api_base: str
+    input_price: float = 0.0
+    output_price: float = 0.0
+
+
+class ModelUpdate(BaseModel):
+    name: str | None = None
+    model_id: str | None = None
+    backend: str | None = None
     api_base: str | None = None
+    status: bool | None = None
+    input_price: float | None = None
+    output_price: float | None = None
 
 
 class ModelOut(BaseModel):
     id: int
     name: str
+    model_id: str | None
     backend: str
     api_base: str | None
     status: bool
+    input_price: float
+    output_price: float
 
     class Config:
         from_attributes = True
@@ -44,8 +60,47 @@ def create_model(
 ):
     if db.query(ModelConfig).filter(ModelConfig.name == body.name).first():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="模型已存在")
-    model = ModelConfig(name=body.name, backend=body.backend, api_base=body.api_base)
+    model = ModelConfig(
+        name=body.name,
+        model_id=body.model_id,
+        backend=body.backend,
+        api_base=body.api_base,
+        input_price=body.input_price,
+        output_price=body.output_price,
+    )
     db.add(model)
+    db.commit()
+    db.refresh(model)
+    return model
+
+
+@router.put("/{model_id}", response_model=ModelOut)
+def update_model(
+    model_id: int,
+    body: ModelUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission("model:update")),
+):
+    model = db.get(ModelConfig, model_id)
+    if not model:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="模型不存在")
+    if body.name is not None:
+        dup = db.query(ModelConfig).filter(ModelConfig.name == body.name, ModelConfig.id != model_id).first()
+        if dup:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="模型名已存在")
+        model.name = body.name
+    if body.backend is not None:
+        model.backend = body.backend
+    if body.model_id is not None:
+        model.model_id = body.model_id
+    if body.api_base is not None:
+        model.api_base = body.api_base
+    if body.status is not None:
+        model.status = body.status
+    if body.input_price is not None:
+        model.input_price = body.input_price
+    if body.output_price is not None:
+        model.output_price = body.output_price
     db.commit()
     db.refresh(model)
     return model

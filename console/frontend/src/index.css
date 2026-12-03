@@ -1,0 +1,157 @@
+/* 主题变量 */
+:root {
+  --bg-body: #f0f2f5;
+  --bg-container: #fff;
+  --bg-header: #fff;
+  --text-primary: #1f1f1f;
+}
+[data-theme='dark'] {
+  --bg-body: #141414;
+  --bg-container: #1f1f1f;
+  --bg-header: #1f1f1f;
+  --text-primary: rgba(255, 255, 255, 0.85);
+}
+
+/* 页面切换淡入动画 */
+.page-fade {
+  animation: pageFadeIn 0.32s cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 图表入场动画 */
+.chart-enter {
+  animation: chartEnter 0.5s cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes chartEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 统计卡片入场（错峰） */
+.stat-card {
+  animation: chartEnter 0.5s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* 侧边栏平滑折叠 */
+.ant-layout-sider {
+  transition: all 0.25s cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+/* Logo 文字折叠过渡 */
+.sider-logo-text {
+  transition: opacity 0.2s ease, max-width 0.25s ease;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 一级菜单项 & 子菜单标题：左对齐 logo（16px）+ 平滑过渡 */
+.aurbench-sider .ant-menu > .ant-menu-item,
+.aurbench-sider .ant-menu > .ant-menu-submenu > .ant-menu-submenu-title {
+  margin: 4px 0 !important;
+  padding-inline-start: 16px !important;
+  border-radius: 8px !important;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.15s ease !important;
+}
+.aurbench-sider .ant-menu-dark.ant-menu-inline .ant-menu-item-selected {
+  background: linear-gradient(90deg, #4F46E5, #6366F1) !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+}
+.aurbench-sider .ant-menu-dark .ant-menu-item:hover,
+.aurbench-sider .ant-menu-dark .ant-menu-submenu-title:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+.aurbench-sider .ant-menu-dark .ant-menu-item:active {
+  transform: scale(0.97);
+}
+
+/* 展开态：图标与文字间距 */
+.aurbench-sider .ant-menu > .ant-menu-item .ant-menu-item-icon,
+.aurbench-sider .ant-menu > .ant-menu-submenu > .ant-menu-submenu-title .ant-menu-item-icon {
+  margin-inline-end: 12px !important;
+}
+
+/* 折叠态：无图标间距 */
+.aurbench-sider.ant-layout-sider-collapsed .ant-menu-item-icon {
+  margin-inline-end: 0 !important;
+}
+
+/* 折叠态：图标居中（36px 图标在 80px 侧边栏居中）+ 彻底隐藏文字 */
+.aurbench-sider.ant-layout-sider-collapsed .ant-menu > .ant-menu-item,
+.aurbench-sider.ant-layout-sider-collapsed .ant-menu > .ant-menu-submenu > .ant-menu-submenu-title {
+  padding-inline: calc(50% - 18px) !important;
+}
+.aurbench-sider.ant-layout-sider-collapsed .ant-menu-title-content {
+  display: none !important;
+}
+
+/* 二级菜单：相对一级缩进，无图标 */
+.aurbench-sider .ant-menu-sub .ant-menu-item {
+  padding-inline-start: 52px !important;
+  margin: 4px 0 !important;
+  border-radius: 8px !important;
+}
+
+/* 卡片悬浮提升 */
+.ant-card,
+.stat-card,
+.chart-card {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.ant-card:hover,
+.stat-card:hover,
+.chart-card:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+/* 表格行悬浮 */
+.ant-table-tbody > tr {
+  transition: background-color 0.2s ease;
+}
+
+/* 按钮过渡 */
+.ant-btn {
+  transition: all 0.2s ease;
+}
+
+/* 弹窗/抽屉入场 */
+.ant-modal-content,
+.ant-drawer-content {
+  transition: all 0.25s ease;
+}
+
+/* 登录页 */
+.login-card {
+  animation: loginCardIn 0.55s cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes loginCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.login-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}

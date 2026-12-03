@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Badge, Card, Col, Descriptions, Row, Table, Tag } from 'antd'
+import { Badge, Card, Col, Descriptions, Row, Table } from 'antd'
 import client from '../api/client'
+import { useI18n } from '../i18n'
 
 export default function Mcp() {
+  const { t } = useI18n()
   const [status, setStatus] = useState<any>(null)
   const [tools, setTools] = useState<any[]>([])
 
@@ -12,25 +14,28 @@ export default function Mcp() {
   }, [])
 
   const columns = [
-    { title: '工具名', dataIndex: 'name' },
-    { title: '说明', dataIndex: 'description' },
+    { title: t('mcp.toolName'), dataIndex: 'name' },
+    { title: t('mcp.description'), dataIndex: 'description' },
   ]
 
   return (
     <div>
       <Row gutter={16}>
         <Col span={8}>
-          <Card title="MCP Server 状态">
+          <Card title={t('mcp.serverStatus')}>
             <Descriptions column={1}>
-              <Descriptions.Item label="运行状态">
-                <Badge status={status?.running ? 'success' : 'error'} text={status?.running ? '运行中' : '已停止'} />
+              <Descriptions.Item label={t('mcp.runningStatus')}>
+                <Badge
+                  status={status?.running ? 'success' : 'error'}
+                  text={status?.running ? t('mcp.running') : t('mcp.stopped')}
+                />
               </Descriptions.Item>
-              <Descriptions.Item label="端点">{status?.endpoint || '-'}</Descriptions.Item>
+              <Descriptions.Item label={t('mcp.endpoint')}>{status?.endpoint || '-'}</Descriptions.Item>
             </Descriptions>
           </Card>
         </Col>
         <Col span={16}>
-          <Card title="MCP 工具">
+          <Card title={t('mcp.tools')}>
             <Table rowKey="name" columns={columns} dataSource={tools} pagination={false} />
           </Card>
         </Col>

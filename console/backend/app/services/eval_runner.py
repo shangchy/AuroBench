@@ -1,0 +1,880 @@
+# -*- coding: utf-8 -*-
+import json
+import math
+import os
+import re
+import subprocess
+import tempfile
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+import httpx
+
+from app.core.config import settings
+
+DEFAULT_TEMPLATE = """你是一名严格的评测裁判。请根据题目要求和参考答案要点，从以下维度评估模型回答的质量。
+
+【题目】
+{prompt}
+
+【参考答案要点】
+{hints}
+
+【模型回答】
+{answer}
+
+【评分维度】
+{criteria}
+
+请对每个维度给出 1 到 5 的整数评分（5=完全正确且优质，4=基本正确，3=部分正确，2=大部分错误，1=完全错误），并附一句简短理由。
+请严格按以下格式输出，不要输出其他内容：
+{dim_output}
+理由：<一句话>
+"""
+
+DEFAULT_DIMENSIONS = [
+    {"code": "correctness", "name": "正确性", "weight": 0.4, "description": "回答是否准确命中答案要点"},
+    {"code": "completeness", "name": "完整性", "weight": 0.3, "description": "是否完整覆盖所有要点"},
+    {"code": "fluency", "name": "流畅性", "weight": 0.15, "description": "表达是否自然流畅、通顺"},
+    {"code": "format", "name": "格式遵循", "weight": 0.15, "description": "是否遵循题目要求的输出格式"},
+]
+
+
+def _clean(text: str) -> str:
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+
+
+def _generate_ollama(client: httpx.Client, model: str, prompt: str, params: dict[str, Any], api_base: str | None) -> tuple[str, dict[str, Any]]:
+    url = f"{api_base or settings.OLLAMA_URL}/api/generate"
+    payload = dict(params)
+    payload["model"] = model
+    payload["prompt"] = prompt
+    payload["stream"] = False
+    if "r1" in model:
+        payload["think"] = False
+    t0 = time.time()
+    resp = client.post(url, json=payload, timeout=settings.EVAL_TIMEOUT_SECONDS)
+    if resp.status_code >= 400 and "r1" in model:
+        payload.pop("think", None)
+        resp = client.post(url, json=payload, timeout=settings.EVAL_TIMEOUT_SECONDS)
+    resp.raise_for_status()
+    latency_ms = round((time.time() - t0) * 1000)
+    data = resp.json()
+    meta = {
+        "latency_ms": latency_ms,
+        "tokens_in": int(data.get("prompt_eval_count") or 0),
+        "tokens_out": int(data.get("eval_count") or 0),
+    }
+    return _clean(data.get("response", "")), meta
+
+
+def _generate_openai(client: httpx.Client, model: str, prompt: str, params: dict[str, Any], api_base: str, api_key: str | None) -> tuple[str, dict[str, Any]]:
+    url = f"{api_base.rstrip('/')}/chat/completions"
+    headers = {"Authorization": f"Bearer {api_key or settings.LITELLM_MASTER_KEY}"}
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": params.get("num_predict"),
+        "temperature": params.get("temperature"),
+    }
+    t0 = time.time()
+    resp = client.post(url, json=payload, headers=headers, timeout=settings.EVAL_TIMEOUT_SECONDS)
+    resp.raise_for_status()
+    latency_ms = round((time.time() - t0) * 1000)
+    data = resp.json()
+    usage = data.get("usage") or {}
+    meta = {
+        "latency_ms": latency_ms,
+        "tokens_in": int(usage.get("prompt_tokens") or 0),
+        "tokens_out": int(usage.get("completion_tokens") or 0),
+    }
+    choices = data.get("choices") or []
+    text = choices[0]["message"]["content"] if choices else ""
+    return _clean(text), meta
+
+
+OPENAI_BACKENDS = {"openai", "openai_chat", "litellm", "saas", "vllm"}
+
+
+def _generate(client: httpx.Client, model: str, prompt: str, params: dict[str, Any], cfg: dict[str, Any] | None = None) -> tuple[str, dict[str, Any]]:
+    cfg = cfg or {}
+    backend = cfg.get("backend") or "ollama_chat"
+    api_base = cfg.get("api_base") or None
+    model_id = cfg.get("model_id") or model
+    if backend in OPENAI_BACKENDS and api_base:
+        return _generate_openai(client, model_id, prompt, params, api_base, cfg.get("api_key"))
+    return _generate_ollama(client, model_id, prompt, params, api_base)
+
+
+def _rule_score(q: dict[str, Any], answer: str) -> float | None:
+    hints = q.get("hints", [])
+    if not hints:
+        return None
+    a = answer.lower()
+    hit = sum(1 for h in hints if str(h).lower() in a)
+    return round(hit / len(hints) * 100, 1)
+
+
+def _render(template: str, **vals: Any) -> str:
+    for k, v in vals.items():
+        template = template.replace("{" + k + "}", str(v))
+    return template
+
+
+def _normalize_criteria(criteria: dict[str, Any] | None) -> dict[str, Any]:
+    if not criteria:
+        return {"dimensions": list(DEFAULT_DIMENSIONS), "template": DEFAULT_TEMPLATE}
+    dims = criteria.get("dimensions") or list(DEFAULT_DIMENSIONS)
+    template = criteria.get("template") or DEFAULT_TEMPLATE
+    return {"dimensions": dims, "template": template}
+
+
+def _build_judge_prompt(criteria: dict[str, Any], q: dict[str, Any], answer: str) -> str:
+    dims = criteria["dimensions"]
+    criteria_text = "\n".join(f"- {d['name']}：{d['description']}" for d in dims)
+    dim_output = "\n".join(f"{d['name']}：<1-5>" for d in dims)
+    return _render(
+        criteria["template"],
+        prompt=q["prompt"],
+        hints="、".join(str(h) for h in q.get("hints", [])),
+        answer=answer[:1500],
+        criteria=criteria_text,
+        dim_output=dim_output,
+    )
+
+
+def _judge_score(
+    client: httpx.Client,
+    judge_model: str,
+    q: dict[str, Any],
+    answer: str,
+    criteria: dict[str, Any],
+    judge_cfg: dict[str, Any] | None = None,
+) -> tuple[float, dict[str, int], str]:
+    dims = criteria["dimensions"]
+    prompt = _build_judge_prompt(criteria, q, answer)
+    judge_params = {"temperature": 0.0, "num_predict": settings.EVAL_JUDGE_NUM_PREDICT}
+    try:
+        text, _ = _generate(client, judge_model, prompt, judge_params, judge_cfg)
+    except Exception as e:  # noqa: BLE001
+        return 3.0, {}, f"judge error: {e}"
+
+    if not dims:
+        m = re.search(r"分数\s*[:：]\s*([1-5])", text)
+        if not m:
+            m = re.search(r"([1-5])", text)
+        return float(int(m.group(1)) if m else 3), {}, text.strip()
+
+    scores: dict[str, int] = {}
+    for d in dims:
+        m = re.search(rf"{re.escape(str(d['name']))}\s*[:：]\s*([1-5])", text)
+        scores[str(d["code"])] = int(m.group(1)) if m else 3
+
+    total_w = sum(float(d.get("weight", 0)) for d in dims)
+    if total_w > 0:
+        weighted = sum(float(d.get("weight", 0)) * scores.get(str(d["code"]), 3) for d in dims) / total_w
+    else:
+        weighted = sum(scores.values()) / len(scores) if scores else 3.0
+    weighted = round(weighted, 2)
+
+    reason_m = re.search(r"理由\s*[:：]\s*(.+)", text)
+    reason = reason_m.group(1).strip() if reason_m else text.strip()
+    return weighted, scores, reason
+
+
+def _total(rule: float | None, judge: float) -> float:
+    if rule is None:
+        return round(judge * 20, 1)
+    return round(0.5 * rule + 0.5 * judge * 20, 1)
+
+
+def run_evaluation(
+    questions: list[dict[str, Any]],
+    models: list[str],
+    judge_model: str,
+    criteria: dict[str, Any] | None = None,
+    model_configs: dict[str, dict[str, Any]] | None = None,
+    progress_cb: Any = None,
+) -> dict[str, Any]:
+    crit = _normalize_criteria(criteria)
+    configs = model_configs or {}
+    gen_params = {
+        "temperature": settings.EVAL_GEN_TEMPERATURE,
+        "top_p": settings.EVAL_GEN_TOP_P,
+        "num_predict": settings.EVAL_GEN_NUM_PREDICT,
+    }
+    total = len(models) * len(questions)
+    done = 0
+    items: list[dict[str, Any]] = []
+    with httpx.Client(timeout=settings.EVAL_TIMEOUT_SECONDS) as client:
+        for model in models:
+            for q in questions:
+                qid = q["id"]
+                dimension = q.get("dimension", "general")
+                try:
+                    answer, meta = _generate(client, model, q["prompt"], gen_params, configs.get(model))
+                    rule = _rule_score(q, answer)
+                    judge, judge_scores, reason = _judge_score(client, judge_model, q, answer, crit, configs.get(judge_model))
+                    items.append(
+                        {
+                            "model": model,
+                            "qid": qid,
+                            "dimension": dimension,
+                            "rule": rule,
+                            "judge": judge,
+                            "judge_scores": judge_scores,
+                            "judge_reason": reason,
+                            "total": _total(rule, judge),
+                            "answer": answer[:500],
+                            "latency_ms": meta["latency_ms"],
+                            "tokens_in": meta["tokens_in"],
+                            "tokens_out": meta["tokens_out"],
+                        }
+                    )
+                except Exception as e:  # noqa: BLE001
+                    items.append(
+                        {
+                            "model": model,
+                            "qid": qid,
+                            "dimension": dimension,
+                            "rule": None,
+                            "judge": None,
+                            "judge_scores": {},
+                            "judge_reason": "",
+                            "total": None,
+                            "answer": "",
+                            "latency_ms": 0,
+                            "tokens_in": 0,
+                            "tokens_out": 0,
+                            "error": str(e),
+                        }
+                    )
+                done += 1
+                if progress_cb:
+                    progress_cb(done, total)
+
+    ranking: list[dict[str, Any]] = []
+    model_avg: dict[str, list[float]] = {}
+    for it in items:
+        if it["total"] is not None:
+            model_avg.setdefault(it["model"], []).append(it["total"])
+    for model, vals in sorted(model_avg.items(), key=lambda kv: -sum(kv[1]) / len(kv[1])):
+        ranking.append({"model": model, "average": round(sum(vals) / len(vals), 1)})
+
+    dim_map: dict[str, list[float]] = {}
+    for it in items:
+        if it["total"] is not None:
+            dim_map.setdefault(it["dimension"], []).append(it["total"])
+    dim_avg = {d: round(sum(v) / len(v), 1) for d, v in dim_map.items()}
+
+    perf: list[dict[str, Any]] = []
+    perf_map: dict[str, dict[str, Any]] = {}
+    for it in items:
+        p = perf_map.setdefault(it["model"], {"lat": [], "tin": 0, "tout": 0, "err": 0, "n": 0})
+        p["n"] += 1
+        if it.get("error"):
+            p["err"] += 1
+        else:
+            p["lat"].append(it.get("latency_ms") or 0)
+            p["tin"] += it.get("tokens_in") or 0
+            p["tout"] += it.get("tokens_out") or 0
+    for model, p in perf_map.items():
+        lat = p["lat"]
+        avg_lat = round(sum(lat) / len(lat)) if lat else 0
+        pr = configs.get(model, {})
+        in_price = float(pr.get("input_price") or 0)
+        out_price = float(pr.get("output_price") or 0)
+        cost = round(p["tin"] / 1e6 * in_price + p["tout"] / 1e6 * out_price, 6)
+        perf.append(
+            {
+                "model": model,
+                "avg_latency_ms": avg_lat,
+                "tokens_in": p["tin"],
+                "tokens_out": p["tout"],
+                "total_tokens": p["tin"] + p["tout"],
+                "error_count": p["err"],
+                "error_rate": round(p["err"] / p["n"], 4),
+                "cost": cost,
+            }
+        )
+
+    return {
+        "mode": "question",
+        "items": items,
+        "ranking": ranking,
+        "dimensions": dim_avg,
+        "criteria_dimensions": crit["dimensions"],
+        "performance": perf,
+    }
+
+
+def _run_subprocess(cmd: list[str], timeout: int, cwd: str | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    """Windows 下 npm 等 CLI 是 .cmd shim，需 shell=True；强制 UTF-8 解码（opencode 输出 UTF-8）。"""
+    if os.name == "nt" and cmd and not os.path.isabs(str(cmd[0])):
+        return subprocess.run(
+            subprocess.list2cmdline([str(c) for c in cmd]),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=timeout, cwd=cwd, env=env, shell=True,
+        )
+    return subprocess.run(
+        cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=timeout, cwd=cwd, env=env,
+    )
+
+
+def _verify_task(answer: str, task: dict[str, Any]) -> tuple[bool, str, str]:
+    """校验任务输出：规则命中（expected）优先，其次命令校验（verify）。返回 (成功, 失败模式, 详情)。"""
+    expected = task.get("expected") or []
+    if expected:
+        a = answer.lower()
+        hit = sum(1 for e in expected if str(e).lower() in a)
+        ok = hit >= len(expected)
+        return ok, ("" if ok else "intent_misunderstanding"), f"rule {hit}/{len(expected)}"
+
+    verify = task.get("verify") or []
+    if verify:
+        with tempfile.TemporaryDirectory() as tmp:
+            ans_file = os.path.join(tmp, "answer.txt")
+            with open(ans_file, "w", encoding="utf-8") as f:
+                f.write(answer)
+            env = {**os.environ, "ANSWER_FILE": ans_file}
+            timeout = int(task.get("timeout_min", 10) or 10) * 60
+            try:
+                r = _run_subprocess(verify, timeout, cwd=task.get("cwd") or tmp, env=env)
+            except subprocess.TimeoutExpired:
+                return False, "timeout", "verify timeout"
+            except Exception as e:  # noqa: BLE001
+                return False, "tool_misuse", f"verify error: {e}"
+            detail = (r.stdout or "")[:200] + (r.stderr or "")[:200]
+            if r.returncode == 0:
+                return True, "", detail
+            return False, "intent_misunderstanding", detail
+    return False, "format_error", "no verifier configured"
+
+
+def _parse_command_events(stdout: str) -> dict[str, Any]:
+    """尽力解析 opencode --format json 的 NDJSON 事件，提取 steps/tokens/cost/completed。"""
+    steps = 0
+    tokens_in = 0
+    tokens_out = 0
+    cost = 0.0
+    completed = False
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        steps += 1
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
+        if obj.get("type") in ("step_finish", "step-finish") or part.get("type") in ("step_finish", "step-finish"):
+            completed = True
+        for c in (obj.get("cost"), part.get("cost")):
+            if c is not None:
+                try:
+                    cost += float(c)
+                except (TypeError, ValueError):
+                    pass
+        for t in (obj.get("tokens"), obj.get("usage"), part.get("tokens")):
+            if isinstance(t, dict):
+                tokens_in += int(t.get("input") or t.get("prompt_tokens") or 0)
+                tokens_out += int(t.get("output") or t.get("completion_tokens") or 0)
+    return {
+        "steps": steps, "tokens_in": tokens_in, "tokens_out": tokens_out,
+        "cost": cost, "completed": completed,
+    }
+
+
+def _extract_opencode_text(stdout: str) -> str:
+    """从 opencode NDJSON 提取 agent 文本产出（text 事件 + 工具调用摘要）。"""
+    texts: list[str] = []
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
+        if part.get("type") == "text" and part.get("text"):
+            t = str(part["text"]).strip()
+            if not t:
+                continue
+            if t.startswith("{"):
+                try:
+                    tc = json.loads(t)
+                    if isinstance(tc, dict) and tc.get("name"):
+                        texts.append(f"[工具调用: {tc['name']}]")
+                        continue
+                except json.JSONDecodeError:
+                    pass
+            texts.append(t)
+        elif part.get("type") == "tool" and part.get("tool"):
+            texts.append(f"[工具: {part['tool']}]")
+    return "\n".join(texts).strip()
+
+
+def _run_command_task(task: dict[str, Any], model: str) -> dict[str, Any]:
+    """命令式任务：直接执行 command（如 opencode），命令内部自行调用模型。"""
+    cmd = task.get("command") or []
+    prompt = task.get("prompt", "")
+    cmd = [str(c).replace("{prompt}", prompt).replace("{model}", model) for c in cmd]
+    timeout = int(task.get("timeout_min", 10) or 10) * 60
+    t0 = time.time()
+    try:
+        r = _run_subprocess(cmd, timeout)
+    except subprocess.TimeoutExpired:
+        return {
+            "status": "fail", "fail_mode": "timeout", "detail": "command timeout", "output": "",
+            "steps": 0, "tokens_in": 0, "tokens_out": 0, "cost": 0.0,
+            "e2e_ms": round((time.time() - t0) * 1000),
+        }
+    except Exception as e:  # noqa: BLE001
+        return {
+            "status": "fail", "fail_mode": "tool_misuse", "detail": str(e), "output": "",
+            "steps": 0, "tokens_in": 0, "tokens_out": 0, "cost": 0.0,
+            "e2e_ms": round((time.time() - t0) * 1000),
+        }
+    ev = _parse_command_events(r.stdout or "")
+    # opencode 的 exit code 会因 EPIPE 噪音非 0，以 agent 完成事件（step_finish）为准
+    ok = (r.returncode == 0) or ev["completed"]
+    return {
+        "status": "success" if ok else "fail",
+        "fail_mode": "" if ok else "intent_misunderstanding",
+        "detail": (r.stdout or "") + (r.stderr or ""),
+        "output": r.stdout or "",
+        "answer": _extract_opencode_text(r.stdout or ""),
+        "steps": ev["steps"],
+        "tokens_in": ev["tokens_in"],
+        "tokens_out": ev["tokens_out"],
+        "cost": ev["cost"],
+        "e2e_ms": round((time.time() - t0) * 1000),
+    }
+
+
+def _wilson(x: int, n: int, z: float = 1.96) -> tuple[float, float, float]:
+    """Wilson 95% 置信区间，返回 (下界, 点估计, 上界)。"""
+    if n == 0:
+        return 0.0, 0.0, 0.0
+    p = x / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return round(max(0.0, center - margin), 4), round(p, 4), round(min(1.0, center + margin), 4)
+
+
+def _judge(success_rate: float | None, thresholds: dict[str, float] | None = None) -> dict[str, Any]:
+    """Go / 条件付 Go / No-Go 判定（阈值可配置，默认 ≥0.8 Go，≥0.7 条件付 Go）。"""
+    th = thresholds or {"go": 0.8, "conditional_go": 0.7}
+    if success_rate is None:
+        return {"conclusion": "no_go", "success_rate": None, "thresholds": th}
+    if success_rate >= th["go"]:
+        conclusion = "go"
+    elif success_rate >= th["conditional_go"]:
+        conclusion = "conditional_go"
+    else:
+        conclusion = "no_go"
+    return {"conclusion": conclusion, "success_rate": success_rate, "thresholds": th}
+
+
+DIFFICULTY_WEIGHTS = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
+
+
+def _stratify(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """难度分层成功率（易0.3/中0.4/难0.3 加权，缺失层重归一化）。"""
+    result: dict[str, Any] = {}
+    for d in ("easy", "medium", "hard"):
+        group = [it for it in items if it.get("difficulty") == d]
+        if group:
+            ok = sum(1 for it in group if it["status"] == "success")
+            result[d] = {"total": len(group), "success": ok, "success_rate": round(ok / len(group), 4)}
+        else:
+            result[d] = {"total": 0, "success": 0, "success_rate": None}
+    available = {d: v for d, v in result.items() if v["success_rate"] is not None}
+    total_w = sum(DIFFICULTY_WEIGHTS[d] for d in available)
+    if available and total_w > 0:
+        weighted = sum(DIFFICULTY_WEIGHTS[d] * available[d]["success_rate"] for d in available) / total_w
+        result["weighted"] = round(weighted, 4)
+    else:
+        result["weighted"] = None
+    return result
+
+
+def cohens_kappa(a: list[Any], b: list[Any]) -> tuple[float, float]:
+    """Cohen's κ 一致性系数，返回 (κ, 观察一致率 Po)。"""
+    n = len(a)
+    if n == 0:
+        return 0.0, 0.0
+    cats = sorted(set(a) | set(b))
+    idx = {c: i for i, c in enumerate(cats)}
+    m = len(cats)
+    matrix = [[0] * m for _ in range(m)]
+    for x, y in zip(a, b):
+        matrix[idx[x]][idx[y]] += 1
+    po = sum(matrix[i][i] for i in range(m)) / n
+    pe = 0.0
+    for i in range(m):
+        row = sum(matrix[i])
+        col = sum(matrix[j][i] for j in range(m))
+        pe += (row / n) * (col / n)
+    kappa = (po - pe) / (1 - pe) if abs(1 - pe) > 1e-9 else 0.0
+    return round(kappa, 4), round(po, 4)
+
+
+def run_task_evaluation(
+    tasks: list[dict[str, Any]],
+    models: list[str],
+    model_configs: dict[str, dict[str, Any]] | None = None,
+    repeats: int = 3,
+    progress_cb: Any = None,
+) -> dict[str, Any]:
+    configs = model_configs or {}
+    repeats = max(1, repeats)
+    gen_params = {
+        "temperature": settings.EVAL_GEN_TEMPERATURE,
+        "top_p": settings.EVAL_GEN_TOP_P,
+        "num_predict": settings.EVAL_GEN_NUM_PREDICT,
+    }
+    total = len(models) * len(tasks) * repeats
+    done = 0
+    items: list[dict[str, Any]] = []
+    with httpx.Client(timeout=settings.EVAL_TIMEOUT_SECONDS) as client:
+        for model in models:
+            for task in tasks:
+                tid = task["id"]
+                ttype = task.get("type", "general")
+                difficulty = task.get("difficulty", "medium")
+                runs: list[dict[str, Any]] = []
+                for _ in range(repeats):
+                    t0 = time.time()
+                    if task.get("command"):
+                        r = _run_command_task(task, model)
+                        r["latency_ms"] = 0
+                        runs.append(r)
+                    else:
+                        try:
+                            answer, meta = _generate(client, model, task["prompt"], gen_params, configs.get(model))
+                            ok, fail_mode, detail = _verify_task(answer, task)
+                            runs.append(
+                                {
+                                    "status": "success" if ok else "fail",
+                                    "fail_mode": fail_mode or None,
+                                    "e2e_ms": round((time.time() - t0) * 1000),
+                                    "latency_ms": meta["latency_ms"],
+                                    "tokens_in": meta["tokens_in"],
+                                    "tokens_out": meta["tokens_out"],
+                                    "detail": detail[:200],
+                                    "answer": answer,
+                                }
+                            )
+                        except Exception as e:  # noqa: BLE001
+                            runs.append(
+                                {
+                                    "status": "fail",
+                                    "fail_mode": "tool_misuse" if "404" in str(e) else "other",
+                                    "e2e_ms": round((time.time() - t0) * 1000),
+                                    "latency_ms": 0,
+                                    "tokens_in": 0,
+                                    "tokens_out": 0,
+                                    "detail": str(e)[:200],
+                                }
+                            )
+                    done += 1
+                    if progress_cb:
+                        progress_cb(done, total)
+
+                ok_count = sum(1 for r in runs if r["status"] == "success")
+                majority = ok_count >= math.ceil(repeats / 2)
+                reproducible = ok_count == 0 or ok_count == repeats
+                fm = next((r["fail_mode"] for r in runs if r["fail_mode"]), None)
+                lat = [r["latency_ms"] for r in runs if r["status"] == "success"]
+                items.append(
+                    {
+                        "model": model,
+                        "task_id": tid,
+                        "type": ttype,
+                        "difficulty": difficulty,
+                        "status": "success" if majority else "fail",
+                        "success_count": ok_count,
+                        "repeats": repeats,
+                        "reproducible": reproducible,
+                        "fail_mode": fm,
+                        "steps": sum(r.get("steps", 0) for r in runs),
+                        "e2e_ms": round(sum(r["e2e_ms"] for r in runs) / repeats),
+                        "latency_ms": round(sum(lat) / len(lat)) if lat else 0,
+                        "tokens_in": sum(r["tokens_in"] for r in runs),
+                        "tokens_out": sum(r["tokens_out"] for r in runs),
+                        "human_intervention": 0,
+                        "answer": (runs[0].get("answer") or runs[0].get("detail") or "")[:500],
+                        "runs": runs,
+                    }
+                )
+
+    fail_modes: dict[str, int] = {}
+    perf_map: dict[str, dict[str, Any]] = {}
+    for it in items:
+        m = it["model"]
+        p = perf_map.setdefault(m, {"total": 0, "ok": 0, "lat": [], "tin": 0, "tout": 0, "repro": 0})
+        p["total"] += 1
+        if it["status"] == "success":
+            p["ok"] += 1
+            p["lat"].append(it.get("latency_ms") or 0)
+            p["tin"] += it.get("tokens_in") or 0
+            p["tout"] += it.get("tokens_out") or 0
+        if it.get("reproducible"):
+            p["repro"] += 1
+        if it.get("fail_mode"):
+            fail_modes[it["fail_mode"]] = fail_modes.get(it["fail_mode"], 0) + 1
+
+    ranking: list[dict[str, Any]] = []
+    for m, p in perf_map.items():
+        lo, _, hi = _wilson(p["ok"], p["total"])
+        rate = round(p["ok"] / p["total"], 4)
+        ranking.append(
+            {
+                "model": m,
+                "success_rate": rate,
+                "ci_lower": lo,
+                "ci_upper": hi,
+                "success_count": p["ok"],
+                "total": p["total"],
+                "reproducibility": round(p["repro"] / p["total"], 4) if p["total"] else 0.0,
+                "judgment": _judge(rate),
+            }
+        )
+    ranking.sort(key=lambda r: -r["success_rate"])
+
+    performance: list[dict[str, Any]] = []
+    for m, p in perf_map.items():
+        lat = p["lat"]
+        avg_lat = round(sum(lat) / len(lat)) if lat else 0
+        pr = configs.get(m, {})
+        in_price = float(pr.get("input_price") or 0)
+        out_price = float(pr.get("output_price") or 0)
+        cost = round(p["tin"] / 1e6 * in_price + p["tout"] / 1e6 * out_price, 6)
+        performance.append(
+            {
+                "model": m,
+                "success_rate": round(p["ok"] / p["total"], 4),
+                "reproducibility": round(p["repro"] / p["total"], 4) if p["total"] else 0.0,
+                "avg_latency_ms": avg_lat,
+                "tokens_in": p["tin"],
+                "tokens_out": p["tout"],
+                "total_tokens": p["tin"] + p["tout"],
+                "cost": cost,
+                "cost_per_success": round(cost / p["ok"], 6) if p["ok"] > 0 else None,
+            }
+        )
+
+    stratified = _stratify(items)
+    best = ranking[0]["success_rate"] if ranking else None
+    overall_judgment = _judge(best)
+    overall_judgment["best_model"] = ranking[0]["model"] if ranking else None
+
+    return {
+        "mode": "task",
+        "items": items,
+        "ranking": ranking,
+        "fail_modes": fail_modes,
+        "performance": performance,
+        "stratified": stratified,
+        "judgment": overall_judgment,
+    }
+
+
+def _build_summary(result: dict[str, Any]) -> str:
+    lines = ["# 评测结果摘要", "", f"- 模式：{result.get('mode')}", ""]
+    if result.get("mode") == "task":
+        lines.append("## 成功率排名")
+        lines.append("| 模型 | 成功率 | 95% CI | 复现率 | 成功/总数 |")
+        lines.append("|------|--------|--------|--------|-----------|")
+        for r in result.get("ranking", []):
+            ci = f"[{r['ci_lower']*100:.1f}%, {r['ci_upper']*100:.1f}%]"
+            lines.append(
+                f"| {r['model']} | {r['success_rate']*100:.1f}% | {ci} | "
+                f"{r['reproducibility']*100:.1f}% | {r['success_count']}/{r['total']} |"
+            )
+        if result.get("fail_modes"):
+            lines.append("")
+            lines.append("## 失败模式")
+            for k, v in result.get("fail_modes", {}).items():
+                lines.append(f"- {k}: {v}")
+        if result.get("stratified"):
+            lines.append("")
+            lines.append("## 难度分层")
+            for d in ("easy", "medium", "hard"):
+                g = result["stratified"].get(d, {})
+                if g.get("total"):
+                    lines.append(f"- {d}: {g['success']}/{g['total']} = {g['success_rate']*100:.1f}%")
+            if result["stratified"].get("weighted") is not None:
+                lines.append(f"- 加权成功率: {result['stratified']['weighted']*100:.1f}%")
+        if result.get("judgment"):
+            j = result["judgment"]
+            lines.append("")
+            lines.append(f"## 判定结论：{j['conclusion']}（最佳模型 {j.get('best_model')}，成功率 {j['success_rate']*100:.1f}%）")
+    else:
+        lines.append("## 模型排名")
+        lines.append("| 模型 | 平均综合分 |")
+        lines.append("|------|-----------|")
+        for r in result.get("ranking", []):
+            lines.append(f"| {r['model']} | {r['average']} |")
+        if result.get("dimensions"):
+            lines.append("")
+            lines.append("## 分维度平均分")
+            for k, v in result.get("dimensions", {}).items():
+                lines.append(f"- {k}: {v}")
+    lines.append("")
+    lines.append("## 性能与成本")
+    lines.append("| 模型 | 平均延迟(ms) | tokens_in | tokens_out | 成本 |")
+    lines.append("|------|-------------|-----------|------------|------|")
+    for p in result.get("performance", []):
+        lines.append(
+            f"| {p['model']} | {p.get('avg_latency_ms', 0)} | {p.get('tokens_in', 0)} | "
+            f"{p.get('tokens_out', 0)} | {p.get('cost', 0)} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def _get_opencode_version() -> str | None:
+    try:
+        r = _run_subprocess(["opencode", "--version"], 30)
+        return (r.stdout or "").strip() or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _get_ollama_version() -> str | None:
+    try:
+        r = httpx.get(f"{settings.OLLAMA_URL}/api/version", timeout=10)
+        if r.status_code == 200:
+            return r.json().get("version")
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _check_data_quality(result: dict[str, Any]) -> list[str]:
+    """E-04 数据质量检查：返回告警列表（重复ID/失败未分类/货币等）。"""
+    warnings: list[str] = []
+    seen: set[str] = set()
+    duplicates = 0
+    unclassified = 0
+    for item in result.get("items", []):
+        key = f"{item['model']}|{item.get('task_id') or item.get('qid')}"
+        if key in seen:
+            duplicates += 1
+        seen.add(key)
+        if item.get("status") == "fail" and not item.get("fail_mode"):
+            unclassified += 1
+    if duplicates:
+        warnings.append(f"重复 ID={duplicates}")
+    if unclassified:
+        warnings.append(f"失败未分类={unclassified}")
+    return warnings
+
+
+def export_evidence(
+    eval_id: int,
+    name: str,
+    dataset: dict[str, Any] | None,
+    criteria: dict[str, Any] | None,
+    result: dict[str, Any],
+    models: list[str] | None = None,
+    price_map: dict[str, dict[str, float]] | None = None,
+    evidence_dir: str | None = None,
+) -> str:
+    """导出证据链到 evidence_dir/eval_{id}/，返回目录绝对路径。"""
+    base = evidence_dir or settings.EVIDENCE_DIR
+    ev_dir = os.path.abspath(os.path.join(base, f"eval_{eval_id}"))
+    os.makedirs(ev_dir, exist_ok=True)
+
+    runs_path = os.path.join(ev_dir, "runs.jsonl")
+    with open(runs_path, "w", encoding="utf-8") as f:
+        for item in result.get("items", []):
+            if item.get("runs"):
+                for i, run in enumerate(item["runs"]):
+                    f.write(json.dumps({
+                        "evaluation_id": eval_id,
+                        "model": item["model"],
+                        "task_id": item.get("task_id") or item.get("qid"),
+                        "run_index": i,
+                        "status": run.get("status"),
+                        "fail_mode": run.get("fail_mode"),
+                        "difficulty": item.get("difficulty", "medium"),
+                        "is_retry": run.get("is_retry", False),
+                        "human_edit": run.get("human_edit", False),
+                        "human_rerun": run.get("human_rerun", False),
+                        "steps": run.get("steps", 0),
+                        "e2e_ms": run.get("e2e_ms"),
+                        "latency_ms": run.get("latency_ms"),
+                        "tokens_in": run.get("tokens_in"),
+                        "tokens_out": run.get("tokens_out"),
+                        "cost": run.get("cost", 0),
+                    }, ensure_ascii=False) + "\n")
+            else:
+                f.write(json.dumps({
+                    "evaluation_id": eval_id,
+                    "model": item["model"],
+                    "task_id": item.get("task_id") or item.get("qid"),
+                    "dimension": item.get("dimension"),
+                    "status": "success" if item.get("total") is not None else "fail",
+                    "rule": item.get("rule"),
+                    "judge": item.get("judge"),
+                    "total": item.get("total"),
+                    "latency_ms": item.get("latency_ms"),
+                    "tokens_in": item.get("tokens_in"),
+                    "tokens_out": item.get("tokens_out"),
+                }, ensure_ascii=False) + "\n")
+
+    events_dir = os.path.join(ev_dir, "events")
+    os.makedirs(events_dir, exist_ok=True)
+    for item in result.get("items", []):
+        for i, run in enumerate(item.get("runs", [])):
+            output = run.get("output") or run.get("detail") or ""
+            if output.strip():
+                tid = (item.get("task_id") or item.get("qid") or "item").replace(":", "_")
+                safe_model = item["model"].replace(":", "_").replace("/", "_")
+                ev_file = os.path.join(events_dir, f"{safe_model}_{tid}_run{i}.jsonl")
+                with open(ev_file, "w", encoding="utf-8") as f:
+                    f.write(output)
+
+    manifest = {
+        "evaluation_id": eval_id,
+        "name": name,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "dataset": dataset,
+        "criteria": criteria,
+        "baseline": {
+            "opencode_version": _get_opencode_version(),
+            "ollama_version": _get_ollama_version(),
+            "litellm_base_url": settings.LITELLM_BASE_URL,
+            "ollama_url": settings.OLLAMA_URL,
+            "models": models or [],
+            "price_table": price_map or {},
+        },
+        "data_quality": _check_data_quality(result),
+        "result_summary": {
+            "mode": result.get("mode"),
+            "ranking": result.get("ranking"),
+            "fail_modes": result.get("fail_modes"),
+            "dimensions": result.get("dimensions"),
+            "performance": result.get("performance"),
+            "stratified": result.get("stratified"),
+            "judgment": result.get("judgment"),
+        },
+    }
+    with open(os.path.join(ev_dir, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+    with open(os.path.join(ev_dir, "summary.md"), "w", encoding="utf-8") as f:
+        f.write(_build_summary(result))
+
+    return ev_dir

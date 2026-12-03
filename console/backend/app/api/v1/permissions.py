@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, require_permission
 from app.db import get_db
-from app.models import Permission, Role
+from app.models import Permission, Role, User
 
 router = APIRouter()
 

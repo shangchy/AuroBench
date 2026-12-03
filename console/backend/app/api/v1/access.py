@@ -21,6 +21,13 @@ class ApiKeyCreate(BaseModel):
     models: str | None = None
 
 
+class ApiKeyUpdate(BaseModel):
+    name: str | None = None
+    rpm_limit: int | None = None
+    tpm_limit: int | None = None
+    models: str | None = None
+
+
 class ApiKeyOut(BaseModel):
     id: int
     name: str
@@ -64,6 +71,29 @@ def create_key(
     db.commit()
     db.refresh(key)
     return {"id": key.id, "name": key.name, "api_key": raw}
+
+
+@router.put("/{key_id}", response_model=ApiKeyOut)
+def update_key(
+    key_id: int,
+    body: ApiKeyUpdate,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission("apikey:create")),
+):
+    key = db.get(ApiKey, key_id)
+    if not key:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Key 不存在")
+    if body.name is not None:
+        key.name = body.name
+    if body.rpm_limit is not None:
+        key.rpm_limit = body.rpm_limit
+    if body.tpm_limit is not None:
+        key.tpm_limit = body.tpm_limit
+    if body.models is not None:
+        key.models = body.models
+    db.commit()
+    db.refresh(key)
+    return key
 
 
 @router.delete("/{key_id}")

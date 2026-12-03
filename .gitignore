@@ -5,6 +5,10 @@ __pycache__/
 # 评测运行产物
 scripts/eval/results/
 
+# 评测证据链产物
+console/backend/evidence/
+console/backend/aurbench.db
+
 # promptfoo 缓存与输出
 .promptfoo/
 scripts/promptfoo/result.json
