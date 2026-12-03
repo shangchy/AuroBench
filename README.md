@@ -6,7 +6,12 @@
 
 ```
 AuroBench/
-├── docs/                  # 项目文档（8 份编号文档）
+├── docs/                  # 项目文档（16 份编号文档）
+│   └── 日本語版/           #   设计文档日文版（01/07/08/09）
+├── console/               # Web 管理控制台（模型评测 + 数据集/评测标准/判定校准 + 模型/MCP/用户/日志 + 证据链）
+│   ├── backend/           #   FastAPI + SQLAlchemy + PostgreSQL
+│   └── frontend/          #   React 18 + Ant Design
+├── stats/                 # 统计脚本（verify_stats.py：runs.jsonl 自动汇总 + 配对比较 + CI）
 ├── scripts/
 │   └── eval/              # 自研评测脚本（核心）
 │       ├── main.py        #   入口
@@ -24,7 +29,7 @@ AuroBench/
 
 ## 文档索引
 
-文档按编号自上而下组织，形成「需求 → 设计 → 方案 → 计划 → 环境 → 评测 → 操作 → 对外服务」的连贯体系：
+文档按编号自上而下组织，形成「需求 → 设计 → 方案 → 计划 → 环境 → 评测 → 操作 → 对外服务 → 验证计划 → 用例执行」的连贯体系：
 
 | 编号 | 文档 | 说明 |
 |------|------|------|
@@ -34,12 +39,44 @@ AuroBench/
 | 03 | [实施计划](docs/03_实施计划.md) | 排期、WBS、职责、里程碑 |
 | 04 | [环境搭建指南](docs/04_环境搭建指南.md) | 本地/云环境搭建、系统构成、一键部署 |
 | 05 | [评测方法及打分规则](docs/05_评测方法及打分规则.md) | 评测维度、打分公式、判定基准、质量控制 |
-| 06 | [用户操作手册](docs/06_用户操作手册.md) | 部署、运行评测、查看报告 |
+| 06 | [用户操作手册](docs/06_用户操作手册.md) | Web 控制台部署与操作、模型评测、证据链 |
 | 07 | [对外服务设计](docs/07_对外服务设计.md) | LiteLLM 网关 + MCP 能力设计 |
+| 08 | [Web 管理控制台设计](docs/08_Web管理控制台设计.md) | Web 控制台功能模块与页面设计（12 模块） |
+| 09 | [Web 控制台解决方案](docs/09_Web控制台解决方案.md) | Web 控制台架构、表结构、API 与部署 |
+| 10 | [验证计划测试设计与执行手册](docs/10_验证计划测试设计与执行手册.md) | 六条比较轴、25 用例、执行手顺、指标、判定基准、风险对策 |
+| 11 | [测试用例执行手册](docs/11_测试用例执行手册.md) | 每条用例的测试方法、测试步骤与结果证据汇总 + Web 落地映射 |
+| 12 | [测试用例实施报告](docs/12_测试用例实施报告.md) | 每条用例的实施方法、实施结果与证据截图清单 + 未实施用例备注 |
+| 13 | [测试用例补充建议](docs/13_测试用例补充建议.md) | 事实性/安全/业务领域/性能/方法论 5 类补充用例（规划，待实施） |
+| 14 | [进度状况报告](docs/14_进度状况报告.md) | 基于 PPT + 验证手册的精查：阶段定位、已完成、未完成/缺失 |
+| 15 | [任务语料框架](docs/15_任务语料框架.md) | 140 任务结构化框架（检索20/抽取30/代码20/工具20/翻译50，难度 3:4:3），待业务侧填真实内容 |
 
 ## 快速开始
 
-### 本机运行评测
+### 启动 Web 控制台（推荐）
+
+```bat
+:: 1. 启动 ollama（指定模型目录）
+set OLLAMA_MODELS=D:\ollama\models
+ollama serve
+
+:: 2. 启动 LiteLLM 网关（可选，接入云模型时）
+cd scripts\gateway
+litellm --config litellm_config.yaml --port 4000
+
+:: 3. 启动后端
+cd console\backend
+python seed.py
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+:: 4. 启动前端
+cd console\frontend
+npm install
+npm run dev
+```
+
+浏览器访问 `http://localhost:5173`（默认 `admin / admin123`），详见《06 用户操作手册》。
+
+### 命令行脚本评测（旧版）
 
 ```bat
 cd D:\workspace\ttt\scripts\eval
@@ -47,10 +84,6 @@ python main.py
 ```
 
 结果输出至 `scripts/eval/results/`（`report.md` / `report.csv`）。
-
-### 部署到其它 Windows 机器
-
-分发 `deploy\` 与 `scripts\eval\` 后，双击 `deploy\setup.bat`，自动完成 ollama 安装、模型下载、依赖安装与脚本部署。
 
 ## 当前评测结论（初步）
 

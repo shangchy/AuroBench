@@ -4,7 +4,7 @@
 
 ## 1. 项目概述
 
-将「模型接入、MCP 接入、脚本执行、用户、权限、访问控制、访问日志、操作日志」统一到一个企业级 Web 控制台，提供可视化、可审计、可扩展的管理能力。
+将「模型接入、MCP 接入、脚本执行、模型评测、数据集管理、评测标准、用户、权限、访问控制、访问日志、操作日志」统一到一个企业级 Web 控制台，提供可视化、可审计、可扩展的管理能力。
 
 **目标**：
 - 统一管理本地/云模型、MCP、评测脚本
@@ -16,7 +16,8 @@
 ```
 ┌────────────────────────────────────────────────────────────┐
 │              前端 SPA（React 18 + TS + Ant Design）          │
-│   登录 · 仪表盘 · 模型 · MCP · 脚本 · 用户 · 权限 · 日志      │
+│ 登录 · 仪表盘 · 模型 · MCP · 脚本 · 评测 · 数据集 · 标准 ·    │
+│ 用户 · 权限 · 日志                                           │
 └──────────────────────────┬─────────────────────────────────┘
                            │ HTTPS（Nginx）+ JWT
 ┌──────────────────────────▼─────────────────────────────────┐
@@ -56,10 +57,11 @@ aurbench-console/
 │   │   ├── main.py             # FastAPI 入口
 │   │   ├── core/               # 配置、安全、依赖
 │   │   ├── api/v1/             # Controller 层（路由）
-│   │   ├── services/           # Service 层（业务逻辑）
+│   │   ├── services/           # Service 层（业务逻辑，含 eval_runner 评测引擎）
 │   │   ├── repositories/       # Repository 层（数据访问）
 │   │   ├── models/             # ORM 模型
-│   │   └── schemas/            # Pydantic Schema
+│   │   ├── schemas/            # Pydantic Schema
+│   │   └── data/               # 内置数据（默认评测题集）
 │   ├── alembic/                # 数据库迁移
 │   ├── tests/
 │   ├── requirements.txt
@@ -68,7 +70,7 @@ aurbench-console/
 │   ├── src/
 │   │   ├── api/                # 请求封装
 │   │   ├── layouts/            # 布局
-│   │   ├── pages/              # 页面（8 模块）
+│   │   ├── pages/              # 页面（11 模块）
 │   │   ├── router/             # 路由 + 权限守卫
 │   │   ├── store/              # Zustand 状态
 │   │   ├── components/         # 通用组件
@@ -123,7 +125,7 @@ api/v1/（路由，仅参数校验 + 鉴权） → services/（业务逻辑） �
 
 ### 6.1 目录与路由
 
-- 路由：`/login`、`/dashboard`、`/models`、`/mcp`、`/eval`、`/users`、`/permissions`、`/access`、`/logs/access`、`/logs/operation`。
+- 路由：`/login`、`/dashboard`、`/models`、`/mcp`、`/eval`、`/evaluations`、`/datasets`、`/criteria`、`/users`、`/permissions`、`/access`、`/logs/access`、`/logs/operation`。
 - **权限守卫**：路由级鉴权，无权限跳 403。
 - **懒加载**：各页面按需加载，减小首屏体积。
 
@@ -148,15 +150,20 @@ api/v1/（路由，仅参数校验 + 鉴权） → services/（业务逻辑） �
 | `user_roles` | user_id, role_id | 用户-角色 |
 | `role_permissions` | role_id, permission_id | 角色-权限 |
 | `api_keys` | id, key_hash, name, user_id, rpm_limit, tpm_limit, models, status, expires_at | API Key |
-| `models` | id, name, backend, api_base, status, created_at | 模型配置 |
-| `eval_tasks` | id, type, params(json), status, progress, result_path, created_by | 评测任务 |
+| `models` | id, name, model_id, backend, api_base, status, input_price, output_price, created_at | 模型配置（显示名/后端模型 ID 分离 + 每百万 token 定价） |
+| `eval_tasks` | id, type, params(json), status, progress, result_path, created_by | 脚本评测任务 |
+| `datasets` | id, name, description, type(question/task), questions(json), tasks(json), created_by, created_at | 数据集（题目型/任务型） |
+| `judge_criteria` | id, name, description, dimensions(json), template, is_default, created_by | 裁判评分标准（多维度 rubric） |
+| `evaluations` | id, name, dataset_id, criteria_id, models(json), judge_model, repeats, status, progress, result(json), created_by | 模型评测任务与结果 |
+| `calibrations` | id, name, evaluation_id, items(json), kappa, agreement, created_by, created_at | 判定校准（双人评分 κ） |
 | `access_logs` | id, ts, user_id, key_id, model, tokens_in, tokens_out, status_code, latency_ms | 访问日志 |
 | `operation_logs` | id, ts, user_id, action, resource, resource_id, detail | 操作日志 |
 
-### 7.2 迁移
+### 7.2 迁移与初始化
 
-- Alembic 管理 schema 版本，`alembic upgrade head` 建表。
-- 初始种子数据：admin 用户、内置角色、权限点。
+- 建表：`Base.metadata.create_all` 全新建库（PostgreSQL / SQLite）。
+- 增量迁移：`seed.py` 内置 `_auto_migrate()`，启动时自动为已存在的表补齐缺失列（轻量方案，替代手动 ALTER TABLE；后续可升级为 Alembic）。
+- 初始种子数据：admin 用户、内置角色、权限点、默认数据集（8 维度 24 题）、默认评测标准（4 维度）、3 套验证集（轴1 模型 / 轴5 翻译 / 轴6 编码）。
 
 ## 8. API 接口设计（RESTful）
 
@@ -166,6 +173,11 @@ api/v1/（路由，仅参数校验 + 鉴权） → services/（业务逻辑） �
 | 模型 | `GET/POST /api/v1/models`、`GET/PUT/DELETE /api/v1/models/{id}`、`POST /api/v1/models/{id}/test` |
 | MCP | `GET /api/v1/mcp/status`、`GET /api/v1/mcp/tools`、`POST /api/v1/mcp/start`、`POST /api/v1/mcp/stop` |
 | 脚本 | `GET/POST /api/v1/eval/tasks`、`GET /api/v1/eval/tasks/{id}`、`POST /api/v1/eval/tasks/{id}/run` |
+| 模型评测 | `GET/POST /api/v1/evaluations`、`GET/PUT /api/v1/evaluations/{id}`、`POST /api/v1/evaluations/{id}/run`、`DELETE /api/v1/evaluations/{id}` |
+| 评测证据 | `GET /api/v1/evaluations/{id}/evidence`（文件列表）、`GET /api/v1/evaluations/{id}/evidence/file?path=`（文件内容） |
+| 数据集 | `GET/POST /api/v1/datasets`、`GET/PUT/DELETE /api/v1/datasets/{id}` |
+| 评测标准 | `GET/POST /api/v1/criteria`、`GET/PUT/DELETE /api/v1/criteria/{id}` |
+| 判定校准 | `GET/POST /api/v1/calibrations`、`DELETE /api/v1/calibrations/{id}`（自动算 κ） |
 | 用户 | `GET/POST /api/v1/users`、`GET/PUT/DELETE /api/v1/users/{id}` |
 | 权限 | `GET/POST /api/v1/roles`、`GET/POST /api/v1/permissions`、`PUT /api/v1/roles/{id}/permissions` |
 | 访问控制 | `GET/POST /api/v1/api-keys`、`DELETE /api/v1/api-keys/{id}` |
@@ -209,8 +221,8 @@ docker compose exec backend alembic upgrade head   # 初始化数据库
 | 阶段 | 内容 | 交付 |
 |------|------|------|
 | 1 | 解决方案与设计文档（本文档） | ✅ |
-| 2 | 后端项目骨架（分层 + ORM + 迁移 + 认证） | 可运行的空框架 |
-| 3 | 后端功能模块（8 模块 API） | 完整后端 API |
-| 4 | 前端项目骨架（React + AntD + 路由 + 鉴权） | 可登录的壳 |
-| 5 | 前端功能页面（8 模块） | 完整前端 |
-| 6 | Docker 部署 + 联调 | 一键部署 |
+| 2 | 后端项目骨架（分层 + ORM + 迁移 + 认证） | ✅ |
+| 3 | 后端功能模块（10 模块 API） | ✅ |
+| 4 | 前端项目骨架（React + AntD + 路由 + 鉴权） | ✅ |
+| 5 | 前端功能页面（10 模块） | ✅ |
+| 6 | Docker 部署 + 联调 | ✅ |
