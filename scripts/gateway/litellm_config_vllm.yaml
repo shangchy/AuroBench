@@ -1,0 +1,43 @@
+# LiteLLM 混合路由：ollama 小模型 + vLLM 满血大模型
+# 用法：litellm --config litellm_config_vllm.yaml --port 4000
+
+model_list:
+  # ===== 本地 ollama 小模型 =====
+  - model_name: qwen2.5:1.5b
+    litellm_params:
+      model: ollama_chat/qwen2.5:1.5b
+      api_base: http://localhost:11434
+  - model_name: qwen2.5:3b
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b
+      api_base: http://localhost:11434
+  - model_name: qwen2.5:7b
+    litellm_params:
+      model: ollama_chat/qwen2.5:7b
+      api_base: http://localhost:11434
+  - model_name: glm4:9b
+    litellm_params:
+      model: ollama_chat/glm4:9b
+      api_base: http://localhost:11434
+  - model_name: text-embedding
+    litellm_params:
+      model: ollama/qwen3-embedding:0.6b
+      api_base: http://localhost:11434
+
+  # ===== vLLM 满血大模型（按需取消注释，改 api_base 为实际 vLLM 地址）=====
+  # - model_name: qwen72b
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen2.5-72B-Instruct
+  #     api_base: http://localhost:8001/v1
+  #     api_key: sk-dummy
+  # - model_name: deepseek-r1-671b
+  #   litellm_params:
+  #     model: openai/deepseek-ai/DeepSeek-R1
+  #     api_base: http://localhost:8001/v1
+  #     api_key: sk-dummy
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: sk-local-eval
