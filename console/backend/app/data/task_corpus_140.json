@@ -1,0 +1,3102 @@
+{
+  "name": "140 任务语料（真实业务题材）",
+  "version": "1.0",
+  "generated_at": "2026-12-08T02:49:24.871508+00:00",
+  "difficulty_policy": "easy:medium:hard = 3:4:3",
+  "breakdown": {
+    "retrieval": 20,
+    "extraction": 30,
+    "code": 20,
+    "tool": 20,
+    "translation": 50
+  },
+  "tasks": [
+    {
+      "id": "R-01",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "easy",
+      "source_doc": "Smartrans 是面向企业客户的智能翻译系统，2019 年成立，支持中日英等 25 种语言互译，已服务超过 600 家企业客户。核心功能包括文档翻译、API 翻译、术语库管理与翻译记忆复用。",
+      "question": "Smartrans 支持多少种语言互译？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 是面向企业客户的智能翻译系统，2019 年成立，支持中日英等 25 种语言互译，已服务超过 600 家企业客户。核心功能包括文档翻译、API 翻译、术语库管理与翻译记忆复用。\n问题：Smartrans 支持多少种语言互译？",
+      "expected": [
+        "25"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：产品介绍·第1段"
+    },
+    {
+      "id": "R-02",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "easy",
+      "source_doc": "Smartrans 是面向企业客户的智能翻译系统，2019 年成立，支持中日英等 25 种语言互译，已服务超过 600 家企业客户。核心功能包括文档翻译、API 翻译、术语库管理与翻译记忆复用。",
+      "question": "Smartrans 服务了多少家企业客户？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 是面向企业客户的智能翻译系统，2019 年成立，支持中日英等 25 种语言互译，已服务超过 600 家企业客户。核心功能包括文档翻译、API 翻译、术语库管理与翻译记忆复用。\n问题：Smartrans 服务了多少家企业客户？",
+      "expected": [
+        "600"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：产品介绍·第1段"
+    },
+    {
+      "id": "R-03",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "easy",
+      "source_doc": "Smartrans 提供三个版本：免费版（每月 1 万字翻译额度）、专业版（299 元/月，含术语库 200 条）、企业版（1999 元/月，含专属术语库与 API 接入）。",
+      "question": "专业版每月价格是多少？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 提供三个版本：免费版（每月 1 万字翻译额度）、专业版（299 元/月，含术语库 200 条）、企业版（1999 元/月，含专属术语库与 API 接入）。\n问题：专业版每月价格是多少？",
+      "expected": [
+        "299"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：定价方案·第1段"
+    },
+    {
+      "id": "R-04",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "easy",
+      "source_doc": "Smartrans 提供三个版本：免费版（每月 1 万字翻译额度）、专业版（299 元/月，含术语库 200 条）、企业版（1999 元/月，含专属术语库与 API 接入）。",
+      "question": "Smartrans 提供几个付费版本？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 提供三个版本：免费版（每月 1 万字翻译额度）、专业版（299 元/月，含术语库 200 条）、企业版（1999 元/月，含专属术语库与 API 接入）。\n问题：Smartrans 提供几个付费版本？",
+      "expected": [
+        "3",
+        "三个"
+      ],
+      "match": "any",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：定价方案·第1段"
+    },
+    {
+      "id": "R-05",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "easy",
+      "source_doc": "翻译 API 端点 POST /v1/translate，请求参数 text（待翻译文本）、target_lang（目标语言）、glossary_id（术语库 ID，可选）。响应返回 translated_text 与 usage。",
+      "question": "翻译 API 的目标语言参数名是什么？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：翻译 API 端点 POST /v1/translate，请求参数 text（待翻译文本）、target_lang（目标语言）、glossary_id（术语库 ID，可选）。响应返回 translated_text 与 usage。\n问题：翻译 API 的目标语言参数名是什么？",
+      "expected": [
+        "target_lang"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：API 文档·第1段"
+    },
+    {
+      "id": "R-06",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "easy",
+      "source_doc": "翻译 API 端点 POST /v1/translate，请求参数 text（待翻译文本）、target_lang（目标语言）、glossary_id（术语库 ID，可选）。响应返回 translated_text 与 usage。",
+      "question": "翻译 API 使用哪个 HTTP 方法与端点？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：翻译 API 端点 POST /v1/translate，请求参数 text（待翻译文本）、target_lang（目标语言）、glossary_id（术语库 ID，可选）。响应返回 translated_text 与 usage。\n问题：翻译 API 使用哪个 HTTP 方法与端点？",
+      "expected": [
+        "POST",
+        "/v1/translate"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：API 文档·第1段"
+    },
+    {
+      "id": "R-07",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "Smartrans 术语库支持最多 200 条术语，覆盖 IT、金融、医疗、汽车等 12 个行业。术语库在翻译时优先匹配，保证术语一致性。",
+      "question": "术语库最多支持多少条术语？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 术语库支持最多 200 条术语，覆盖 IT、金融、医疗、汽车等 12 个行业。术语库在翻译时优先匹配，保证术语一致性。\n问题：术语库最多支持多少条术语？",
+      "expected": [
+        "200"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：术语库说明·第1段"
+    },
+    {
+      "id": "R-08",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "Smartrans 术语库支持最多 200 条术语，覆盖 IT、金融、医疗、汽车等 12 个行业。术语库在翻译时优先匹配，保证术语一致性。",
+      "question": "术语库覆盖多少个行业？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 术语库支持最多 200 条术语，覆盖 IT、金融、医疗、汽车等 12 个行业。术语库在翻译时优先匹配，保证术语一致性。\n问题：术语库覆盖多少个行业？",
+      "expected": [
+        "12"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：术语库说明·第1段"
+    },
+    {
+      "id": "R-09",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "常见问题：支持哪些文件格式？支持 docx、pdf、xlsx、pptx 四种格式。翻译准确率如何？专业版可达 98% 以上术语命中率。",
+      "question": "Smartrans 支持哪些文件格式？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：常见问题：支持哪些文件格式？支持 docx、pdf、xlsx、pptx 四种格式。翻译准确率如何？专业版可达 98% 以上术语命中率。\n问题：Smartrans 支持哪些文件格式？",
+      "expected": [
+        "docx",
+        "pdf",
+        "xlsx",
+        "pptx"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：常见问题·第1段"
+    },
+    {
+      "id": "R-10",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "常见问题：支持哪些文件格式？支持 docx、pdf、xlsx、pptx 四种格式。翻译准确率如何？专业版可达 98% 以上术语命中率。",
+      "question": "专业版术语命中率可达多少？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：常见问题：支持哪些文件格式？支持 docx、pdf、xlsx、pptx 四种格式。翻译准确率如何？专业版可达 98% 以上术语命中率。\n问题：专业版术语命中率可达多少？",
+      "expected": [
+        "98"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：常见问题·第1段"
+    },
+    {
+      "id": "R-11",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "Smartrans 采用 AES-256 加密传输与存储，通过 ISO 27001 认证，符合 GDPR 要求，客户数据不用于模型训练。",
+      "question": "Smartrans 采用什么加密标准？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 采用 AES-256 加密传输与存储，通过 ISO 27001 认证，符合 GDPR 要求，客户数据不用于模型训练。\n问题：Smartrans 采用什么加密标准？",
+      "expected": [
+        "AES-256"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：数据安全·第1段"
+    },
+    {
+      "id": "R-12",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "Smartrans 采用 AES-256 加密传输与存储，通过 ISO 27001 认证，符合 GDPR 要求，客户数据不用于模型训练。",
+      "question": "客户数据是否用于模型训练？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 采用 AES-256 加密传输与存储，通过 ISO 27001 认证，符合 GDPR 要求，客户数据不用于模型训练。\n问题：客户数据是否用于模型训练？",
+      "expected": [
+        "不"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：数据安全·第1段"
+    },
+    {
+      "id": "R-13",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "某汽车零部件企业接入 Smartrans 后，技术文档中日互译效率提升 40%，术语不一致率从 8% 降至 1% 以下。",
+      "question": "接入 Smartrans 后翻译效率提升多少？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：某汽车零部件企业接入 Smartrans 后，技术文档中日互译效率提升 40%，术语不一致率从 8% 降至 1% 以下。\n问题：接入 Smartrans 后翻译效率提升多少？",
+      "expected": [
+        "40"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：客户案例·第1段"
+    },
+    {
+      "id": "R-14",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "medium",
+      "source_doc": "某汽车零部件企业接入 Smartrans 后，技术文档中日互译效率提升 40%，术语不一致率从 8% 降至 1% 以下。",
+      "question": "术语不一致率从多少降至多少？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：某汽车零部件企业接入 Smartrans 后，技术文档中日互译效率提升 40%，术语不一致率从 8% 降至 1% 以下。\n问题：术语不一致率从多少降至多少？",
+      "expected": [
+        "8",
+        "1"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：客户案例·第1段"
+    },
+    {
+      "id": "R-15",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "hard",
+      "source_doc": "v2.3 版本新增术语库批量导入（CSV）、翻译记忆模糊匹配、以及 API 限流配置三项能力。",
+      "question": "v2.3 新增了哪三项能力？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：v2.3 版本新增术语库批量导入（CSV）、翻译记忆模糊匹配、以及 API 限流配置三项能力。\n问题：v2.3 新增了哪三项能力？",
+      "expected": [
+        "术语库批量导入",
+        "模糊匹配",
+        "API 限流"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：版本发布·第1段"
+    },
+    {
+      "id": "R-16",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "hard",
+      "source_doc": "v2.3 版本新增术语库批量导入（CSV）、翻译记忆模糊匹配、以及 API 限流配置三项能力。",
+      "question": "术语库批量导入支持什么文件格式？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：v2.3 版本新增术语库批量导入（CSV）、翻译记忆模糊匹配、以及 API 限流配置三项能力。\n问题：术语库批量导入支持什么文件格式？",
+      "expected": [
+        "CSV"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：版本发布·第1段"
+    },
+    {
+      "id": "R-17",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "hard",
+      "source_doc": "文档翻译三步完成：第一步上传文件（docx/pdf/xlsx），第二步选择目标语言与术语库，第三步下载译文。",
+      "question": "文档翻译需要几步完成？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：文档翻译三步完成：第一步上传文件（docx/pdf/xlsx），第二步选择目标语言与术语库，第三步下载译文。\n问题：文档翻译需要几步完成？",
+      "expected": [
+        "三步",
+        "3"
+      ],
+      "match": "any",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：使用手册·第1段"
+    },
+    {
+      "id": "R-18",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "hard",
+      "source_doc": "文档翻译三步完成：第一步上传文件（docx/pdf/xlsx），第二步选择目标语言与术语库，第三步下载译文。",
+      "question": "文档翻译第一步是什么？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：文档翻译三步完成：第一步上传文件（docx/pdf/xlsx），第二步选择目标语言与术语库，第三步下载译文。\n问题：文档翻译第一步是什么？",
+      "expected": [
+        "上传"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：使用手册·第1段"
+    },
+    {
+      "id": "R-19",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "hard",
+      "source_doc": "Smartrans 总部位于深圳，员工 300 人，2024 年营收 1.5 亿元，同比增长 20%，客户覆盖制造业、金融与医疗行业。",
+      "question": "Smartrans 2024 年营收是多少？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 总部位于深圳，员工 300 人，2024 年营收 1.5 亿元，同比增长 20%，客户覆盖制造业、金融与医疗行业。\n问题：Smartrans 2024 年营收是多少？",
+      "expected": [
+        "1.5"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：公司介绍·第1段"
+    },
+    {
+      "id": "R-20",
+      "case": "M-01",
+      "type": "retrieval",
+      "difficulty": "hard",
+      "source_doc": "Smartrans 总部位于深圳，员工 300 人，2024 年营收 1.5 亿元，同比增长 20%，客户覆盖制造业、金融与医疗行业。",
+      "question": "Smartrans 员工人数是多少？",
+      "prompt": "请阅读以下内部文档后回答问题，并给出出处（文件名+段落）。\n文档：Smartrans 总部位于深圳，员工 300 人，2024 年营收 1.5 亿元，同比增长 20%，客户覆盖制造业、金融与医疗行业。\n问题：Smartrans 员工人数是多少？",
+      "expected": [
+        "300"
+      ],
+      "match": "all",
+      "verify": [],
+      "judge": "人评+抽查",
+      "notes": "出处参考：公司介绍·第1段"
+    },
+    {
+      "id": "X-01",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "翻译服务合同\n甲方：深圳市华信科技有限公司\n乙方：Smartrans\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：中日技术文档翻译，期限 12 个月。",
+      "field_schema": {
+        "公司名称": "string"
+      },
+      "prompt": "从以下文档提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。\n文档：翻译服务合同\n甲方：深圳市华信科技有限公司\n乙方：Smartrans\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：中日技术文档翻译，期限 12 个月。",
+      "expected": {
+        "公司名称": "深圳市华信科技有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-1"
+    },
+    {
+      "id": "X-02",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "翻译服务合同\n甲方：深圳市华信科技有限公司\n乙方：Smartrans\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：中日技术文档翻译，期限 12 个月。",
+      "field_schema": {
+        "合同金额": "string"
+      },
+      "prompt": "从以下文档提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。\n文档：翻译服务合同\n甲方：深圳市华信科技有限公司\n乙方：Smartrans\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：中日技术文档翻译，期限 12 个月。",
+      "expected": {
+        "合同金额": "150000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-1"
+    },
+    {
+      "id": "X-03",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "翻译服务合同\n甲方：深圳市华信科技有限公司\n乙方：Smartrans\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：中日技术文档翻译，期限 12 个月。",
+      "field_schema": {
+        "签订日期": "string"
+      },
+      "prompt": "从以下文档提取字段「签订日期」，输出 JSON（字段名:签订日期），不得缺项。\n文档：翻译服务合同\n甲方：深圳市华信科技有限公司\n乙方：Smartrans\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：中日技术文档翻译，期限 12 个月。",
+      "expected": {
+        "签订日期": "3 月 15 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-1"
+    },
+    {
+      "id": "X-04",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：Smartrans\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
+      "field_schema": {
+        "购买方": "string"
+      },
+      "prompt": "从以下文档提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。\n文档：增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：Smartrans\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
+      "expected": {
+        "购买方": "深圳市华信科技有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-1"
+    },
+    {
+      "id": "X-05",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：Smartrans\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
+      "field_schema": {
+        "金额": "string"
+      },
+      "prompt": "从以下文档提取字段「金额」，输出 JSON（字段名:金额），不得缺项。\n文档：增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：Smartrans\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
+      "expected": {
+        "金额": "48500"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-1"
+    },
+    {
+      "id": "X-06",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：Smartrans\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
+      "field_schema": {
+        "发票日期": "string"
+      },
+      "prompt": "从以下文档提取字段「发票日期」，输出 JSON（字段名:发票日期），不得缺项。\n文档：增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：Smartrans\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
+      "expected": {
+        "发票日期": "6 月 30 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-1"
+    },
+    {
+      "id": "X-07",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "翻译服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n文档翻译（中日）：80 元/千字\n口译（中日同传）：3000 元/天\n总预估：120,000 元",
+      "field_schema": {
+        "客户名称": "string"
+      },
+      "prompt": "从以下文档提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。\n文档：翻译服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n文档翻译（中日）：80 元/千字\n口译（中日同传）：3000 元/天\n总预估：120,000 元",
+      "expected": {
+        "客户名称": "广州市联创机械有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-1"
+    },
+    {
+      "id": "X-08",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "翻译服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n文档翻译（中日）：80 元/千字\n口译（中日同传）：3000 元/天\n总预估：120,000 元",
+      "field_schema": {
+        "文档翻译单价": "string"
+      },
+      "prompt": "从以下文档提取字段「文档翻译单价」，输出 JSON（字段名:文档翻译单价），不得缺项。\n文档：翻译服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n文档翻译（中日）：80 元/千字\n口译（中日同传）：3000 元/天\n总预估：120,000 元",
+      "expected": {
+        "文档翻译单价": "80"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-1"
+    },
+    {
+      "id": "X-09",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "easy",
+      "source_doc": "翻译服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n文档翻译（中日）：80 元/千字\n口译（中日同传）：3000 元/天\n总预估：120,000 元",
+      "field_schema": {
+        "总预估": "string"
+      },
+      "prompt": "从以下文档提取字段「总预估」，输出 JSON（字段名:总预估），不得缺项。\n文档：翻译服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n文档翻译（中日）：80 元/千字\n口译（中日同传）：3000 元/天\n总预估：120,000 元",
+      "expected": {
+        "总预估": "120000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-1"
+    },
+    {
+      "id": "X-10",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "翻译服务合同\n甲方：北京市星辰金融有限公司\n乙方：Smartrans\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融合规文档中日翻译，含术语库建设。",
+      "field_schema": {
+        "公司名称": "string"
+      },
+      "prompt": "从以下文档提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。\n文档：翻译服务合同\n甲方：北京市星辰金融有限公司\n乙方：Smartrans\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融合规文档中日翻译，含术语库建设。",
+      "expected": {
+        "公司名称": "北京市星辰金融有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-2"
+    },
+    {
+      "id": "X-11",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "翻译服务合同\n甲方：北京市星辰金融有限公司\n乙方：Smartrans\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融合规文档中日翻译，含术语库建设。",
+      "field_schema": {
+        "合同金额": "string"
+      },
+      "prompt": "从以下文档提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。\n文档：翻译服务合同\n甲方：北京市星辰金融有限公司\n乙方：Smartrans\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融合规文档中日翻译，含术语库建设。",
+      "expected": {
+        "合同金额": "320000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-2"
+    },
+    {
+      "id": "X-12",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "翻译服务合同\n甲方：北京市星辰金融有限公司\n乙方：Smartrans\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融合规文档中日翻译，含术语库建设。",
+      "field_schema": {
+        "签订日期": "string"
+      },
+      "prompt": "从以下文档提取字段「签订日期」，输出 JSON（字段名:签订日期），不得缺项。\n文档：翻译服务合同\n甲方：北京市星辰金融有限公司\n乙方：Smartrans\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融合规文档中日翻译，含术语库建设。",
+      "expected": {
+        "签订日期": "9 月 1 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-2"
+    },
+    {
+      "id": "X-13",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：Smartrans\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
+      "field_schema": {
+        "购买方": "string"
+      },
+      "prompt": "从以下文档提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。\n文档：增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：Smartrans\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
+      "expected": {
+        "购买方": "广州市联创机械有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-2"
+    },
+    {
+      "id": "X-14",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：Smartrans\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
+      "field_schema": {
+        "金额": "string"
+      },
+      "prompt": "从以下文档提取字段「金额」，输出 JSON（字段名:金额），不得缺项。\n文档：增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：Smartrans\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
+      "expected": {
+        "金额": "12800"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-2"
+    },
+    {
+      "id": "X-15",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：Smartrans\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
+      "field_schema": {
+        "发票日期": "string"
+      },
+      "prompt": "从以下文档提取字段「发票日期」，输出 JSON（字段名:发票日期），不得缺项。\n文档：增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：Smartrans\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
+      "expected": {
+        "发票日期": "8 月 12 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-2"
+    },
+    {
+      "id": "X-16",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "翻译服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n文档翻译（中日）：95 元/千字\n术语库建设：50,000 元\n总预估：280,000 元",
+      "field_schema": {
+        "客户名称": "string"
+      },
+      "prompt": "从以下文档提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。\n文档：翻译服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n文档翻译（中日）：95 元/千字\n术语库建设：50,000 元\n总预估：280,000 元",
+      "expected": {
+        "客户名称": "北京市星辰金融有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-2"
+    },
+    {
+      "id": "X-17",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "翻译服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n文档翻译（中日）：95 元/千字\n术语库建设：50,000 元\n总预估：280,000 元",
+      "field_schema": {
+        "术语库建设": "string"
+      },
+      "prompt": "从以下文档提取字段「术语库建设」，输出 JSON（字段名:术语库建设），不得缺项。\n文档：翻译服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n文档翻译（中日）：95 元/千字\n术语库建设：50,000 元\n总预估：280,000 元",
+      "expected": {
+        "术语库建设": "50000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-2"
+    },
+    {
+      "id": "X-18",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "翻译服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n文档翻译（中日）：95 元/千字\n术语库建设：50,000 元\n总预估：280,000 元",
+      "field_schema": {
+        "总预估": "string"
+      },
+      "prompt": "从以下文档提取字段「总预估」，输出 JSON（字段名:总预估），不得缺项。\n文档：翻译服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n文档翻译（中日）：95 元/千字\n术语库建设：50,000 元\n总预估：280,000 元",
+      "expected": {
+        "总预估": "280000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-2"
+    },
+    {
+      "id": "X-19",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "采购订单\n采购方：上海市宏图电子有限公司\n供应商：Smartrans\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
+      "field_schema": {
+        "采购方": "string"
+      },
+      "prompt": "从以下文档提取字段「采购方」，输出 JSON（字段名:采购方），不得缺项。\n文档：采购订单\n采购方：上海市宏图电子有限公司\n供应商：Smartrans\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
+      "expected": {
+        "采购方": "上海市宏图电子有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：采购订单-1"
+    },
+    {
+      "id": "X-20",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "采购订单\n采购方：上海市宏图电子有限公司\n供应商：Smartrans\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
+      "field_schema": {
+        "订单金额": "string"
+      },
+      "prompt": "从以下文档提取字段「订单金额」，输出 JSON（字段名:订单金额），不得缺项。\n文档：采购订单\n采购方：上海市宏图电子有限公司\n供应商：Smartrans\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
+      "expected": {
+        "订单金额": "76000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：采购订单-1"
+    },
+    {
+      "id": "X-21",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "medium",
+      "source_doc": "采购订单\n采购方：上海市宏图电子有限公司\n供应商：Smartrans\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
+      "field_schema": {
+        "交付期限": "string"
+      },
+      "prompt": "从以下文档提取字段「交付期限」，输出 JSON（字段名:交付期限），不得缺项。\n文档：采购订单\n采购方：上海市宏图电子有限公司\n供应商：Smartrans\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
+      "expected": {
+        "交付期限": "7 月 20 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：采购订单-1"
+    },
+    {
+      "id": "X-22",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "翻译服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：Smartrans\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械说明书中日翻译，含合规审校。",
+      "field_schema": {
+        "公司名称": "string"
+      },
+      "prompt": "从以下文档提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。\n文档：翻译服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：Smartrans\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械说明书中日翻译，含合规审校。",
+      "expected": {
+        "公司名称": "杭州市蓝海医疗器械有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-3"
+    },
+    {
+      "id": "X-23",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "翻译服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：Smartrans\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械说明书中日翻译，含合规审校。",
+      "field_schema": {
+        "合同金额": "string"
+      },
+      "prompt": "从以下文档提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。\n文档：翻译服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：Smartrans\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械说明书中日翻译，含合规审校。",
+      "expected": {
+        "合同金额": "88000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-3"
+    },
+    {
+      "id": "X-24",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "翻译服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：Smartrans\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械说明书中日翻译，含合规审校。",
+      "field_schema": {
+        "签订日期": "string"
+      },
+      "prompt": "从以下文档提取字段「签订日期」，输出 JSON（字段名:签订日期），不得缺项。\n文档：翻译服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：Smartrans\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械说明书中日翻译，含合规审校。",
+      "expected": {
+        "签订日期": "4 月 8 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：翻译服务合同-3"
+    },
+    {
+      "id": "X-25",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：Smartrans\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
+      "field_schema": {
+        "购买方": "string"
+      },
+      "prompt": "从以下文档提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。\n文档：增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：Smartrans\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
+      "expected": {
+        "购买方": "上海市宏图电子有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-3"
+    },
+    {
+      "id": "X-26",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：Smartrans\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
+      "field_schema": {
+        "金额": "string"
+      },
+      "prompt": "从以下文档提取字段「金额」，输出 JSON（字段名:金额），不得缺项。\n文档：增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：Smartrans\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
+      "expected": {
+        "金额": "23400"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-3"
+    },
+    {
+      "id": "X-27",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：Smartrans\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
+      "field_schema": {
+        "发票日期": "string"
+      },
+      "prompt": "从以下文档提取字段「发票日期」，输出 JSON（字段名:发票日期），不得缺项。\n文档：增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：Smartrans\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
+      "expected": {
+        "发票日期": "7 月 15 日"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：发票-3"
+    },
+    {
+      "id": "X-28",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "翻译服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n文档翻译（中日）：90 元/千字\n合规审校：120 元/千字\n总预估：66,000 元",
+      "field_schema": {
+        "客户名称": "string"
+      },
+      "prompt": "从以下文档提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。\n文档：翻译服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n文档翻译（中日）：90 元/千字\n合规审校：120 元/千字\n总预估：66,000 元",
+      "expected": {
+        "客户名称": "杭州市蓝海医疗器械有限公司"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-3"
+    },
+    {
+      "id": "X-29",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "翻译服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n文档翻译（中日）：90 元/千字\n合规审校：120 元/千字\n总预估：66,000 元",
+      "field_schema": {
+        "合规审校单价": "string"
+      },
+      "prompt": "从以下文档提取字段「合规审校单价」，输出 JSON（字段名:合规审校单价），不得缺项。\n文档：翻译服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n文档翻译（中日）：90 元/千字\n合规审校：120 元/千字\n总预估：66,000 元",
+      "expected": {
+        "合规审校单价": "120"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-3"
+    },
+    {
+      "id": "X-30",
+      "case": "M-02",
+      "type": "extraction",
+      "difficulty": "hard",
+      "source_doc": "翻译服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n文档翻译（中日）：90 元/千字\n合规审校：120 元/千字\n总预估：66,000 元",
+      "field_schema": {
+        "总预估": "string"
+      },
+      "prompt": "从以下文档提取字段「总预估」，输出 JSON（字段名:总预估），不得缺项。\n文档：翻译服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n文档翻译（中日）：90 元/千字\n合规审校：120 元/千字\n总预估：66,000 元",
+      "expected": {
+        "总预估": "66000"
+      },
+      "verify": [],
+      "judge": "自动比对",
+      "notes": "来源文档：报价单-3"
+    },
+    {
+      "id": "C-01",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "easy",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_words",
+      "prompt": "修复 solution.py 中的 count_words 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_words",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "统计字符串中单词数，忽略连续空格"
+    },
+    {
+      "id": "C-02",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "easy",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_sum",
+      "prompt": "修复 solution.py 中的 sum_even 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_sum",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "返回列表中所有偶数之和"
+    },
+    {
+      "id": "C-03",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "easy",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_max",
+      "prompt": "修复 solution.py 中的 find_max 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_max",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "返回列表中最大值，空列表返回 None"
+    },
+    {
+      "id": "C-04",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "easy",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_reverse",
+      "prompt": "修复 solution.py 中的 reverse_words 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_reverse",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "反转字符串中单词顺序"
+    },
+    {
+      "id": "C-05",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "easy",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_dedup",
+      "prompt": "修复 solution.py 中的 dedupe 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_dedup",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "去除列表中重复元素并保持顺序"
+    },
+    {
+      "id": "C-06",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "easy",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_fib",
+      "prompt": "修复 solution.py 中的 fib 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_fib",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "返回第 n 个斐波那契数（0 开始）"
+    },
+    {
+      "id": "C-07",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_count",
+      "prompt": "修复 solution.py 中的 count_char 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_count",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "统计字符串中指定字符出现次数"
+    },
+    {
+      "id": "C-08",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_flatten",
+      "prompt": "修复 solution.py 中的 flatten 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_flatten",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "展平嵌套列表（一层）"
+    },
+    {
+      "id": "C-09",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_group",
+      "prompt": "修复 solution.py 中的 group_by_len 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_group",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "按字符串长度分组，返回字典"
+    },
+    {
+      "id": "C-10",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_valid",
+      "prompt": "修复 solution.py 中的 is_valid_email 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_valid",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "校验邮箱格式（含 @ 与 .）"
+    },
+    {
+      "id": "C-11",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_csv",
+      "prompt": "修复 solution.py 中的 parse_csv 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_csv",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "解析 CSV 行（含引号转义）"
+    },
+    {
+      "id": "C-12",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_anagram",
+      "prompt": "修复 solution.py 中的 is_anagram 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_anagram",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "判断两个字符串是否为异位词"
+    },
+    {
+      "id": "C-13",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_roman",
+      "prompt": "修复 solution.py 中的 to_roman 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_roman",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "将 1-3999 的整数转罗马数字"
+    },
+    {
+      "id": "C-14",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "medium",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_common",
+      "prompt": "修复 solution.py 中的 longest_common_prefix 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_common",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "求字符串数组的最长公共前缀"
+    },
+    {
+      "id": "C-15",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "hard",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_merge",
+      "prompt": "修复 solution.py 中的 merge_intervals 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_merge",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "合并重叠区间"
+    },
+    {
+      "id": "C-16",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "hard",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_spiral",
+      "prompt": "修复 solution.py 中的 spiral_order 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_spiral",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "按螺旋顺序遍历二维矩阵"
+    },
+    {
+      "id": "C-17",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "hard",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_lru",
+      "prompt": "修复 solution.py 中的 lru_cache 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_lru",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "实现带容量的 LRU 缓存"
+    },
+    {
+      "id": "C-18",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "hard",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_balance",
+      "prompt": "修复 solution.py 中的 is_balanced 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_balance",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "判断括号字符串是否平衡"
+    },
+    {
+      "id": "C-19",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "hard",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_lcs",
+      "prompt": "修复 solution.py 中的 lcs 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_lcs",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "求两字符串最长公共子序列长度"
+    },
+    {
+      "id": "C-20",
+      "case": "M-03",
+      "type": "code",
+      "subtype": "bugfix",
+      "difficulty": "hard",
+      "repo": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_bst",
+      "prompt": "修复 solution.py 中的 is_bst 函数，使 pytest 测试通过。",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\code\\num_bst",
+      "verify": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "regression": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "forbid_paths": [
+        "test_solution.py"
+      ],
+      "timeout_min": 10,
+      "judge": "自动（bench）",
+      "notes": "判断二叉树是否为二叉搜索树"
+    },
+    {
+      "id": "TO-01",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "easy",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/numbers.txt（每行一个数字），求和后将结果写入 data/sum.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-01"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/numbers.txt（每行一个数字），求和后将结果写入 data/sum.txt"
+    },
+    {
+      "id": "TO-02",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "easy",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/input.txt，统计行数，将行数写入 data/line_count.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-02"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/input.txt，统计行数，将行数写入 data/line_count.txt"
+    },
+    {
+      "id": "TO-03",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "easy",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/words.txt，统计每个单词出现次数，写入 data/word_count.csv（word,count）",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-03"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/words.txt，统计每个单词出现次数，写入 data/word_count.csv（word,count）"
+    },
+    {
+      "id": "TO-04",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "easy",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：创建目录 data/archive，将 data/*.log 文件移动到 data/archive/",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-04"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "创建目录 data/archive，将 data/*.log 文件移动到 data/archive/"
+    },
+    {
+      "id": "TO-05",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "easy",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/urls.txt，过滤出以 https 开头的行，写入 data/https_urls.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-05"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/urls.txt，过滤出以 https 开头的行，写入 data/https_urls.txt"
+    },
+    {
+      "id": "TO-06",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "easy",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/csv.csv，提取第 1 列所有值，写入 data/column1.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-06"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/csv.csv，提取第 1 列所有值，写入 data/column1.txt"
+    },
+    {
+      "id": "TO-07",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：调用 API GET /api/users 获取用户列表，提取用户名，写入 data/users.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-07"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "调用 API GET /api/users 获取用户列表，提取用户名，写入 data/users.txt"
+    },
+    {
+      "id": "TO-08",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/orders.json，计算总金额，将结果写入 data/total.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-08"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/orders.json，计算总金额，将结果写入 data/total.txt"
+    },
+    {
+      "id": "TO-09",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/text.txt，替换所有英文逗号为中文逗号，写回 data/text.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-09"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/text.txt，替换所有英文逗号为中文逗号，写回 data/text.txt"
+    },
+    {
+      "id": "TO-10",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/numbers.txt，计算平均值和中位数，写入 data/stats.json",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-10"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/numbers.txt，计算平均值和中位数，写入 data/stats.json"
+    },
+    {
+      "id": "TO-11",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/employees.csv，筛选薪资大于 10000 的记录，写入 data/high_salary.csv",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-11"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/employees.csv，筛选薪资大于 10000 的记录，写入 data/high_salary.csv"
+    },
+    {
+      "id": "TO-12",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：调用 API POST /v1/translate 翻译 data/source.txt 为日语，写入 data/translated_ja.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-12"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "调用 API POST /v1/translate 翻译 data/source.txt 为日语，写入 data/translated_ja.txt"
+    },
+    {
+      "id": "TO-13",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/logs/ 下所有 .log 文件，合并到一个 data/merged.log",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-13"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/logs/ 下所有 .log 文件，合并到一个 data/merged.log"
+    },
+    {
+      "id": "TO-14",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "medium",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/records.jsonl，按 category 分组统计数量，写入 data/category_count.csv",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-14"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/records.jsonl，按 category 分组统计数量，写入 data/category_count.csv"
+    },
+    {
+      "id": "TO-15",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "hard",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/products.csv，按价格降序排序，取前 5 条写入 data/top5.csv",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-15"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/products.csv，按价格降序排序，取前 5 条写入 data/top5.csv"
+    },
+    {
+      "id": "TO-16",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "hard",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：调用 API GET /api/orders?status=pending 获取待处理订单，提取订单号，写入 data/pending_orders.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-16"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "调用 API GET /api/orders?status=pending 获取待处理订单，提取订单号，写入 data/pending_orders.txt"
+    },
+    {
+      "id": "TO-17",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "hard",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/raw.txt，去除空行与重复行，按字母序排序，写入 data/cleaned.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-17"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/raw.txt，去除空行与重复行，按字母序排序，写入 data/cleaned.txt"
+    },
+    {
+      "id": "TO-18",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "hard",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/contacts.json，按姓名首字母分组，写入 data/contacts_by_letter.json",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-18"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/contacts.json，按姓名首字母分组，写入 data/contacts_by_letter.json"
+    },
+    {
+      "id": "TO-19",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "hard",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：读取 data/sales.csv，按月（列 date）汇总销售额，写入 data/monthly_sales.csv",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-19"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "读取 data/sales.csv，按月（列 date）汇总销售额，写入 data/monthly_sales.csv"
+    },
+    {
+      "id": "TO-20",
+      "case": "M-04",
+      "type": "tool",
+      "difficulty": "hard",
+      "tools": "文件系统 + 数据文件（data/ 目录）+ mock API（127.0.0.1:9000）",
+      "prompt": "完成以下多步操作，最终产物需可自动校验：调用 API 分页获取 GET /api/logs（page 参数），合并所有页日志，写入 data/all_logs.txt",
+      "command": [
+        "opencode",
+        "run",
+        "{prompt}",
+        "--format",
+        "json",
+        "--model",
+        "litellm/{model}"
+      ],
+      "cwd": "D:\\workspace\\ttt\\scripts\\..\\_gencoderepo\\tool",
+      "verify": [
+        "python",
+        "scripts/verify_tool.py",
+        "TO-20"
+      ],
+      "timeout_min": 15,
+      "judge": "自动校验产物",
+      "notes": "调用 API 分页获取 GET /api/logs（page 参数），合并所有页日志，写入 data/all_logs.txt"
+    },
+    {
+      "id": "TR-01",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "请将这份报价单发送给客户。",
+      "glossary": {
+        "报价": "見積",
+        "客户": "顧客"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请将这份报价单发送给客户。",
+      "expected": [
+        "見積",
+        "顧客"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：この見積書を顧客に送付してください。"
+    },
+    {
+      "id": "TR-02",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "合同自 2025 年 4 月 1 日起生效。",
+      "glossary": {
+        "合同": "契約"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n合同自 2025 年 4 月 1 日起生效。",
+      "expected": [
+        "契約",
+        "2025",
+        "4",
+        "1"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：契約は2025年4月1日から発効する。"
+    },
+    {
+      "id": "TR-03",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "本系统支持中日英三种语言。",
+      "glossary": {
+        "系统": "システム"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n本系统支持中日英三种语言。",
+      "expected": [
+        "システム",
+        "3"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：本システムは中国語・日本語・英語の3言語に対応しています。"
+    },
+    {
+      "id": "TR-04",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "翻译准确率超过 98%。",
+      "glossary": {
+        "翻译": "翻訳",
+        "准确率": "正確率"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译准确率超过 98%。",
+      "expected": [
+        "翻訳",
+        "98"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳の正確率は98%を超えています。"
+    },
+    {
+      "id": "TR-05",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "发票金额为 48,500 元。",
+      "glossary": {
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n发票金额为 48,500 元。",
+      "expected": [
+        "請求書",
+        "48500"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：請求書の金額は48,500元です。"
+    },
+    {
+      "id": "TR-06",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "客户于 2019 年开始合作。",
+      "glossary": {
+        "客户": "顧客"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户于 2019 年开始合作。",
+      "expected": [
+        "顧客",
+        "2019"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客とは2019年から取引を開始しました。"
+    },
+    {
+      "id": "TR-07",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "订单将在本周内发货。",
+      "glossary": {
+        "订单": "注文"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n订单将在本周内发货。",
+      "expected": [
+        "注文",
+        "今週"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：注文は今週中に出荷されます。"
+    },
+    {
+      "id": "TR-08",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "术语库包含 200 条术语。",
+      "glossary": {
+        "术语库": "用語集"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n术语库包含 200 条术语。",
+      "expected": [
+        "用語集",
+        "200"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：用語集には200件の用語が含まれています。"
+    },
+    {
+      "id": "TR-09",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "翻译记忆可复用历史译文。",
+      "glossary": {
+        "翻译": "翻訳",
+        "翻译记忆": "翻訳メモリ"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译记忆可复用历史译文。",
+      "expected": [
+        "翻訳メモリ"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳メモリは過去の訳文を再利用できます。"
+    },
+    {
+      "id": "TR-10",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "请确认报价有效期。",
+      "glossary": {
+        "报价": "見積"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请确认报价有效期。",
+      "expected": [
+        "見積"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：見積の有効期限をご確認ください。"
+    },
+    {
+      "id": "TR-11",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "系统上线时间为 2023 年。",
+      "glossary": {
+        "系统": "システム"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n系统上线时间为 2023 年。",
+      "expected": [
+        "システム",
+        "2023"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：システムのリリースは2023年です。"
+    },
+    {
+      "id": "TR-12",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "发票日期为 2024 年 6 月 30 日。",
+      "glossary": {
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n发票日期为 2024 年 6 月 30 日。",
+      "expected": [
+        "請求書",
+        "2024",
+        "6",
+        "30"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：請求書の日付は2024年6月30日です。"
+    },
+    {
+      "id": "TR-13",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "客户数量超过 600 家。",
+      "glossary": {
+        "客户": "顧客"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户数量超过 600 家。",
+      "expected": [
+        "顧客",
+        "600"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客数は600社を超えています。"
+    },
+    {
+      "id": "TR-14",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "翻译服务按字数计费。",
+      "glossary": {
+        "翻译": "翻訳"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译服务按字数计费。",
+      "expected": [
+        "翻訳"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳サービスは文字数で課金されます。"
+    },
+    {
+      "id": "TR-15",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "easy",
+      "source_doc": "请尽快回复报价。",
+      "glossary": {
+        "报价": "見積"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请尽快回复报价。",
+      "expected": [
+        "見積"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：見積について早急にご返信ください。"
+    },
+    {
+      "id": "TR-16",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "medium",
+      "source_doc": "关于贵公司的产品报价，我们将在本周内确认并回复。",
+      "glossary": {
+        "报价": "見積"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n关于贵公司的产品报价，我们将在本周内确认并回复。",
+      "expected": [
+        "見積",
+        "今週"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：御社の製品見積につきまして、今週中に確認の上ご返信いたします。"
+    },
+    {
+      "id": "TR-17",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "medium",
+      "source_doc": "合同条款第 3 条规定了付款期限为 30 天。",
+      "glossary": {
+        "合同": "契約"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n合同条款第 3 条规定了付款期限为 30 天。",
+      "expected": [
+        "契約",
+        "3",
+        "30"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：契約条項第3条では支払期限を30日と定めています。"
+    },
+    {
+      "id": "TR-18",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "medium",
+      "source_doc": "本系统的术语库覆盖 IT、金融、医疗等 12 个行业。",
+      "glossary": {
+        "系统": "システム",
+        "术语库": "用語集"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n本系统的术语库覆盖 IT、金融、医疗等 12 个行业。",
+      "expected": [
+        "用語集",
+        "12"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：本システムの用語集はIT・金融・医療など12業界をカバーしています。"
+    },
+    {
+      "id": "TR-19",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "medium",
+      "source_doc": "翻译记忆可减少重复翻译成本约 30%。",
+      "glossary": {
+        "翻译": "翻訳",
+        "翻译记忆": "翻訳メモリ"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译记忆可减少重复翻译成本约 30%。",
+      "expected": [
+        "翻訳メモリ",
+        "30"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳メモリにより重複翻訳コストを約30%削減できます。"
+    },
+    {
+      "id": "TR-20",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "terminology",
+      "difficulty": "medium",
+      "source_doc": "客户要求提供发票与合同副本。",
+      "glossary": {
+        "合同": "契約",
+        "客户": "顧客",
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户要求提供发票与合同副本。",
+      "expected": [
+        "顧客",
+        "請求書",
+        "契約"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客は請求書と契約の写しの提供を求めています。"
+    },
+    {
+      "id": "TR-21",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "订单金额为 76,000 元，含增值税。",
+      "glossary": {
+        "订单": "注文"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n订单金额为 76,000 元，含增值税。",
+      "expected": [
+        "注文",
+        "76000"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：注文金額は76,000元で、消費税を含みます。"
+    },
+    {
+      "id": "TR-22",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "系统已于 2023 年 1 月上线，支持 25 种语言。",
+      "glossary": {
+        "系统": "システム"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n系统已于 2023 年 1 月上线，支持 25 种语言。",
+      "expected": [
+        "システム",
+        "2023",
+        "25"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：システムは2023年1月にリリースされ、25言語に対応しています。"
+    },
+    {
+      "id": "TR-23",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "请将翻译准确率控制在 98% 以上。",
+      "glossary": {
+        "翻译": "翻訳",
+        "准确率": "正確率"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请将翻译准确率控制在 98% 以上。",
+      "expected": [
+        "翻訳",
+        "98"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳の正確率を98%以上に維持してください。"
+    },
+    {
+      "id": "TR-24",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "报价有效期至 2024 年 12 月 31 日。",
+      "glossary": {
+        "报价": "見積"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n报价有效期至 2024 年 12 月 31 日。",
+      "expected": [
+        "見積",
+        "2024",
+        "12",
+        "31"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：見積の有効期限は2024年12月31日までです。"
+    },
+    {
+      "id": "TR-25",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "术语库条目需保持行业术语一致。",
+      "glossary": {
+        "术语库": "用語集"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n术语库条目需保持行业术语一致。",
+      "expected": [
+        "用語集"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：用語集のエントリは業界用語の一貫性を保つ必要があります。"
+    },
+    {
+      "id": "TR-26",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "客户已确认订单并安排付款。",
+      "glossary": {
+        "客户": "顧客",
+        "订单": "注文"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户已确认订单并安排付款。",
+      "expected": [
+        "顧客",
+        "注文"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客は注文を確認し、支払いを手配しました。"
+    },
+    {
+      "id": "TR-27",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "翻译记忆支持模糊匹配与完全匹配。",
+      "glossary": {
+        "翻译": "翻訳",
+        "翻译记忆": "翻訳メモリ"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译记忆支持模糊匹配与完全匹配。",
+      "expected": [
+        "翻訳メモリ"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳メモリはあいまい一致と完全一致に対応しています。"
+    },
+    {
+      "id": "TR-28",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "发票号码为 440000123456。",
+      "glossary": {
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n发票号码为 440000123456。",
+      "expected": [
+        "請求書",
+        "440000123456"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：請求書番号は440000123456です。"
+    },
+    {
+      "id": "TR-29",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "系统提供 API 接口供客户集成。",
+      "glossary": {
+        "客户": "顧客",
+        "系统": "システム"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n系统提供 API 接口供客户集成。",
+      "expected": [
+        "システム",
+        "顧客"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：システムは顧客統合用のAPIインターフェースを提供します。"
+    },
+    {
+      "id": "TR-30",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "medium",
+      "source_doc": "请在本周五前完成合同签署。",
+      "glossary": {
+        "合同": "契約"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请在本周五前完成合同签署。",
+      "expected": [
+        "契約",
+        "金曜"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：今週金曜日までに契約を締結してください。"
+    },
+    {
+      "id": "TR-31",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "hard",
+      "source_doc": "贵公司的报价比市场均价高出约 15%，请重新评估后于下周回复。",
+      "glossary": {
+        "报价": "見積"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n贵公司的报价比市场均价高出约 15%，请重新评估后于下周回复。",
+      "expected": [
+        "見積",
+        "15",
+        "来週"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：御社の見積は市場平均より約15%高く、再評価の上、来週ご返信ください。"
+    },
+    {
+      "id": "TR-32",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "number",
+      "difficulty": "hard",
+      "source_doc": "合同规定，客户需在收到发票后 30 日内付款，逾期按日 0.05% 计息。",
+      "glossary": {
+        "合同": "契約",
+        "客户": "顧客",
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n合同规定，客户需在收到发票后 30 日内付款，逾期按日 0.05% 计息。",
+      "expected": [
+        "契約",
+        "請求書",
+        "30",
+        "0.05"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：契約では、顧客は請求書受領後30日以内に支払うこととし、遅延時は日0.05%の利息が発生します。"
+    },
+    {
+      "id": "TR-33",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "本系统的翻译记忆可在跨项目场景下复用，平均降低重复翻译成本 30%。",
+      "glossary": {
+        "翻译": "翻訳",
+        "系统": "システム",
+        "翻译记忆": "翻訳メモリ"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n本系统的翻译记忆可在跨项目场景下复用，平均降低重复翻译成本 30%。",
+      "expected": [
+        "翻訳メモリ",
+        "30"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：本システムの翻訳メモリはプロジェクト横断で再利用でき、重複翻訳コストを平均30%削減します。"
+    },
+    {
+      "id": "TR-34",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "术语库覆盖 12 个行业共 200 条术语，翻译时优先匹配以保证术语一致性。",
+      "glossary": {
+        "翻译": "翻訳",
+        "术语库": "用語集"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n术语库覆盖 12 个行业共 200 条术语，翻译时优先匹配以保证术语一致性。",
+      "expected": [
+        "用語集",
+        "12",
+        "200"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：用語集は12業界・計200用語をカバーし、翻訳時に優先一致させて用語の一貫性を保ちます。"
+    },
+    {
+      "id": "TR-35",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "2024 年公司营收 1.5 亿元，同比增长 20%，其中翻译服务占比 70%。",
+      "glossary": {
+        "翻译": "翻訳"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n2024 年公司营收 1.5 亿元，同比增长 20%，其中翻译服务占比 70%。",
+      "expected": [
+        "1.5",
+        "20",
+        "70"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：2024年の売上高は1.5億元で前年比20%増、うち翻訳サービスが70%を占めます。"
+    },
+    {
+      "id": "TR-36",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "请将订单与发票的金额核对一致，如有差异请在三个工作日内反馈。",
+      "glossary": {
+        "发票": "請求書",
+        "订单": "注文"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请将订单与发票的金额核对一致，如有差异请在三个工作日内反馈。",
+      "expected": [
+        "注文",
+        "請求書",
+        "3"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：注文と請求書の金額を照合し、差異がある場合は3営業日以内にご連絡ください。"
+    },
+    {
+      "id": "TR-37",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "客户要求在 48 小时内完成技术文档的中日互译并交付。",
+      "glossary": {
+        "客户": "顧客"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户要求在 48 小时内完成技术文档的中日互译并交付。",
+      "expected": [
+        "顧客",
+        "48"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客は技術文書の中日相互翻訳を48時間以内に完了・納品するよう求めています。"
+    },
+    {
+      "id": "TR-38",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "系统的翻译准确率需达到 98% 以上，术语不一致率须低于 1%。",
+      "glossary": {
+        "翻译": "翻訳",
+        "系统": "システム",
+        "准确率": "正確率"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n系统的翻译准确率需达到 98% 以上，术语不一致率须低于 1%。",
+      "expected": [
+        "98",
+        "1"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：システムの翻訳正確率は98%以上、用語の不整合率は1%未満である必要があります。"
+    },
+    {
+      "id": "TR-39",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "请确认报价有效期，并在有效期届满前完成合同签署。",
+      "glossary": {
+        "报价": "見積",
+        "合同": "契約"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请确认报价有效期，并在有效期届满前完成合同签署。",
+      "expected": [
+        "見積",
+        "契約"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：見積の有効期限を確認し、有効期限満了前に契約を締結してください。"
+    },
+    {
+      "id": "TR-40",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "翻译记忆支持完全匹配、模糊匹配与机器翻译三种复用方式。",
+      "glossary": {
+        "翻译": "翻訳",
+        "翻译记忆": "翻訳メモリ"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译记忆支持完全匹配、模糊匹配与机器翻译三种复用方式。",
+      "expected": [
+        "翻訳メモリ",
+        "3"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳メモリは完全一致・あいまい一致・機械翻訳の3方式の再利用に対応しています。"
+    },
+    {
+      "id": "TR-41",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "发票总额 134,000 元，已包含增值税 6%。",
+      "glossary": {
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n发票总额 134,000 元，已包含增值税 6%。",
+      "expected": [
+        "請求書",
+        "134000",
+        "6"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：請求書の総額は134,000元で、消費税6%を含みます。"
+    },
+    {
+      "id": "TR-42",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "politeness",
+      "difficulty": "hard",
+      "source_doc": "客户来自制造业、金融与医疗三个行业，共 300 家企业。",
+      "glossary": {
+        "客户": "顧客"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户来自制造业、金融与医疗三个行业，共 300 家企业。",
+      "expected": [
+        "顧客",
+        "300"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客は製造業・金融・医療の3業界にわたり、計300社です。"
+    },
+    {
+      "id": "TR-43",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "hard",
+      "source_doc": "系统将于 2025 年 1 月发布新版本，新增术语库批量导入功能。",
+      "glossary": {
+        "系统": "システム",
+        "术语库": "用語集"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n系统将于 2025 年 1 月发布新版本，新增术语库批量导入功能。",
+      "expected": [
+        "システム",
+        "2025",
+        "用語集"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：システムは2025年1月に新版をリリースし、用語集の一括インポート機能を追加します。"
+    },
+    {
+      "id": "TR-44",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "hard",
+      "source_doc": "请在本周内完成报价，并将合同与发票一并提交。",
+      "glossary": {
+        "报价": "見積",
+        "合同": "契約",
+        "发票": "請求書"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请在本周内完成报价，并将合同与发票一并提交。",
+      "expected": [
+        "見積",
+        "契約",
+        "請求書"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：今週中に見積を完了し、契約と請求書を併せてご提出ください。"
+    },
+    {
+      "id": "TR-45",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "hard",
+      "source_doc": "翻译准确率从 95% 提升至 98%，客户满意度提升 20%。",
+      "glossary": {
+        "客户": "顧客",
+        "翻译": "翻訳",
+        "准确率": "正確率"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译准确率从 95% 提升至 98%，客户满意度提升 20%。",
+      "expected": [
+        "95",
+        "98",
+        "20"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳正確率は95%から98%に向上し、顧客満足度は20%向上しました。"
+    },
+    {
+      "id": "TR-46",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "medium",
+      "source_doc": "翻译服务覆盖 12 个行业。",
+      "glossary": {
+        "翻译": "翻訳"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n翻译服务覆盖 12 个行业。",
+      "expected": [
+        "翻訳",
+        "12"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：翻訳サービスは12業界をカバーしています。"
+    },
+    {
+      "id": "TR-47",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "medium",
+      "source_doc": "客户反馈翻译质量良好。",
+      "glossary": {
+        "客户": "顧客",
+        "翻译": "翻訳"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n客户反馈翻译质量良好。",
+      "expected": [
+        "顧客",
+        "翻訳"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：顧客から翻訳品質が良好とのフィードバックがありました。"
+    },
+    {
+      "id": "TR-48",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "medium",
+      "source_doc": "请确认订单金额无误。",
+      "glossary": {
+        "订单": "注文"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n请确认订单金额无误。",
+      "expected": [
+        "注文"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：注文金額に誤りがないかご確認ください。"
+    },
+    {
+      "id": "TR-49",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "medium",
+      "source_doc": "术语库需定期更新以保证一致性。",
+      "glossary": {
+        "术语库": "用語集"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n术语库需定期更新以保证一致性。",
+      "expected": [
+        "用語集"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：用語集は一貫性を保つため定期的に更新する必要があります。"
+    },
+    {
+      "id": "TR-50",
+      "case": "T-01~T-04",
+      "type": "translation",
+      "dimension": "consistency",
+      "difficulty": "medium",
+      "source_doc": "系统支持文件批量上传与翻译。",
+      "glossary": {
+        "翻译": "翻訳",
+        "系统": "システム"
+      },
+      "prompt": "将以下中文翻译为日语，术语按术语表翻译，数字与名称保持一致：\n系统支持文件批量上传与翻译。",
+      "expected": [
+        "システム"
+      ],
+      "verify": [],
+      "judge": "自动比对 / 人评",
+      "notes": "参考译文：システムはファイルの一括アップロードと翻訳に対応しています。"
+    }
+  ]
+}

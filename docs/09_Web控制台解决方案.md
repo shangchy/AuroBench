@@ -1,6 +1,6 @@
 # 09 Web 管理控制台解决方案与架构设计
 
-> 企业级 LLM 管理控制台（AuroBench Console）的解决方案、架构与详细设计。技术栈已确定：React + FastAPI + PostgreSQL + Docker。
+> 企业级 LLM 管理控制台（AuraBench Console）的解决方案、架构与详细设计。技术栈已确定：React + FastAPI + PostgreSQL + Docker。
 
 ## 1. 项目概述
 

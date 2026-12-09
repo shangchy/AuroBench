@@ -1,6 +1,6 @@
 # 09 Web 管理コンソールソリューションとアーキテクチャ設計
 
-> エンタープライズ向け LLM 管理コンソール（AuroBench Console）のソリューション、アーキテクチャ、詳細設計。技術スタック確定済み：React + FastAPI + PostgreSQL + Docker。
+> エンタープライズ向け LLM 管理コンソール（AuraBench Console）のソリューション、アーキテクチャ、詳細設計。技術スタック確定済み：React + FastAPI + PostgreSQL + Docker。
 
 ## 1. プロジェクト概要
 

@@ -51,7 +51,7 @@ export const translations: Record<Locale, Record<string, Record<string, string>>
       accessLogs: '访问日志',
       operationLogs: '操作日志',
       logout: '退出登录',
-      title: 'AuroBench',
+      title: 'AuraBench',
     },
     login: {
       username: '用户名',
@@ -326,7 +326,7 @@ export const translations: Record<Locale, Record<string, Record<string, string>>
       accessLogs: 'アクセスログ',
       operationLogs: '操作ログ',
       logout: 'ログアウト',
-      title: 'AuroBench',
+      title: 'AuraBench',
     },
     login: {
       username: 'ユーザー名',
@@ -601,7 +601,7 @@ export const translations: Record<Locale, Record<string, Record<string, string>>
       accessLogs: 'Access Logs',
       operationLogs: 'Operation Logs',
       logout: 'Sign Out',
-      title: 'AuroBench',
+      title: 'AuraBench',
     },
     login: {
       username: 'Username',

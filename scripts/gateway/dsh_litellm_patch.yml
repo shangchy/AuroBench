@@ -1,0 +1,16 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      litellm:
+        baseURL: 'http://localhost:4000/v1'
+        api: 'openai-completions'
+        headers:
+          Authorization: 'Bearer sk-local-eval'
+        compat:
+          supportsStore: false
+        models:
+          - id: 'qwen2.5:1.5b'
+- id: agent-default-model
+  config:
+    provider: litellm
+    model: 'qwen2.5:1.5b'

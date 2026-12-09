@@ -2,6 +2,18 @@
 __pycache__/
 *.pyc
 
+# 环境与密钥
+.env
+.env.local
+
+# 前端构建产物与依赖
+console/frontend/node_modules/
+console/frontend/dist/
+console/frontend/tsconfig.tsbuildinfo
+
+# 日志
+*.log
+
 # 评测运行产物
 scripts/eval/results/
 
@@ -22,3 +34,32 @@ scripts/inspect_ppt.py
 # 临时文件与内部文档
 *.png
 *.pptx
+
+# 中间产物 / 临时 / 无关文件
+_work/
+LLM検証/
+LLM検証.zip
+console/backend/add.py
+console/backend/path/
+console/backend/refactored_function.py
+~$*
+
+# 临时脚本与临时数据
+scripts/_*.py
+scripts/_*.json
+scripts/_*.txt
+scripts/_*.log
+scripts/capture_*.py
+scripts/patch_*.py
+scripts/build_weekly*.py
+
+# 第三方仓库（dsh-context 插件源码）
+dsh-context/
+
+# 生成的报告（二进制）
+docs/*.xlsx
+docs/*.html
+docs/*.docx
+
+# 统计测试数据
+stats/fixture_runs.jsonl

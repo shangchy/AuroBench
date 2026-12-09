@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "AuroBench Console"
+    PROJECT_NAME: str = "AuraBench Console"
     API_V1_PREFIX: str = "/api/v1"
 
     SECRET_KEY: str = "change-me-in-production"

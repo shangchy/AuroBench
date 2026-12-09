@@ -1,0 +1,3 @@
+https://www.smartrans.com
+http://example.com
+https://api.smartrans.com

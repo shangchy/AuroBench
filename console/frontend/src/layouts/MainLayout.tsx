@@ -140,7 +140,7 @@ export default function MainLayout() {
               opacity: collapsed ? 0 : 1,
             }}
           >
-            AuroBench
+            AuraBench
           </div>
         </div>
         <Menu

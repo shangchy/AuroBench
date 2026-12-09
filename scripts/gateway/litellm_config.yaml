@@ -31,6 +31,13 @@ model_list:
     litellm_params:
       model: ollama_chat/huihui_ai/seed-coder-abliterate:latest
       api_base: http://localhost:11434
+  - model_name: text-embedding
+    litellm_params:
+      model: ollama/qwen3-embedding:0.6b
+      api_base: http://localhost:11434
+
+litellm_settings:
+  drop_params: true
 
 general_settings:
   master_key: sk-local-eval

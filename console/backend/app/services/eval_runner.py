@@ -326,10 +326,22 @@ def _run_subprocess(cmd: list[str], timeout: int, cwd: str | None = None, env: d
 def _verify_task(answer: str, task: dict[str, Any]) -> tuple[bool, str, str]:
     """校验任务输出：规则命中（expected）优先，其次命令校验（verify）。返回 (成功, 失败模式, 详情)。"""
     expected = task.get("expected") or []
+    if isinstance(expected, dict):
+        # 抽取：expected 为 {字段: 值}，检查「值」是否出现在回答中
+        expected = [str(v) for v in expected.values()]
     if expected:
         a = answer.lower()
-        hit = sum(1 for e in expected if str(e).lower() in a)
-        ok = hit >= len(expected)
+        # 归一化：去掉逗号与空白（金额 150,000 vs 150000）
+        a_norm = a.replace(",", "").replace(" ", "")
+        hit = 0
+        for e in expected:
+            e_norm = str(e).lower().replace(",", "").replace(" ", "")
+            if e_norm and e_norm in a_norm:
+                hit += 1
+        if task.get("match") == "any":
+            ok = hit >= 1
+        else:
+            ok = hit >= len(expected)
         return ok, ("" if ok else "intent_misunderstanding"), f"rule {hit}/{len(expected)}"
 
     verify = task.get("verify") or []
@@ -422,15 +434,84 @@ def _extract_opencode_text(stdout: str) -> str:
     return "\n".join(texts).strip()
 
 
+def _detect_command_failure(text: str) -> tuple[bool, str]:
+    """检测命令式任务输出的失败/反问信号。返回 (是否失败, 失败模式)。"""
+    t = (text or "").lower()
+    for kw in ("permission", "rejected", "denied", "auto-reject", "请提供", "提供该", "无法提供", "不能提供"):
+        if kw in t:
+            return True, "refusal"
+    for kw in ("failed", "error:", "exception", "traceback", "syntax error", "失败", "错误"):
+        if kw in t:
+            return True, "tool_misuse"
+    return False, ""
+
+
+def _parse_dsh_events(stdout: str) -> dict[str, Any]:
+    """解析 dsh（DeepSeek Harness）headless --json 的 NDJSON 事件。"""
+    steps = 0
+    tokens_in = 0
+    tokens_out = 0
+    completed = False
+    texts: list[str] = []
+    ctx: dict[str, int] = {}
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        t = obj.get("type")
+        if t:
+            ctx[t] = ctx.get(t, 0) + 1
+        if t == "status":
+            phase = obj.get("phase")
+            if phase in ("step_start", "step_end"):
+                steps += 1
+            usage = obj.get("usage") or {}
+            tokens_in += int(usage.get("inputTokens") or 0)
+            tokens_out += int(usage.get("outputTokens") or 0)
+            if phase == "turn_end":
+                reason = obj.get("reason") or {}
+                if reason.get("kind") == "completed":
+                    completed = True
+        elif t == "text":
+            txt = str(obj.get("text") or "").strip()
+            if txt and txt.lower() != "none":
+                texts.append(txt)
+        elif t == "final":
+            reason = obj.get("reason") or {}
+            if reason.get("kind") == "completed":
+                completed = True
+            txt = str(obj.get("text") or "").strip()
+            if txt and txt.lower() != "none":
+                texts.append(txt)
+    return {
+        "steps": steps, "tokens_in": tokens_in, "tokens_out": tokens_out,
+        "completed": completed, "answer": "\n".join(texts).strip(), "context": ctx,
+    }
+
+
 def _run_command_task(task: dict[str, Any], model: str) -> dict[str, Any]:
     """命令式任务：直接执行 command（如 opencode），命令内部自行调用模型。"""
     cmd = task.get("command") or []
     prompt = task.get("prompt", "")
     cmd = [str(c).replace("{prompt}", prompt).replace("{model}", model) for c in cmd]
+    cwd = task.get("cwd")
+    harness = task.get("harness", "opencode")
     timeout = int(task.get("timeout_min", 10) or 10) * 60
     t0 = time.time()
+    # 若在 git 仓库内执行，先复位工作区，保证可重复
+    if cwd:
+        try:
+            _run_subprocess(["git", "checkout", "--", "."], 60, cwd=cwd)
+        except Exception:  # noqa: BLE001
+            pass
     try:
-        r = _run_subprocess(cmd, timeout)
+        r = _run_subprocess(cmd, timeout, cwd=cwd)
     except subprocess.TimeoutExpired:
         return {
             "status": "fail", "fail_mode": "timeout", "detail": "command timeout", "output": "",
@@ -443,19 +524,44 @@ def _run_command_task(task: dict[str, Any], model: str) -> dict[str, Any]:
             "steps": 0, "tokens_in": 0, "tokens_out": 0, "cost": 0.0,
             "e2e_ms": round((time.time() - t0) * 1000),
         }
-    ev = _parse_command_events(r.stdout or "")
-    # opencode 的 exit code 会因 EPIPE 噪音非 0，以 agent 完成事件（step_finish）为准
-    ok = (r.returncode == 0) or ev["completed"]
+    if harness == "dsh":
+        ev = _parse_dsh_events(r.stdout or "")
+        answer = ev["answer"]
+    else:
+        ev = _parse_command_events(r.stdout or "")
+        answer = _extract_opencode_text(r.stdout or "")
+    # 失败信号检测：agent 的完成事件只表示「步骤完成」，不代表任务成功。
+    # 输出中出现 failed/permission rejected/反问「请提供代码」等，一律判失败。
+    fail, fail_mode = _detect_command_failure((r.stdout or "") + "\n" + (r.stderr or "") + "\n" + answer)
+    # exit code 会因 EPIPE 噪音非 0，以完成事件为准；但同时无失败信号才判成功
+    ok = ((r.returncode == 0) or ev["completed"]) and not fail
+    detail = (r.stdout or "") + (r.stderr or "")
+    # bench 校验：命令跑完后在仓库目录执行 verify（如 pytest），通过才算成功
+    verify = task.get("verify") or []
+    if ok and verify:
+        try:
+            vr = _run_subprocess(verify, timeout, cwd=cwd)
+            detail += "\n[verify] " + ((vr.stdout or "") + (vr.stderr or ""))[:400]
+            if vr.returncode != 0:
+                ok = False
+                fail_mode = "intent_misunderstanding"
+        except subprocess.TimeoutExpired:
+            ok = False
+            fail_mode = "timeout"
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            fail_mode = "tool_misuse"
     return {
         "status": "success" if ok else "fail",
-        "fail_mode": "" if ok else "intent_misunderstanding",
-        "detail": (r.stdout or "") + (r.stderr or ""),
+        "fail_mode": "" if ok else (fail_mode or "intent_misunderstanding"),
+        "detail": detail,
         "output": r.stdout or "",
-        "answer": _extract_opencode_text(r.stdout or ""),
+        "answer": answer,
         "steps": ev["steps"],
         "tokens_in": ev["tokens_in"],
         "tokens_out": ev["tokens_out"],
-        "cost": ev["cost"],
+        "cost": ev.get("cost", 0.0),
+        "context": ev.get("context"),
         "e2e_ms": round((time.time() - t0) * 1000),
     }
 
@@ -552,29 +658,57 @@ def run_task_evaluation(
                 tid = task["id"]
                 ttype = task.get("type", "general")
                 difficulty = task.get("difficulty", "medium")
+                is_human = task.get("judge") == "human"
                 runs: list[dict[str, Any]] = []
                 for _ in range(repeats):
                     t0 = time.time()
                     if task.get("command"):
                         r = _run_command_task(task, model)
                         r["latency_ms"] = 0
+                        # dsh 等 harness 无 cost 事件，按 token × 单价补算成本
+                        cfg = configs.get(model) or {}
+                        if not r.get("cost"):
+                            in_price = float(cfg.get("input_price") or 0)
+                            out_price = float(cfg.get("output_price") or 0)
+                            r["cost"] = round(
+                                (r.get("tokens_in") or 0) / 1e6 * in_price
+                                + (r.get("tokens_out") or 0) / 1e6 * out_price,
+                                6,
+                            )
+                        if is_human:
+                            r["status"] = "needs_review"
+                            r["fail_mode"] = None
                         runs.append(r)
                     else:
                         try:
                             answer, meta = _generate(client, model, task["prompt"], gen_params, configs.get(model))
-                            ok, fail_mode, detail = _verify_task(answer, task)
-                            runs.append(
-                                {
-                                    "status": "success" if ok else "fail",
-                                    "fail_mode": fail_mode or None,
-                                    "e2e_ms": round((time.time() - t0) * 1000),
-                                    "latency_ms": meta["latency_ms"],
-                                    "tokens_in": meta["tokens_in"],
-                                    "tokens_out": meta["tokens_out"],
-                                    "detail": detail[:200],
-                                    "answer": answer,
-                                }
-                            )
+                            if is_human:
+                                runs.append(
+                                    {
+                                        "status": "needs_review",
+                                        "fail_mode": None,
+                                        "e2e_ms": round((time.time() - t0) * 1000),
+                                        "latency_ms": meta["latency_ms"],
+                                        "tokens_in": meta["tokens_in"],
+                                        "tokens_out": meta["tokens_out"],
+                                        "detail": "human evaluation required",
+                                        "answer": answer,
+                                    }
+                                )
+                            else:
+                                ok, fail_mode, detail = _verify_task(answer, task)
+                                runs.append(
+                                    {
+                                        "status": "success" if ok else "fail",
+                                        "fail_mode": fail_mode or None,
+                                        "e2e_ms": round((time.time() - t0) * 1000),
+                                        "latency_ms": meta["latency_ms"],
+                                        "tokens_in": meta["tokens_in"],
+                                        "tokens_out": meta["tokens_out"],
+                                        "detail": detail[:200],
+                                        "answer": answer,
+                                    }
+                                )
                         except Exception as e:  # noqa: BLE001
                             runs.append(
                                 {
@@ -592,7 +726,12 @@ def run_task_evaluation(
                         progress_cb(done, total)
 
                 ok_count = sum(1 for r in runs if r["status"] == "success")
-                majority = ok_count >= math.ceil(repeats / 2)
+                if is_human:
+                    majority = False
+                    item_status = "needs_review"
+                else:
+                    majority = ok_count >= math.ceil(repeats / 2)
+                    item_status = "success" if majority else "fail"
                 reproducible = ok_count == 0 or ok_count == repeats
                 fm = next((r["fail_mode"] for r in runs if r["fail_mode"]), None)
                 lat = [r["latency_ms"] for r in runs if r["status"] == "success"]
@@ -602,7 +741,7 @@ def run_task_evaluation(
                         "task_id": tid,
                         "type": ttype,
                         "difficulty": difficulty,
-                        "status": "success" if majority else "fail",
+                        "status": item_status,
                         "success_count": ok_count,
                         "repeats": repeats,
                         "reproducible": reproducible,
@@ -818,6 +957,7 @@ def export_evidence(
                         "tokens_in": run.get("tokens_in"),
                         "tokens_out": run.get("tokens_out"),
                         "cost": run.get("cost", 0),
+                        "context": run.get("context"),
                     }, ensure_ascii=False) + "\n")
             else:
                 f.write(json.dumps({

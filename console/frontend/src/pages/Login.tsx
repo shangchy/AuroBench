@@ -76,7 +76,7 @@ export default function Login() {
             <img src="/logo.png" alt="logo" style={{ height: 34, width: 'auto' }} />
           </span>
           <Typography.Title level={3} style={{ marginTop: 16, marginBottom: 4 }}>
-            AuroBench
+            AuraBench
           </Typography.Title>
           <Typography.Text type="secondary">{t('login.subtitle')}</Typography.Text>
         </div>
