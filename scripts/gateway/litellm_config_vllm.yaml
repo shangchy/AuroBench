@@ -1,39 +1,65 @@
-# LiteLLM 混合路由：ollama 小模型 + vLLM 满血大模型
+# LiteLLM 路由：全部走 vLLM（满血大模型 + 评测小模型）
+# vLLM 一个实例只 serve 一个模型；多模型需多个 vLLM 实例（不同端口），每个实例按显存分片
 # 用法：litellm --config litellm_config_vllm.yaml --port 4000
 
 model_list:
-  # ===== 本地 ollama 小模型 =====
-  - model_name: qwen2.5:1.5b
-    litellm_params:
-      model: ollama_chat/qwen2.5:1.5b
-      api_base: http://localhost:11434
-  - model_name: qwen2.5:3b
-    litellm_params:
-      model: ollama_chat/qwen2.5:3b
-      api_base: http://localhost:11434
+  # ===== 评测小模型（HF 模型 ID，路由到 vLLM）=====
+  # 主模型：deploy.sh 默认在 :8001 起 qwen2.5:7b
   - model_name: qwen2.5:7b
     litellm_params:
-      model: ollama_chat/qwen2.5:7b
-      api_base: http://localhost:11434
-  - model_name: glm4:9b
-    litellm_params:
-      model: ollama_chat/glm4:9b
-      api_base: http://localhost:11434
-  - model_name: text-embedding
-    litellm_params:
-      model: ollama/qwen3-embedding:0.6b
-      api_base: http://localhost:11434
+      model: openai/Qwen/Qwen2.5-7B-Instruct
+      api_base: http://localhost:8001/v1
+      api_key: sk-dummy
 
-  # ===== vLLM 满血大模型（按需取消注释，改 api_base 为实际 vLLM 地址）=====
+  # 其它评测模型：每个模型起一个 vLLM 实例（不同端口），取消注释启用
+  # - model_name: qwen2.5:1.5b
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen2.5-1.5B-Instruct
+  #     api_base: http://localhost:8002/v1
+  #     api_key: sk-dummy
+  # - model_name: qwen2.5:3b
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen2.5-3B-Instruct
+  #     api_base: http://localhost:8003/v1
+  #     api_key: sk-dummy
+  # - model_name: glm4:9b
+  #   litellm_params:
+  #     model: openai/THUDM/glm-4-9b-chat
+  #     api_base: http://localhost:8004/v1
+  #     api_key: sk-dummy
+  # - model_name: llama3.2:3b
+  #   litellm_params:
+  #     model: openai/meta-llama/Llama-3.2-3B-Instruct
+  #     api_base: http://localhost:8005/v1
+  #     api_key: sk-dummy
+  # - model_name: gemma2:2b
+  #   litellm_params:
+  #     model: openai/google/gemma-2-2b-it
+  #     api_base: http://localhost:8006/v1
+  #     api_key: sk-dummy
+  # - model_name: deepseek-r1:1.5b
+  #   litellm_params:
+  #     model: openai/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+  #     api_base: http://localhost:8007/v1
+  #     api_key: sk-dummy
+
+  # ===== 满血大模型（多卡，按显存起）=====
   # - model_name: qwen72b
   #   litellm_params:
   #     model: openai/Qwen/Qwen2.5-72B-Instruct
-  #     api_base: http://localhost:8001/v1
+  #     api_base: http://localhost:8010/v1
   #     api_key: sk-dummy
   # - model_name: deepseek-r1-671b
   #   litellm_params:
   #     model: openai/deepseek-ai/DeepSeek-R1
-  #     api_base: http://localhost:8001/v1
+  #     api_base: http://localhost:8011/v1
+  #     api_key: sk-dummy
+
+  # ===== embedding =====
+  # - model_name: text-embedding
+  #   litellm_params:
+  #     model: openai/Qwen/Qwen3-Embedding-0.6B
+  #     api_base: http://localhost:8008/v1
   #     api_key: sk-dummy
 
 litellm_settings:
