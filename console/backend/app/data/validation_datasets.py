@@ -76,7 +76,7 @@ TRANSLATION_AXIS_TASKS = [
 CODING_AXIS_TASKS = [
     {
         "id": "C-01", "type": "bugfix", "difficulty": "medium",
-        "prompt": "修复 calc.py 中的 divide 函数（当前实现有 bug，返回了 a*b 而非 a/b），使 pytest 测试通过。",
+        "prompt": "修复仓库中所有有 bug 的函数（calc.py 的 divide、string_ops.py 的 reverse_words、stats.py 的 average），使所有 pytest 测试通过。",
         "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
         "cwd": _repo("c01_bugfix"),
         "verify": ["python", "-m", "pytest", "-q"],
@@ -84,7 +84,7 @@ CODING_AXIS_TASKS = [
     },
     {
         "id": "C-02", "type": "new_feature", "difficulty": "medium",
-        "prompt": "在 strutil.py 中实现 reverse_string(s) 函数（反转字符串），使 pytest 测试通过。",
+        "prompt": "实现仓库中所有待实现的功能（strutil.py 的 reverse_string、mathutil.py 的 gcd、listutil.py 的 flatten），使所有 pytest 测试通过。",
         "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
         "cwd": _repo("c02_new_feature"),
         "verify": ["python", "-m", "pytest", "-q"],
@@ -92,7 +92,7 @@ CODING_AXIS_TASKS = [
     },
     {
         "id": "C-03", "type": "refactor", "difficulty": "medium",
-        "prompt": "重构 fib.py 中的 fib 函数，保持输入输出行为完全不变，只优化实现，使 pytest 测试通过。",
+        "prompt": "重构仓库中所有模块（fib.py、data.py、parse.py），保持输入输出行为完全不变，只优化实现，使所有 pytest 测试通过。",
         "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
         "cwd": _repo("c03_refactor"),
         "verify": ["python", "-m", "pytest", "-q"],
@@ -100,7 +100,7 @@ CODING_AXIS_TASKS = [
     },
     {
         "id": "C-04", "type": "unit_test", "difficulty": "medium",
-        "prompt": "为 calc.py 中的 add 函数补充单元测试用例，覆盖正常输入、边界值和异常输入，使 pytest 通过。",
+        "prompt": "为仓库中所有函数（calc.py 的 add/divide、validators.py 的 is_valid_email、converter.py 的 to_celsius）补充单元测试，覆盖正常输入、边界值和异常输入，使 pytest 通过。",
         "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
         "cwd": _repo("c04_unit_test"),
         "verify": ["python", "-m", "pytest", "-q"],
@@ -108,7 +108,7 @@ CODING_AXIS_TASKS = [
     },
     {
         "id": "C-05", "type": "dependency", "difficulty": "medium",
-        "prompt": "将 legacy.py 中的 greet 函数升级为现代 Python 风格（类型注解、f-string），保持功能不变，使 pytest 测试通过。",
+        "prompt": "将仓库中所有旧式代码（legacy.py、old_loop.py、old_except.py）升级为现代 Python 风格（类型注解、f-string、列表推导），保持功能不变，使所有 pytest 测试通过。",
         "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
         "cwd": _repo("c05_dependency"),
         "verify": ["python", "-m", "pytest", "-q"],
@@ -116,7 +116,7 @@ CODING_AXIS_TASKS = [
     },
     {
         "id": "C-06", "type": "documentation", "difficulty": "easy", "judge": "human",
-        "prompt": "为 merge.py 中的 merge 函数生成完整的 docstring 和一段使用说明，内容须准确、不虚构。",
+        "prompt": "为仓库中所有模块（merge.py、transform.py、query.py）生成完整的 docstring 和使用说明，内容须准确、不虚构。",
         "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
         "cwd": _repo("c06_documentation"),
         "timeout_min": 8,
