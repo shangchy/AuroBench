@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# WSL2 内执行：装 CUDA + Python + vLLM + LiteLLM + 后端依赖 + 构建前端 + 启动服务
-# 由 install_wsl_vllm.bat 调用，在仓库根目录内执行
+# WSL2 内执行：装 Python + ollama + LiteLLM + 后端依赖 + 构建前端 + 启动服务
+# 由 install_wsl_vllm.bat 调用（Windows 侧），在仓库根目录内执行
 set -e
 
 echo "=== [1/6] Install base packages ==="
@@ -15,9 +15,9 @@ if ! command -v nvcc >/dev/null 2>&1; then
     sudo apt install -y cuda-toolkit-12-4
 fi
 
-echo "=== [3/6] Install vLLM + LiteLLM + backend deps ==="
+echo "=== [3/6] Install LiteLLM + backend deps ==="
 pip3 install --upgrade pip
-pip3 install vllm "litellm[proxy]"
+pip3 install "litellm[proxy]"
 pip3 install -r console/backend/requirements.txt
 
 echo "=== [4/6] Install Node.js + build frontend ==="
@@ -27,13 +27,15 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 ( cd console/frontend && npm install && npm run build )
 
-echo "=== [5/6] Start vLLM + LiteLLM + backend + frontend ==="
-# vLLM: main eval model qwen2.5:7b (more models = more vLLM instances, see README)
-nohup vllm serve Qwen/Qwen2.5-7B-Instruct --host 0.0.0.0 --port 8001 --gpu-memory-utilization 0.9 --dtype auto \
-    > vllm.log 2>&1 &
+echo "=== [5/6] Pull models + Start ollama + LiteLLM + backend + frontend ==="
+# 两个最高参数模型：deepseek-r1:14b（ollama 直连）、qwen2.5:14b（LiteLLM 网关）
+ollama pull deepseek-r1:14b
+ollama pull qwen2.5:14b
+ollama pull qwen3-embedding:0.6b
+nohup ollama serve > ollama.log 2>&1 &
 
-# LiteLLM
-( cd scripts/gateway && nohup litellm --config litellm_config_vllm.yaml --port 4000 > ../../litellm.log 2>&1 & )
+# LiteLLM（路由到 ollama）
+( cd scripts/gateway && nohup litellm --config litellm_config.yaml --port 4000 > ../../litellm.log 2>&1 & )
 
 # Backend
 ( cd console/backend && nohup python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > ../../backend.log 2>&1 & )
@@ -45,4 +47,4 @@ echo "=== [6/6] Done! ==="
 echo "  Backend : http://localhost:8000/docs"
 echo "  Web UI  : http://localhost:4173"
 echo "  LiteLLM : http://localhost:4000/v1  (Key: sk-local-eval)"
-echo "  vLLM    : http://localhost:8001/v1"
+echo "  ollama  : http://localhost:11434 (deepseek-r1:14b)"

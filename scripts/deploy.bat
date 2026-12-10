@@ -108,7 +108,7 @@ call npm run build
 popd
 
 echo [4/6] Pulling models (GPU auto-detected via CUDA; first download is slow)...
-for %%m in (qwen2.5:7b qwen2.5:1.5b qwen2.5:3b glm4:9b llama3.2:3b gemma2:2b deepseek-r1:1.5b qwen3-embedding:0.6b) do (
+for %%m in (deepseek-r1:14b qwen2.5:14b qwen3-embedding:0.6b) do (
     echo   Pulling %%m ...
     ollama pull %%m
 )

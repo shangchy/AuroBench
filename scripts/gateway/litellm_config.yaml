@@ -1,35 +1,15 @@
+# LiteLLM 路由：本地只跑两个最高参数模型做对比
+# deepseek-r1:14b（走 ollama 直连）、qwen2.5:14b（走 LiteLLM 网关）
+# 用法：litellm --config litellm_config.yaml --port 4000
+
 model_list:
-  - model_name: qwen2.5:1.5b
+  - model_name: deepseek-r1:14b
     litellm_params:
-      model: ollama_chat/qwen2.5:1.5b
+      model: ollama_chat/deepseek-r1:14b
       api_base: http://localhost:11434
-  - model_name: qwen2.5:3b
+  - model_name: qwen2.5:14b
     litellm_params:
-      model: ollama_chat/qwen2.5:3b
-      api_base: http://localhost:11434
-  - model_name: qwen2.5:7b
-    litellm_params:
-      model: ollama_chat/qwen2.5:7b
-      api_base: http://localhost:11434
-  - model_name: deepseek-r1:1.5b
-    litellm_params:
-      model: ollama_chat/deepseek-r1:1.5b
-      api_base: http://localhost:11434
-  - model_name: llama3.2:3b
-    litellm_params:
-      model: ollama_chat/llama3.2:3b
-      api_base: http://localhost:11434
-  - model_name: gemma2:2b
-    litellm_params:
-      model: ollama_chat/gemma2:2b
-      api_base: http://localhost:11434
-  - model_name: glm4:9b
-    litellm_params:
-      model: ollama_chat/glm4:9b
-      api_base: http://localhost:11434
-  - model_name: seed-coder-8b
-    litellm_params:
-      model: ollama_chat/huihui_ai/seed-coder-abliterate:latest
+      model: ollama_chat/qwen2.5:14b
       api_base: http://localhost:11434
   - model_name: text-embedding
     litellm_params:
