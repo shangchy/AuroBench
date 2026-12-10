@@ -278,7 +278,7 @@ def build():
                 "id": f"X-{xi+1:02d}", "case": "M-02", "type": "extraction", "difficulty": xdiff[xi],
                 "source_doc": doc["text"],
                 "field_schema": {fname: "string"},
-                "prompt": f"从参考文件提取字段「{fname}」，输出 JSON（字段名:{fname}），不得缺项。",
+                "prompt": f"从参考文件（{doc['id']}）中提取字段「{fname}」，输出 JSON（字段名:{fname}），不得缺项。",
                 "files": [f"extraction/docs/{doc['id']}.txt"],
                 "expected": {fname: fval},
                 "verify": [],
