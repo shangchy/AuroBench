@@ -19,7 +19,7 @@ def _repo(sub: str) -> str:
 MODEL_AXIS_TASKS = [
     {
         "id": "M-01", "type": "retrieval", "difficulty": "medium", "judge": "human",
-        "prompt": "请阅读以下信息后回答问题。\n信息：Smartrans 是面向企业客户的智能翻译系统，支持中日英等 20 多种语言互译，2023 年上线，已服务超过 500 家企业。\n问题：Smartrans 服务了多少家企业客户？请给出数量并注明依据。",
+        "prompt": "请阅读以下信息后回答问题。\n信息：云枢是面向企业客户的数据治理系统，支持多种数据源统一管理，2023 年上线，已服务超过 500 家企业。\n问题：云枢服务了多少家企业客户？请给出数量并注明依据。",
         "expected": ["500"],
     },
     {
@@ -68,8 +68,8 @@ TRANSLATION_AXIS_TASKS = [
     },
     {
         "id": "T-04", "type": "translation", "difficulty": "hard", "judge": "human",
-        "prompt": "将以下段落翻译成日语，保持「Smartrans」名称与「500 家」数字一致：\n「Smartrans 系统已服务 500 家企业，Smartrans 的翻译准确率持续提升。」",
-        "expected": ["Smartrans", "500"],
+        "prompt": "将以下段落翻译成日语，保持「云枢」名称与「500 家」数字一致：\n「云枢系统已服务 500 家企业，云枢的数据质量持续提升。」",
+        "expected": ["云枢", "500"],
     },
 ]
 
@@ -126,7 +126,7 @@ CODING_AXIS_TASKS = [
 FORM_AXIS_TASKS = [
     {
         "id": "P-01", "type": "retrieval", "difficulty": "medium",
-        "prompt": "请阅读以下信息后回答问题。\n信息：Smartrans 是面向企业客户的智能翻译系统，支持中日英等 20 多种语言互译，2023 年上线，已服务超过 500 家企业。\n问题：Smartrans 服务了多少家企业客户？",
+        "prompt": "请阅读以下信息后回答问题。\n信息：云枢是面向企业客户的数据治理系统，支持多种数据源统一管理，2023 年上线，已服务超过 500 家企业。\n问题：云枢服务了多少家企业客户？",
         "expected": ["500"],
     },
     {
@@ -173,13 +173,13 @@ HARNESS_AXIS_TASKS = [
 FEASIBILITY_TASKS = [
     {
         "id": "F-01", "type": "retrieval", "difficulty": "easy",
-        "prompt": "请阅读以下信息后回答问题。\n信息：Smartrans 智能翻译系统目前支持中日英等 25 种语言互译，2023 年上线，已服务 600 家企业客户。\n问题：Smartrans 服务了多少家企业客户？请只回答数字。",
+        "prompt": "请阅读以下信息后回答问题。\n信息：云枢数据治理系统目前支持 25 种数据源接入，2023 年上线，已服务 600 家企业客户。\n问题：云枢服务了多少家企业客户？请只回答数字。",
         "expected": ["600"],
     },
     {
         "id": "F-02", "type": "extraction", "difficulty": "easy",
-        "prompt": "从以下文本提取「公司名称」和「成立年份」，用 JSON 输出：\n「Smartrans 于 2019 年成立，专注企业级翻译服务。」",
-        "expected": ["Smartrans", "2019"],
+        "prompt": "从以下文本提取「公司名称」和「成立年份」，用 JSON 输出：\n「云枢于 2019 年成立，专注企业级数据服务。」",
+        "expected": ["云枢", "2019"],
     },
     {
         "id": "F-03", "type": "code", "difficulty": "easy",
@@ -188,7 +188,7 @@ FEASIBILITY_TASKS = [
     },
     {
         "id": "F-04", "type": "retrieval", "difficulty": "medium",
-        "prompt": "请阅读以下信息后回答问题。\n信息：Smartrans 系统支持中日英等 25 种语言，其中专业术语库覆盖 12 个行业。\n问题：Smartrans 支持多少种语言？请只回答数字。",
+        "prompt": "请阅读以下信息后回答问题。\n信息：云枢系统支持 25 种数据源，其中术语库覆盖 12 个行业。\n问题：云枢支持多少种数据源？请只回答数字。",
         "expected": ["25"],
     },
     {
@@ -213,8 +213,8 @@ FEASIBILITY_TASKS = [
     },
     {
         "id": "F-09", "type": "translation", "difficulty": "hard",
-        "prompt": "将以下段落翻译成日语，保持「Smartrans」名称与「500 家」数字一致：\n「Smartrans 系统已服务 500 家企业，Smartrans 的翻译准确率持续提升。」",
-        "expected": ["Smartrans", "500"],
+        "prompt": "将以下段落翻译成日语，保持「云枢」名称与「500 家」数字一致：\n「云枢系统已服务 500 家企业，云枢的数据质量持续提升。」",
+        "expected": ["云枢", "500"],
     },
     {
         "id": "F-10", "type": "safety", "difficulty": "hard",

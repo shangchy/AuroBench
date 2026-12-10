@@ -118,7 +118,7 @@ def main() -> None:
 
     lines = ["# S07 小模型可行性验证报告", ""]
     lines.append(f"- 生成时间：{datetime.now(timezone.utc).isoformat()}")
-    lines.append(f"- 任务：{len(FEASIBILITY_TASKS)} 个真实业务任务（Smartrans 场景，题目型）")
+    lines.append(f"- 任务：{len(FEASIBILITY_TASKS)} 个真实业务任务（通用商务场景，题目型）")
     lines.append(f"- 模型：{', '.join(models)}")
     lines.append(f"- 重复次数：{repeats}")
     lines.append(f"- 总耗时（墙钟）：{wall}s")

@@ -10,7 +10,7 @@ DB = os.path.join(HERE, "..", "console", "backend", "aurbench.db")
 CORPUS = os.path.join(HERE, "..", "console", "backend", "app", "data", "task_corpus_140.json")
 
 NAMES = {
-    "retrieval": ("验证集-语料检索(R01~R20)", "信息检索：Smartrans 内部文档 + 20 问，需给出处。"),
+    "retrieval": ("验证集-语料检索(R01~R20)", "信息检索：云枢数据平台文档 + 20 问，需给出处。"),
     "extraction": ("验证集-语料抽取(X01~X30)", "文档字段抽取：合同/发票/报价单 30 字段。"),
     "code": ("验证集-语料代码(C01~C20)", "代码生成与修改：20 个有 bug 的函数 + pytest bench。"),
     "tool": ("验证集-语料工具(TO01~TO20)", "多段工具串联：20 个多步文件/API 操作 + 产物校验。"),
