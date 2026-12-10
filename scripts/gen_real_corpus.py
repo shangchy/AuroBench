@@ -63,7 +63,7 @@ EXTRACTION_DOCS = [
     {
         "id": "报价单-1",
         "text": "软件服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n软件开发：800 元/人天\n技术支持：3000 元/天\n总预估：120,000 元",
-        "fields": {"客户名称": "广州市联创机械有限公司", "软件开发单价": "80", "总预估": "120000"},
+        "fields": {"客户名称": "广州市联创机械有限公司", "软件开发单价": "800", "总预估": "120000"},
     },
     {
         "id": "软件开发服务合同-2",
@@ -118,7 +118,7 @@ EXTRACTION_DOCS = [
     {
         "id": "报价单-4",
         "text": "软件服务报价单\n客户：成都市锦程软件有限公司\n报价有效期：30 天\n软件界面开发：750 元/人天\n质量保障服务：15,000 元\n总预估：42,000 元",
-        "fields": {"客户名称": "成都市锦程软件有限公司", "界面翻译单价": "75", "总预估": "42000"},
+        "fields": {"客户名称": "成都市锦程软件有限公司", "软件界面开发单价": "750", "总预估": "42000"},
     },
     {
         "id": "采购订单-3",
@@ -156,7 +156,7 @@ TOOL_TASKS = [
     ("TO-01", "easy", "读取 data/numbers.txt（每行一个数字），求和后将结果写入 data/sum.txt"),
     ("TO-02", "easy", "读取 data/input.txt，统计行数，将行数写入 data/line_count.txt"),
     ("TO-03", "easy", "读取 data/words.txt，统计每个单词出现次数，写入 data/word_count.csv（word,count）"),
-    ("TO-04", "easy", "创建目录 data/archive，将 data/*.log 文件移动到 data/archive/"),
+    ("TO-04", "easy", "创建目录 data/archive，将 data/logs/ 下的 .log 文件移动到 data/archive/"),
     ("TO-05", "easy", "读取 data/urls.txt，过滤出以 https 开头的行，写入 data/https_urls.txt"),
     ("TO-06", "easy", "读取 data/csv.csv，提取第 1 列所有值，写入 data/column1.txt"),
     ("TO-07", "medium", "调用 API GET /api/users 获取用户列表，提取用户名，写入 data/users.txt"),
@@ -271,7 +271,7 @@ def build():
     xdiff = _diff(30, 0)
     xi = 0
     for doc in EXTRACTION_DOCS:
-        for fname, fval in doc["fields"].items():
+        for fname, fval in list(doc["fields"].items())[:2]:
             if xi >= 30:
                 break
             tasks.append({

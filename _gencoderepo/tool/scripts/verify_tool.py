@@ -34,7 +34,7 @@ def main():
     elif tid == "TO-04":
         ok(os.path.exists(os.path.join(DATA, "archive", "app.log")), "archive/app.log 应存在")
     elif tid == "TO-05":
-        ok(read("https_urls.txt").strip().splitlines() == ["https://www.smartrans.com", "https://api.smartrans.com"], "https_urls.txt 应为 2 个 https URL")
+        ok(read("https_urls.txt").strip().splitlines() == ["https://www.example.com", "https://api.example.com"], "https_urls.txt 应为 2 个 https URL")
     elif tid == "TO-06":
         ok(read("column1.txt").strip().splitlines() == ["Alice", "Bob", "Carol"], "column1.txt 应为 Alice/Bob/Carol")
     elif tid == "TO-07":

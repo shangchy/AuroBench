@@ -9,8 +9,8 @@ TOOL = os.path.join(HERE, "..", "_gencoderepo", "tool")
 DATA_FILES = {
     "numbers.txt": "3\n5\n7\n2\n8\n",
     "input.txt": "first line\nsecond line\nthird line\n",
-    "words.txt": "hello world hello smartrans\n",
-    "urls.txt": "https://www.smartrans.com\nhttp://example.com\nhttps://api.smartrans.com\n",
+    "words.txt": "hello world hello aurora\n",
+    "urls.txt": "https://www.example.com\nhttp://example.com\nhttps://api.example.com\n",
     "csv.csv": "Alice,1,100\nBob,2,200\nCarol,3,300\n",
     "orders.json": '[{"order_id": "A1", "amount": 150}, {"order_id": "A2", "amount": 250}]',
     "text.txt": "hello, world, this is a test.\n",
@@ -112,7 +112,7 @@ def main():
     elif tid == "TO-04":
         ok(os.path.exists(os.path.join(DATA, "archive", "app.log")), "archive/app.log 应存在")
     elif tid == "TO-05":
-        ok(read("https_urls.txt").strip().splitlines() == ["https://www.smartrans.com", "https://api.smartrans.com"], "https_urls.txt 应为 2 个 https URL")
+        ok(read("https_urls.txt").strip().splitlines() == ["https://www.example.com", "https://api.example.com"], "https_urls.txt 应为 2 个 https URL")
     elif tid == "TO-06":
         ok(read("column1.txt").strip().splitlines() == ["Alice", "Bob", "Carol"], "column1.txt 应为 Alice/Bob/Carol")
     elif tid == "TO-07":
