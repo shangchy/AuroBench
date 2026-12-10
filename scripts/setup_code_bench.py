@@ -15,7 +15,18 @@ def test_file(fname: str, test: str, tid: str) -> str:
     if tid == "num_lru":
         return "from solution import LRUCache\n\n\ndef test_lru():\n    cache = LRUCache(2)\n    cache.put(1, 1)\n    assert cache.get(1) == 1\n"
     if tid == "num_bst":
-        return "from solution import is_bst\n\n\ndef test_is_bst():\n    assert is_bst(None)\n"
+        return (
+            "from solution import is_bst\n\n\n"
+            "class Node:\n"
+            "    def __init__(self, val, left=None, right=None):\n"
+            "        self.val = val\n"
+            "        self.left = left\n"
+            "        self.right = right\n\n\n"
+            "def test_is_bst():\n"
+            "    assert is_bst(None)\n"
+            "    assert is_bst(Node(2, Node(1), Node(3)))\n"
+            "    assert not is_bst(Node(2, Node(3), Node(1)))\n"
+        )
     return f"from solution import {fname}\n\n\ndef test_{fname}():\n    {test}\n"
 
 

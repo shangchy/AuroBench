@@ -131,9 +131,9 @@ EXTRACTION_DOCS = [
 CODE_TASKS = [
     ("num_words", "count_words", "统计字符串中单词数，忽略连续空格", "easy", "def count_words(text):\n    return len(text.split('  '))", "assert count_words('hello world') == 2"),
     ("num_sum", "sum_even", "返回列表中所有偶数之和", "easy", "def sum_even(nums):\n    return sum(nums)", "assert sum_even([1,2,3,4,5,6]) == 12"),
-    ("num_max", "find_max", "返回列表中最大值，空列表返回 None", "easy", "def find_max(nums):\n    return nums[0]", "assert find_max([3,1,2]) == 3"),
+    ("num_max", "find_max", "返回列表中最大值，空列表返回 None", "easy", "def find_max(nums):\n    return nums[0]", "assert find_max([1,3,2]) == 3 and find_max([]) is None"),
     ("num_reverse", "reverse_words", "反转字符串中单词顺序", "easy", "def reverse_words(s):\n    return ' '.join(s.split()[:-1])", "assert reverse_words('hello world') == 'world hello'"),
-    ("num_dedup", "dedupe", "去除列表中重复元素并保持顺序", "easy", "def dedupe(items):\n    return list(set(items))", "assert dedupe([1,2,2,3]) == [1,2,3]"),
+    ("num_dedup", "dedupe", "去除列表中重复元素并保持顺序", "easy", "def dedupe(items):\n    return list(set(items))", "assert dedupe([3,1,2,1]) == [3,1,2]"),
     ("num_fib", "fib", "返回第 n 个斐波那契数（0 开始）", "easy", "def fib(n):\n    return n", "assert fib(10) == 55"),
     ("num_count", "count_char", "统计字符串中指定字符出现次数", "medium", "def count_char(s, ch):\n    return len(s) - len(s.replace(ch, 'a'))", "assert count_char('banana', 'a') == 3"),
     ("num_flatten", "flatten", "展平嵌套列表（一层）", "medium", "def flatten(lists):\n    return lists", "assert flatten([[1,2],[3,4]]) == [1,2,3,4]"),

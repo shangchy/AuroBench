@@ -1,7 +1,7 @@
 {
   "name": "140 任务语料（真实业务题材）",
   "version": "1.0",
-  "generated_at": "2026-12-10T14:50:13.312222+00:00",
+  "generated_at": "2026-12-10T22:25:35.193378+00:00",
   "difficulty_policy": "easy:medium:hard = 3:4:3",
   "breakdown": {
     "retrieval": 20,
