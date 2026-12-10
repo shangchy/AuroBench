@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import os
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings
@@ -26,6 +27,11 @@ class Settings(BaseSettings):
     EVAL_TIMEOUT_SECONDS: int = 900
 
     EVIDENCE_DIR: str = "./evidence"
+
+    # 评测任务 files 字段引用的数据根目录（检索/抽取/翻译/摘要等「读取文件」用例的落地位置）
+    DATA_ROOT: str = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "_gencoderepo")
+    )
 
     class Config:
         env_file = ".env"

@@ -45,6 +45,36 @@ def _clean(text: str) -> str:
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
 
 
+def _resolve_data_file(path: str) -> str:
+    """把任务 files 字段的相对路径解析为绝对路径（相对 DATA_ROOT）。"""
+    if os.path.isabs(path):
+        return path
+    return os.path.join(settings.DATA_ROOT, path)
+
+
+def _inject_files(task: dict[str, Any], prompt: str) -> tuple[str, list[str]]:
+    """读取任务 files 字段引用的文件，把内容追加到 prompt 后。返回 (新 prompt, 缺失文件列表)。"""
+    files = task.get("files") or []
+    if not files:
+        return prompt, []
+    missing: list[str] = []
+    parts = [prompt, "", "【参考文件内容】"]
+    for fp in files:
+        full = _resolve_data_file(str(fp))
+        if not os.path.isfile(full):
+            missing.append(str(fp))
+            continue
+        try:
+            with open(full, "r", encoding="utf-8", errors="replace") as f:
+                content = f.read()
+        except OSError:
+            missing.append(str(fp))
+            continue
+        parts.append(f"--- 文件：{fp} ---")
+        parts.append(content)
+    return "\n".join(parts), missing
+
+
 def _generate_ollama(client: httpx.Client, model: str, prompt: str, params: dict[str, Any], api_base: str | None) -> tuple[str, dict[str, Any]]:
     url = f"{api_base or settings.OLLAMA_URL}/api/generate"
     payload = dict(params)
@@ -566,6 +596,81 @@ def _run_command_task(task: dict[str, Any], model: str) -> dict[str, Any]:
     }
 
 
+def _run_concurrency_task(
+    client: httpx.Client,
+    task: dict[str, Any],
+    model: str,
+    cfg: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """P-03 并发负载：以 1/2/4 并发打同一问题，统计 p95 延迟与错误率，按阈值判定。"""
+    import concurrent.futures
+
+    levels = task.get("concurrency_levels") or [1, 2, 4]
+    per_level = int(task.get("requests_per_level") or 10)
+    prompt = task.get("prompt", "")
+    params = {
+        "temperature": settings.EVAL_GEN_TEMPERATURE,
+        "top_p": settings.EVAL_GEN_TOP_P,
+        "num_predict": settings.EVAL_GEN_NUM_PREDICT,
+    }
+    results: list[dict[str, Any]] = []
+    for level in levels:
+        lat: list[float] = []
+        err = 0
+
+        def one(_: int) -> None:
+            nonlocal err
+            t0 = time.time()
+            try:
+                _generate(client, model, prompt, params, cfg)
+                lat.append((time.time() - t0) * 1000)
+            except Exception:  # noqa: BLE001
+                err += 1
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=level) as ex:
+            list(ex.map(one, range(per_level)))
+        lat.sort()
+        p95 = lat[int(len(lat) * 0.95)] if lat else 0
+        results.append(
+            {
+                "concurrency": level,
+                "requests": per_level,
+                "success": per_level - err,
+                "errors": err,
+                "error_rate": round(err / per_level, 4) if per_level else 0,
+                "p95_ms": round(p95, 1),
+                "avg_ms": round(sum(lat) / len(lat), 1) if lat else 0,
+            }
+        )
+
+    exp = task.get("expected") or {}
+    ok = True
+    fail_mode = ""
+    if isinstance(exp, dict):
+        p95_max = exp.get("p95_ms_max")
+        err_max = exp.get("error_rate_max")
+        if p95_max is not None:
+            for r in results:
+                if r["p95_ms"] > float(p95_max):
+                    ok = False
+                    fail_mode = "p95_exceeded"
+        if err_max is not None:
+            for r in results:
+                if r["error_rate"] > float(err_max):
+                    ok = False
+                    fail_mode = fail_mode or "error_rate_exceeded"
+    return {
+        "status": "success" if ok else "fail",
+        "fail_mode": fail_mode or None,
+        "e2e_ms": 0,
+        "latency_ms": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "detail": json.dumps(results, ensure_ascii=False),
+        "context": {"concurrency": results},
+    }
+
+
 def _wilson(x: int, n: int, z: float = 1.96) -> tuple[float, float, float]:
     """Wilson 95% 置信区间，返回 (下界, 点估计, 上界)。"""
     if n == 0:
@@ -662,7 +767,10 @@ def run_task_evaluation(
                 runs: list[dict[str, Any]] = []
                 for _ in range(repeats):
                     t0 = time.time()
-                    if task.get("command"):
+                    if ttype == "concurrency":
+                        r = _run_concurrency_task(client, task, model, configs.get(model))
+                        runs.append(r)
+                    elif task.get("command"):
                         r = _run_command_task(task, model)
                         r["latency_ms"] = 0
                         # dsh 等 harness 无 cost 事件，按 token × 单价补算成本
@@ -681,7 +789,8 @@ def run_task_evaluation(
                         runs.append(r)
                     else:
                         try:
-                            answer, meta = _generate(client, model, task["prompt"], gen_params, configs.get(model))
+                            prompt, missing = _inject_files(task, task["prompt"])
+                            answer, meta = _generate(client, model, prompt, gen_params, configs.get(model))
                             if is_human:
                                 runs.append(
                                     {
@@ -693,10 +802,13 @@ def run_task_evaluation(
                                         "tokens_out": meta["tokens_out"],
                                         "detail": "human evaluation required",
                                         "answer": answer,
+                                        "files": task.get("files") or [],
                                     }
                                 )
                             else:
                                 ok, fail_mode, detail = _verify_task(answer, task)
+                                if missing:
+                                    detail = f"{detail} [缺失文件: {','.join(missing)}]"
                                 runs.append(
                                     {
                                         "status": "success" if ok else "fail",
@@ -707,6 +819,7 @@ def run_task_evaluation(
                                         "tokens_out": meta["tokens_out"],
                                         "detail": detail[:200],
                                         "answer": answer,
+                                        "files": task.get("files") or [],
                                     }
                                 )
                         except Exception as e:  # noqa: BLE001

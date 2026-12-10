@@ -13,7 +13,7 @@ import {
   Typography,
   message,
 } from 'antd'
-import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons'
+import { PlusOutlined, EditOutlined, EyeOutlined, FolderOpenOutlined } from '@ant-design/icons'
 import client from '../api/client'
 import { useI18n } from '../i18n'
 
@@ -26,6 +26,10 @@ export default function Datasets() {
   const [keyword, setKeyword] = useState('')
   const [typeFilter, setTypeFilter] = useState<string | undefined>()
   const [loading, setLoading] = useState(false)
+  const [fileBrowserOpen, setFileBrowserOpen] = useState(false)
+  const [fileList, setFileList] = useState<any[]>([])
+  const [fileKeyword, setFileKeyword] = useState('')
+  const [fileContent, setFileContent] = useState<{ path: string; content: string } | null>(null)
   const [form] = Form.useForm()
   const dsType = Form.useWatch('type', form)
 
@@ -99,6 +103,33 @@ export default function Datasets() {
     load()
   }
 
+  const openFileBrowser = async () => {
+    setFileBrowserOpen(true)
+    setFileList([])
+    setFileContent(null)
+    setFileKeyword('')
+    try {
+      const { data } = await client.get('/datasets/files')
+      setFileList(data.files || [])
+    } catch {
+      message.error(t('common.loadError'))
+    }
+  }
+
+  const previewFile = async (path: string) => {
+    try {
+      const { data } = await client.get('/datasets/files/content', { params: { path } })
+      setFileContent(data)
+    } catch {
+      message.error(t('common.loadError'))
+    }
+  }
+
+  const filteredFiles = fileList.filter((f) => {
+    if (fileKeyword && !(f.path || '').toLowerCase().includes(fileKeyword.toLowerCase())) return false
+    return true
+  })
+
   const typeTag = (type: string) =>
     type === 'task' ? <Tag color="orange">{t('datasets.typeTask')}</Tag> : <Tag color="blue">{t('datasets.typeQuestion')}</Tag>
 
@@ -163,9 +194,14 @@ export default function Datasets() {
             ]}
           />
         </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>
-          {t('datasets.add')}
-        </Button>
+        <Space>
+          <Button icon={<FolderOpenOutlined />} onClick={openFileBrowser}>
+            {t('datasets.browseFiles')}
+          </Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>
+            {t('datasets.add')}
+          </Button>
+        </Space>
       </div>
       <Table
         rowKey="id"
@@ -233,6 +269,11 @@ export default function Datasets() {
                 dataIndex: 'expected',
                 render: (h: string[]) => (h || []).map((x) => <Tag key={x}>{x}</Tag>),
               },
+              {
+                title: t('datasets.files'),
+                dataIndex: 'files',
+                render: (f: string[]) => (f && f.length ? f.map((x) => <Tag key={x}>{x}</Tag>) : '-'),
+              },
             ]}
           />
         )}
@@ -260,6 +301,74 @@ export default function Datasets() {
               ),
             }}
           />
+        )}
+      </Modal>
+
+      <Modal
+        title={t('datasets.browseFiles')}
+        open={fileBrowserOpen}
+        onCancel={() => setFileBrowserOpen(false)}
+        footer={null}
+        width={860}
+      >
+        <Input.Search
+          placeholder={t('common.searchPlaceholder')}
+          allowClear
+          onSearch={setFileKeyword}
+          onChange={(e) => setFileKeyword(e.target.value)}
+          style={{ marginBottom: 12 }}
+        />
+        <Table
+          rowKey="path"
+          size="small"
+          dataSource={filteredFiles}
+          pagination={{ pageSize: 8 }}
+          locale={{ emptyText: <Empty description={t('datasets.noFiles')} /> }}
+          columns={[
+            {
+              title: t('datasets.filePath'),
+              dataIndex: 'path',
+              render: (p: string) => (
+                <Typography.Text copyable={{ text: p }} style={{ fontFamily: 'monospace' }}>
+                  {p}
+                </Typography.Text>
+              ),
+            },
+            {
+              title: t('datasets.fileSize'),
+              dataIndex: 'size',
+              width: 110,
+              render: (s: number) => (s > 1024 ? `${(s / 1024).toFixed(1)} KB` : `${s} B`),
+            },
+            {
+              title: t('common.actions'),
+              width: 110,
+              render: (_: any, r: any) => (
+                <Button size="small" icon={<EyeOutlined />} onClick={() => previewFile(r.path)}>
+                  {t('datasets.filePreview')}
+                </Button>
+              ),
+            },
+          ]}
+        />
+        {fileContent && (
+          <div style={{ marginTop: 16 }}>
+            <Typography.Text strong style={{ fontFamily: 'monospace' }}>
+              {fileContent.path}
+            </Typography.Text>
+            <pre
+              style={{
+                maxHeight: 320,
+                overflow: 'auto',
+                background: '#f6f6f6',
+                padding: 12,
+                fontSize: 12,
+                whiteSpace: 'pre-wrap',
+              }}
+            >
+              {fileContent.content}
+            </pre>
+          </div>
         )}
       </Modal>
     </div>

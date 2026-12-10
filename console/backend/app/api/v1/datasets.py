@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import os
 from datetime import datetime
 from typing import Any
 
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.deps import require_permission
 from app.db import get_db
 from app.models import Dataset, Evaluation, User
@@ -30,6 +32,7 @@ class TaskItem(BaseModel):
     command: list[str] = []
     timeout_min: int = 10
     forbid_paths: list[str] = []
+    files: list[str] = []
 
 
 class DatasetCreate(BaseModel):
@@ -106,6 +109,40 @@ def create_dataset(
     db.commit()
     db.refresh(ds)
     return ds
+
+
+@router.get("/files")
+def list_data_files(_: User = Depends(require_permission("dataset:read"))):
+    """列出 DATA_ROOT 下所有可引用的数据文件（任务 files 字段的取值来源）。"""
+    root = os.path.abspath(settings.DATA_ROOT)
+    files: list[dict[str, Any]] = []
+    if os.path.isdir(root):
+        for dirpath, _dirs, names in os.walk(root):
+            for n in names:
+                full = os.path.join(dirpath, n)
+                rel = os.path.relpath(full, root).replace("\\", "/")
+                files.append({"path": rel, "size": os.path.getsize(full)})
+    files.sort(key=lambda f: f["path"])
+    return {"data_root": root, "files": files}
+
+
+@router.get("/files/content")
+def read_data_file(
+    path: str,
+    _: User = Depends(require_permission("dataset:read")),
+):
+    """预览 DATA_ROOT 下某个文件的内容（用于数据集准备时的文件浏览）。"""
+    root = os.path.abspath(settings.DATA_ROOT)
+    full = os.path.abspath(os.path.join(root, path))
+    if full != root and not full.startswith(root + os.sep):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文件不存在")
+    if not os.path.isfile(full):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文件不存在")
+    try:
+        with open(full, "r", encoding="utf-8", errors="replace") as f:
+            return {"path": path, "content": f.read()[:20000]}
+    except OSError as e:  # noqa: BLE001
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 
 @router.get("/{dataset_id}", response_model=DatasetOut)
