@@ -81,13 +81,17 @@ def gen_documents(n: int = 50) -> list[dict]:
     docs = []
     for i in range(n):
         topic = DOC_TOPICS[i % len(DOC_TOPICS)]
-        # 每篇文档嵌入 3~4 个术语
-        terms = GLOSSARY[(i * 4) % len(GLOSSARY): (i * 4 + 4) % len(GLOSSARY) or len(GLOSSARY)]
-        term_str = "；".join(f"{zh}={ja}" for zh, ja in terms)
+        # 每篇文档嵌入 4 个中文术语（只出现中文，日语对照由 glossary.csv 提供，避免泄露答案）
+        terms = [GLOSSARY[(i * 4 + j) % len(GLOSSARY)] for j in range(4)]
+        term_zh = "、".join(zh for zh, _ in terms)
         docs.append({
             "id": f"DOC-{i+1:02d}",
             "title": topic,
-            "body": f"{topic}（示例正文）。本文涉及以下术语，翻译时须按术语表处理：{term_str}。其余内容为常规业务表述，请保持语句通顺、术语一致。",
+            "body": (
+                f"{topic}（示例正文）。本{topic}涉及{term_zh}等业务术语，"
+                f"请依据术语表准确翻译上述术语，保持语句通顺、术语前后一致；"
+                f"文档中的金额、日期与单位须原样保留，不得改动。"
+            ),
             "terms": [zh for zh, _ in terms],
         })
     return docs

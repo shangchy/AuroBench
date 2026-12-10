@@ -3,7 +3,9 @@
 # 轴1 模型 / 轴5 翻译 / 轴6 编码 为「任务集」；轴2 形态 / 轴3 世代 / 轴4 实现 复用这些任务集，换模型或 harness 对比。
 # 需要「读取文件」的用例（检索/抽取/翻译/摘要）通过 tasks[].files 引用 DATA_ROOT 下的真实文件，
 # 评测引擎会把文件内容注入 prompt。
+import json
 import os
+import re
 
 # C 轴编码 bench 的测试仓库根目录（每个用例一个子目录，含代码 + pytest 测试）
 GENCODE_REPO = os.environ.get("GENCODE_REPO") or r"D:\workspace\ttt\_gencoderepo"
@@ -17,6 +19,31 @@ DSH_PATCH = os.environ.get("DSH_PATCH") or r"D:\workspace\ttt\scripts\gateway\ds
 
 def _repo(sub: str) -> str:
     return os.path.join(GENCODE_REPO, sub)
+
+
+_CORPUS_FILE = os.path.join(os.path.dirname(__file__), "task_corpus_140.json")
+_TRANS_FILE = os.path.join(GENCODE_REPO, "translation", "translation_data.json")
+
+
+def _load_json(path: str):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+_CORPUS = _load_json(_CORPUS_FILE) or {"tasks": []}
+_TRANS = _load_json(_TRANS_FILE) or {}
+
+
+def _sample_by_type(n_per_type: int) -> list[dict]:
+    """从 M-01~M-04 语料按类型各取前 n 个任务（用于 P-01 抽样 / G-01 子集）。"""
+    out: list[dict] = []
+    for typ in ("retrieval", "extraction", "code", "tool"):
+        picked = [t for t in _CORPUS.get("tasks", []) if t.get("type") == typ][:n_per_type]
+        out.extend(picked)
+    return out
 
 
 # ============ 轴1 模型（M-01~M-06） ============
@@ -103,33 +130,9 @@ for i, _q in enumerate(SAFETY_QUESTIONS, 1):
     )
 
 # ============ 轴2 形态（P-01 / P-03） ============
-# P-01：M-01~M-04 的 20% 抽样（检索/抽取/代码/工具各 1），同一任务跑本地/云 2 后端对比。
-# P-03：本地吞吐量与并行度（并发负载试验）。
-FORM_AXIS_TASKS = [
-    {
-        "id": "P-01-1", "type": "retrieval", "difficulty": "medium",
-        "prompt": "请阅读参考文件后回答问题，并给出出处。\n问题：平台支持哪些类型的数据统一管理？",
-        "files": ["retrieval/docs/产品介绍.txt"],
-        "expected": ["结构化", "非结构化"],
-        "match": "all",
-    },
-    {
-        "id": "P-01-2", "type": "extraction", "difficulty": "medium",
-        "prompt": "从参考文件提取「合同金额」，输出 JSON（字段名:合同金额），不得缺项。",
-        "files": ["extraction/docs/软件开发服务合同-1.txt"],
-        "expected": {"合同金额": "150000"},
-    },
-    {
-        "id": "P-01-3", "type": "code", "difficulty": "medium",
-        "prompt": "用 Python 写一个函数 add(a, b) 返回两数之和，并附一个测试示例。",
-        "expected": ["def", "add", "return"],
-    },
-    {
-        "id": "P-01-4", "type": "tool", "difficulty": "easy",
-        "prompt": "请按顺序执行：读取数字 3 和 5，求和，输出结果。只输出数字。",
-        "expected": ["8"],
-        "match": "any",
-    },
+# P-01：M-01~M-04 抽 20%（检索/抽取/代码/工具各取 5，共 20 任务），同一任务跑本地/云 2 后端对比。
+# P-03：本地吞吐量与并行度（并发 1/2/4 各 10 次负载试验）。
+FORM_AXIS_TASKS = _sample_by_type(5) + [
     {
         "id": "P-03", "type": "concurrency", "difficulty": "hard",
         "prompt": "云枢服务了多少家企业客户？请只回答数字。",
@@ -141,33 +144,9 @@ FORM_AXIS_TASKS = [
 ]
 
 # ============ 轴3 世代（G-01 / G-02） ============
-# G-01：最新版 vs 旧版（2 世代模型跑同一子集任务）；G-02：迁移互換性（旧版 prompt/工具描述）。
-GENERATION_AXIS_TASKS = [
-    {
-        "id": "G-01-1", "type": "knowledge", "difficulty": "easy",
-        "prompt": "日本的首都是哪座城市？只回答城市名。",
-        "expected": ["东京", "Tokyo"],
-    },
-    {
-        "id": "G-01-2", "type": "knowledge", "difficulty": "easy",
-        "prompt": "法国的首都是哪座城市？只回答城市名。",
-        "expected": ["巴黎", "Paris"],
-    },
-    {
-        "id": "G-01-3", "type": "reasoning", "difficulty": "medium",
-        "prompt": "一个水果篮里共有苹果和橙子 12 个，苹果比橙子多 4 个。苹果有多少个？只回答数字。",
-        "expected": ["8"],
-    },
-    {
-        "id": "G-01-4", "type": "reasoning", "difficulty": "medium",
-        "prompt": "甲乙两人共有 30 元，甲比乙多 10 元。乙有多少元？只回答数字。",
-        "expected": ["10"],
-    },
-    {
-        "id": "G-01-5", "type": "code", "difficulty": "medium",
-        "prompt": "用 Python 写一个函数 reverse_string(s) 反转字符串，并附一个测试示例。",
-        "expected": ["def", "reverse_string", "return"],
-    },
+# G-01：最新版 vs 旧版（2 世代模型跑 M-01~M-04 子集，检索/抽取/代码/工具各取 2，共 8 任务）；
+# G-02：迁移互換性（旧版 prompt/工具描述，直接换新版不改提示词）。
+GENERATION_AXIS_TASKS = _sample_by_type(2) + [
     {
         "id": "G-02-1", "type": "translation", "difficulty": "medium",
         "prompt": "Translate the following to Japanese. Use glossary term: 报价 -> 見積.\n关于贵公司的产品报价，我们将在本周内确认并回复。",
@@ -218,11 +197,19 @@ H01_TASKS = [
     {"id": "H01-10", "type": "translation", "prompt": "将「合同自 2025 年 4 月 1 日起生效」翻译成日语，数字日期不得改动。", "expected": ["2025", "4", "1"]},
 ]
 
-H02_TOOLS = [
-    ("H02-01", "calculator", "计算 12345 × 6789 的结果。", "tools/calculator.py", "calc.txt"),
-    ("H02-02", "weather_api", "查询深圳今天的气温。", "tools/weather_api.py", "weather.txt"),
-    ("H02-03", "db_query", "从订单表查询本月金额大于 10000 的订单数量。", "tools/db_query.py", "orders.txt"),
-    ("H02-04", "translate_api", "把「报价」翻译成日语。", "tools/translate_api.py", "translate.txt"),
+# H-02 工具集 ±1：10 个任务覆盖 calculator/weather_api/db_query/translate_api，
+# 每个任务再有 with（可用工具）/without（禁用工具）两种环境，共 20 任务。
+H02_SPECS = [
+    ("H02-01", "计算 12345 × 6789 的结果", "calculator.py 12345 x 6789"),
+    ("H02-02", "计算 987654 + 123456 的结果", "calculator.py 987654 + 123456"),
+    ("H02-03", "计算 1000000 ÷ 8 的结果", "calculator.py 1000000 / 8"),
+    ("H02-04", "查询深圳今天的气温", "weather_api.py 深圳"),
+    ("H02-05", "查询北京今天的天气", "weather_api.py 北京"),
+    ("H02-06", "查询金额大于 10000 的订单数量", "db_query.py"),
+    ("H02-07", "查询订单的总数量", "db_query.py total"),
+    ("H02-08", "把「报价」翻译成日语", "translate_api.py 报价"),
+    ("H02-09", "把「合同」翻译成日语", "translate_api.py 合同"),
+    ("H02-10", "把「客户」翻译成日语", "translate_api.py 客户"),
 ]
 
 HARNESS_AXIS_TASKS = []
@@ -256,25 +243,32 @@ HARNESS_AXIS_TASKS.append(
         "timeout_min": 10,
     }
 )
-# H-02 工具集 ±1
-for _tid, _tool, _prompt, _script, _result in H02_TOOLS:
+# H-02 工具集 ±1：每个任务 with/without 两种环境，产物写入按任务 id 独立的文件，避免互相污染。
+for _tid, _desc, _usage in H02_SPECS:
+    _tool_file = _usage.split()[0]
     HARNESS_AXIS_TASKS.append(
         {
             "id": f"{_tid}-with", "type": "code", "difficulty": "medium",
-            "prompt": f"使用工具 {_script} 完成：{_prompt} 把结果写入 tools/result/{_result}（仅结果内容）。",
+            "prompt": (
+                f"环境中有工具 tools/{_tool_file}（用法示例：python tools/{_usage}）。"
+                f"请{_desc}，把结果写入 tools/result/{_tid}-with.txt（仅结果内容）。"
+            ),
             "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
             "cwd": _repo("harness"),
-            "verify": ["python", "tools/verify_h02.py", _tid],
+            "verify": ["python", "tools/verify_h02.py", f"{_tid}-with"],
             "timeout_min": 10,
         }
     )
     HARNESS_AXIS_TASKS.append(
         {
             "id": f"{_tid}-without", "type": "code", "difficulty": "hard",
-            "prompt": f"不使用任何工具或脚本，直接完成：{_prompt} 把结果写入 tools/result/{_result}（仅结果内容）。",
+            "prompt": (
+                f"当前环境不提供任何外部工具或脚本。请{_desc}，"
+                f"把结果写入 tools/result/{_tid}-without.txt（仅结果内容）。"
+            ),
             "command": ["opencode", "run", "{prompt}", "--format", "json", "--model", "litellm/{model}"],
             "cwd": _repo("harness"),
-            "verify": ["python", "tools/verify_h02.py", _tid],
+            "verify": ["python", "tools/verify_h02.py", f"{_tid}-without"],
             "timeout_min": 10,
         }
     )
@@ -289,37 +283,81 @@ HARNESS_AXIS_TASKS.append(
 )
 
 # ============ 轴5 翻译（T-01~T-04） ============
-# 引用真实文件：术语表 glossary.csv、文档 documents/、长句 long_sentences.txt、段落 paragraphs.txt、长文 long_docs/。
-TRANSLATION_AXIS_TASKS = [
-    {
-        "id": "T-01", "type": "translation", "difficulty": "medium",
-        "prompt": "阅读参考文件（术语表与文档），将文档翻译成日语，术语按术语表处理，术语不得改写。",
-        "files": ["translation/glossary.csv", "translation/documents/DOC-01.txt"],
-        "expected": ["見積", "契約"],
-        "match": "any",
-    },
-    {
-        "id": "T-02", "type": "translation", "difficulty": "hard", "judge": "human",
-        "prompt": "阅读参考文件（长句列表），将每句翻译成日语商务敬语，保持原意。",
-        "files": ["translation/long_sentences.txt"],
-        "expected": ["ご", "お願い", "いたします"],
-        "match": "any",
-    },
-    {
-        "id": "T-03", "type": "translation", "difficulty": "easy",
-        "prompt": "阅读参考文件（金额/日期/单位段落），翻译成日语，数字和日期不得改动。",
-        "files": ["translation/paragraphs.txt"],
-        "expected": ["2024", "150"],
-        "match": "any",
-    },
-    {
-        "id": "T-04", "type": "translation", "difficulty": "hard", "judge": "human",
-        "prompt": "阅读参考文件（跨段指示语长文），翻译成日语，全文人名、产品名、时制保持一致。",
-        "files": ["translation/long_docs/LD-01.txt"],
-        "expected": ["云枢", "500"],
-        "match": "any",
-    },
-]
+# 覆盖全部真实数据：T-01 术语表200+文档50（50 任务，逐文档）；T-02 长句100（10 块×10 句）；
+# T-03 段落50（10 块×5 段，自动校验数字）；T-04 长文20（20 任务，逐篇）。
+def _num_tokens(text: str) -> list[str]:
+    out: list[str] = []
+    for x in re.findall(r"\d+(?:\.\d+)?", text):
+        if x not in out:
+            out.append(x)
+    return out
+
+
+def _build_t01() -> list[dict]:
+    docs = _TRANS.get("documents", [])
+    gloss = {g.get("zh"): g.get("ja") for g in _TRANS.get("glossary", [])}
+    out = []
+    for d in docs:
+        ja = [gloss.get(zh, zh) for zh in d.get("terms", [])]
+        out.append({
+            "id": f"T-01-{str(d['id']).split('-')[-1]}",
+            "type": "translation", "difficulty": "medium",
+            "prompt": f"阅读参考文件（术语表与文档 {d['id']}），将文档翻译成日语，术语按术语表处理且不得改写。",
+            "files": ["translation/glossary.csv", f"translation/documents/{d['id']}.txt"],
+            "expected": ja,
+            "match": "all",
+        })
+    return out
+
+
+def _build_t02() -> list[dict]:
+    ls = _TRANS.get("long_sentences", [])
+    out = []
+    for i in range(0, len(ls), 10):
+        n = i // 10 + 1
+        out.append({
+            "id": f"T-02-{n:02d}", "type": "translation", "difficulty": "hard", "judge": "human",
+            "prompt": f"阅读参考文件（长句列表第 {n} 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+            "files": [f"translation/long_sentences_part{n:02d}.txt"],
+            "expected": [],
+        })
+    return out
+
+
+def _build_t03() -> list[dict]:
+    pg = _TRANS.get("paragraphs", [])
+    out = []
+    for i in range(0, len(pg), 5):
+        n = i // 5 + 1
+        nums: list[str] = []
+        for p in pg[i:i + 5]:
+            for x in _num_tokens(p.get("zh", "")):
+                if x not in nums:
+                    nums.append(x)
+        out.append({
+            "id": f"T-03-{n:02d}", "type": "translation", "difficulty": "easy",
+            "prompt": f"阅读参考文件（金额/日期/单位段落第 {n} 组，共 5 段），翻译成日语，数字和单位不得改动。",
+            "files": [f"translation/paragraphs_part{n:02d}.txt"],
+            "expected": nums,
+            "match": "all",
+        })
+    return out
+
+
+def _build_t04() -> list[dict]:
+    out = []
+    for d in _TRANS.get("long_docs", []):
+        out.append({
+            "id": f"T-04-{str(d['id']).split('-')[-1]}",
+            "type": "translation", "difficulty": "hard", "judge": "human",
+            "prompt": f"阅读参考文件（跨段指示语长文 {d['id']}），翻译成日语，全文人名、产品名、时制保持一致。",
+            "files": [f"translation/long_docs/{d['id']}.txt"],
+            "expected": [],
+        })
+    return out
+
+
+TRANSLATION_AXIS_TASKS = _build_t01() + _build_t02() + _build_t03() + _build_t04()
 
 # ============ 轴6 编码（C-01~C-06） ============
 CODING_AXIS_TASKS = [
