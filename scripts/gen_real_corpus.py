@@ -262,22 +262,25 @@ def _diff(n, i):
 
 def build():
     tasks = []
-    # 检索 20
+    # 检索 20：真实 Word 文档（documents/retrieval/M-01-xx.docx），每篇 2 问
     rdiff = _diff(20, 0)
-    ANY_MATCH = {"平台提供几个付费版本？", "数据接入需要几步完成？"}
-    for i, (doc, q, ans, cite) in enumerate(RETRIEVAL_QA):
-        tasks.append({
-            "id": f"R-{i+1:02d}", "case": "M-01", "type": "retrieval", "difficulty": rdiff[i],
-            "source_doc": RETRIEVAL_DOCS[doc],
-            "question": q,
-            "prompt": f"请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：{q}",
-            "files": [f"retrieval/docs/{doc}.txt"],
-            "expected": ans,
-            "match": "any" if q in ANY_MATCH else "all",
-            "verify": [],
-            "judge": "人评+抽查",
-            "notes": f"出处参考：{cite}",
-        })
+    ri = 0
+    for doc in _real_docs().get("retrieval", []):
+        for _q, _exp in doc["qa"]:
+            if ri >= 20:
+                break
+            tasks.append({
+                "id": f"R-{ri+1:02d}", "case": "M-01", "type": "retrieval", "difficulty": rdiff[ri],
+                "question": _q,
+                "prompt": f"请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：{_q}",
+                "files": [doc["file"]],
+                "expected": _exp,
+                "match": "any",
+                "verify": [],
+                "judge": "人评+抽查",
+                "notes": f"真实文档 {doc['case']}",
+            })
+            ri += 1
     # 抽取 30：真实单据（发票 PDF / 合同 docx），每文档 2 字段，共 30
     xdiff = _diff(30, 0)
     xi = 0

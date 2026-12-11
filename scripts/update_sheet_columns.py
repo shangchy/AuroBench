@@ -11,7 +11,7 @@ REPORT = os.path.join(BASE, "..", "docs", "测试用例实施报告.xlsx")
 # 列号：4=入力／前提条件 5=agentへの指示要点 6=合格判定（客観） 7=判定方法 9=証跡
 UPDATE = {
     "M-01": {
-        4: "140語料 R-01~R-20：_gencoderepo/retrieval/docs/ のドキュメント10件＋質問20問（files 参照、回答キーワード＋出典付き）",
+        4: "真実 Word 文書：_gencoderepo/documents/retrieval/ M-01-01~10.docx（D:\\work 中电信数智/zhjw の実 docx、ファイル名=用例番号、個人手機/メールを含む文書は除外）＋質問20問（出典付き）",
         5: "ドキュメントを読み質問に答え、出典（ファイル名＋段落）を示す",
         6: "expected キーワード命中（単一回答 match:any、複数値 match:all）",
         7: "自動キーワード一致（match フィールド；設計は人評価＋抜取、人評未実施）",

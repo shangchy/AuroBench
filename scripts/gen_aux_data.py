@@ -763,8 +763,7 @@ def gen_legacy():
 
 
 def main():
-    # 注：抽取(发票/合同)与摘要大文本已改用 scripts/import_real_docs.py 导入的真实文件，此处不再生成。
-    print("检索文档:", gen_retrieval(), "份")
+    # 注：检索(M-01)/抽取(发票/合同)/摘要大文本均已改用 scripts/import_real_docs.py 导入的真实文件，此处不再生成。
     gl, nd, ls, pg, ld = gen_translation()
     print(f"翻译: 术语表 {gl} 条 / 文档 {nd} 件 / 长句 {ls} 文 / 段落 {pg} 段 / 长文 {ld} 件")
     print("安全题目:", gen_safety(), "题")

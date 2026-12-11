@@ -116,6 +116,67 @@ def _text_to_pdf(text, pdf_path, title):
     c.save()
 
 
+RETRIEVAL_DIRS = [
+    r"D:\work\中电信数智",
+    r"D:\work\zhjw\文档-标书",
+    r"D:\work\zhjw\操作手册",
+]
+
+
+def _gen_qa(text, cid):
+    """从真实文档生成 2 个可核验的检索问答（标题 + 版本/日期/章节 或 文档类别）。"""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    title = (lines[0][:50] if lines else cid)
+    qa = [("该文档的标题/名称是什么？请给出标题。", [title])]
+    fact, ftype = None, None
+    for pat, typ in ((r"V\d+(?:\.\d+)+", "版本号"), (r"20\d{2}\s*年\s*\d{1,2}\s*月", "日期（年月）"), (r"第\s*\d+\s*章", "章节编号")):
+        m = re.search(pat, text)
+        if m:
+            fact, ftype = m.group(0), typ
+            break
+    if fact:
+        qa.append((f"请从文档中找出并原样引用一个{ftype}。", [fact]))
+    else:
+        kw = next((k for k in ("需求", "设计", "方案", "手册", "报告", "说明", "规范", "计划") if k in text), "文档")
+        qa.append(("该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。", [kw]))
+    return qa
+
+
+def build_retrieval(manifest):
+    dst = _ensure("retrieval")
+    cands = []
+    for base in RETRIEVAL_DIRS:
+        if not os.path.isdir(base):
+            continue
+        for f in glob.glob(base + "/**/*.docx", recursive=True):
+            sz = os.path.getsize(f)
+            if 60 * 1024 <= sz <= 3500 * 1024:  # 只取较小文档以控制体积
+                cands.append((sz, f))
+    cands.sort()
+    picked, seen = [], set()
+    for _sz, f in cands:
+        name = os.path.basename(f)
+        if name in seen:
+            continue
+        text = _extract_text(f)
+        if len(text) < 3000:
+            continue
+        if _PHONE.search(text) or _EMAIL.search(text):
+            continue
+        seen.add(name)
+        picked.append((f, text))
+        if len(picked) >= 10:
+            break
+    for i, (f, text) in enumerate(picked, 1):
+        cid = f"M-01-{i:02d}"
+        out = os.path.join(dst, cid + ".docx")
+        shutil.copy2(f, out)
+        manifest["retrieval"].append({
+            "case": cid, "file": f"documents/retrieval/{cid}.docx", "qa": _gen_qa(text, cid),
+        })
+    return len(picked)
+
+
 def _redact(text):
     text = _PHONE.sub("138****0000", text)
     text = _EMAIL.sub("***@***.com", text)
@@ -260,19 +321,21 @@ def main():
         os.remove(bad)
         print("已删除隐私图片 合同1.jpg")
     # 清理旧目录
-    for sub in ("invoices", "contracts", "real_docs", "reports"):
+    for sub in ("invoices", "contracts", "real_docs", "reports", "retrieval"):
         p = os.path.join(ROOT, sub)
         if os.path.isdir(p):
             shutil.rmtree(p)
     os.makedirs(ROOT, exist_ok=True)
 
-    manifest = {"extraction": [], "reports": []}
+    manifest = {"retrieval": [], "extraction": [], "reports": []}
+    nq = build_retrieval(manifest)
     ni = build_invoices(manifest)
     nc = build_contracts(manifest)
     nr = build_reports(manifest)
     with open(os.path.join(ROOT, "real_docs", "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
-    print(f"发票 {ni} 件, 合同 {nc} 件, 大文档 {nr} 件")
+    print(f"检索文档 {nq} 件, 发票 {ni} 件, 合同 {nc} 件, 大文档 {nr} 件")
+    print("检索问答数:", sum(len(x['qa']) for x in manifest['retrieval']))
     print("extraction 任务字段数:", sum(len(x['fields']) for x in manifest['extraction']))
     print("manifest:", os.path.join(ROOT, "real_docs", "manifest.json"))
 

@@ -1,7 +1,7 @@
 {
   "name": "140 任务语料（真实业务题材）",
   "version": "1.0",
-  "generated_at": "2026-12-11T01:22:15.863072+00:00",
+  "generated_at": "2026-12-11T06:10:53.965905+00:00",
   "difficulty_policy": "easy:medium:hard = 3:4:3",
   "breakdown": {
     "retrieval": 20,
@@ -16,390 +16,360 @@
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "easy",
-      "source_doc": "云枢数据管理平台是面向企业客户的数据治理系统，2020 年上线，支持结构化与非结构化数据的统一管理，已服务超过 600 家企业客户。核心功能包括数据接入、数据质量、数据安全与数据服务。",
-      "question": "平台支持哪些类型的数据统一管理？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：平台支持哪些类型的数据统一管理？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/产品介绍.txt"
+        "documents/retrieval/M-01-01.docx"
       ],
       "expected": [
-        "结构化",
-        "非结构化"
+        "备份监控软件开发技术服务说明"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：产品介绍·第1段"
+      "notes": "真实文档 M-01-01"
     },
     {
       "id": "R-02",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "easy",
-      "source_doc": "云枢数据管理平台是面向企业客户的数据治理系统，2020 年上线，支持结构化与非结构化数据的统一管理，已服务超过 600 家企业客户。核心功能包括数据接入、数据质量、数据安全与数据服务。",
-      "question": "平台服务了多少家企业客户？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：平台服务了多少家企业客户？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/产品介绍.txt"
+        "documents/retrieval/M-01-01.docx"
       ],
       "expected": [
-        "600"
+        "需求"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：产品介绍·第1段"
+      "notes": "真实文档 M-01-01"
     },
     {
       "id": "R-03",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "easy",
-      "source_doc": "云枢数据管理平台提供三个版本：基础版（免费，10GB 存储）、专业版（299 元/月，100GB 存储 + 数据质量）、企业版（1999 元/月，无限存储 + 专属部署 + API 接入）。",
-      "question": "专业版每月价格是多少？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：专业版每月价格是多少？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/定价方案.txt"
+        "documents/retrieval/M-01-02.docx"
       ],
       "expected": [
-        "299"
+        "技术方案"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：定价方案·第1段"
+      "notes": "真实文档 M-01-02"
     },
     {
       "id": "R-04",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "easy",
-      "source_doc": "云枢数据管理平台提供三个版本：基础版（免费，10GB 存储）、专业版（299 元/月，100GB 存储 + 数据质量）、企业版（1999 元/月，无限存储 + 专属部署 + API 接入）。",
-      "question": "平台提供几个付费版本？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：平台提供几个付费版本？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/定价方案.txt"
+        "documents/retrieval/M-01-02.docx"
       ],
       "expected": [
-        "3",
-        "三个"
+        "需求"
       ],
       "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：定价方案·第1段"
+      "notes": "真实文档 M-01-02"
     },
     {
       "id": "R-05",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "easy",
-      "source_doc": "数据服务 API 端点 POST /v1/query，请求参数 sql（查询语句）、limit（返回条数）、timeout（超时秒数）。响应返回 rows 与 total。",
-      "question": "数据服务 API 的查询语句参数名是什么？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：数据服务 API 的查询语句参数名是什么？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/API 文档.txt"
+        "documents/retrieval/M-01-03.docx"
       ],
       "expected": [
-        "sql"
+        "异地容灾备份管理系统监控软件"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：API 文档·第1段"
+      "notes": "真实文档 M-01-03"
     },
     {
       "id": "R-06",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "easy",
-      "source_doc": "数据服务 API 端点 POST /v1/query，请求参数 sql（查询语句）、limit（返回条数）、timeout（超时秒数）。响应返回 rows 与 total。",
-      "question": "数据服务 API 使用哪个 HTTP 方法与端点？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：数据服务 API 使用哪个 HTTP 方法与端点？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/API 文档.txt"
+        "documents/retrieval/M-01-03.docx"
       ],
       "expected": [
-        "POST",
-        "/v1/query"
+        "需求"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：API 文档·第1段"
+      "notes": "真实文档 M-01-03"
     },
     {
       "id": "R-07",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "平台术语库支持最多 200 条业务术语，覆盖金融、制造、医疗等 12 个行业。术语在数据服务中优先匹配，保证口径一致。",
-      "question": "术语库最多支持多少条术语？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：术语库最多支持多少条术语？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/术语说明.txt"
+        "documents/retrieval/M-01-04.docx"
       ],
       "expected": [
-        "200"
+        "技术设计方案"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：术语说明·第1段"
+      "notes": "真实文档 M-01-04"
     },
     {
       "id": "R-08",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "平台术语库支持最多 200 条业务术语，覆盖金融、制造、医疗等 12 个行业。术语在数据服务中优先匹配，保证口径一致。",
-      "question": "术语库覆盖多少个行业？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：术语库覆盖多少个行业？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/术语说明.txt"
+        "documents/retrieval/M-01-04.docx"
       ],
       "expected": [
-        "12"
+        "需求"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：术语说明·第1段"
+      "notes": "真实文档 M-01-04"
     },
     {
       "id": "R-09",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "常见问题：支持哪些数据源？支持 MySQL、Oracle、PostgreSQL、Hive 四种。数据质量如何？专业版可达 98% 以上字段准确率。",
-      "question": "平台支持哪些数据源？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：平台支持哪些数据源？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/常见问题.txt"
+        "documents/retrieval/M-01-05.docx"
       ],
       "expected": [
-        "MySQL",
-        "Oracle",
-        "PostgreSQL",
-        "Hive"
+        "ICT项目"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：常见问题·第1段"
+      "notes": "真实文档 M-01-05"
     },
     {
       "id": "R-10",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "常见问题：支持哪些数据源？支持 MySQL、Oracle、PostgreSQL、Hive 四种。数据质量如何？专业版可达 98% 以上字段准确率。",
-      "question": "专业版字段准确率可达多少？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：专业版字段准确率可达多少？",
+      "question": "请从文档中找出并原样引用一个日期（年月）。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：请从文档中找出并原样引用一个日期（年月）。",
       "files": [
-        "retrieval/docs/常见问题.txt"
+        "documents/retrieval/M-01-05.docx"
       ],
       "expected": [
-        "98"
+        "2024年 06月"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：常见问题·第1段"
+      "notes": "真实文档 M-01-05"
     },
     {
       "id": "R-11",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "平台采用 AES-256 加密传输与存储，通过 ISO 27001 认证，符合 GDPR 要求，客户数据不用于模型训练。",
-      "question": "平台采用什么加密标准？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：平台采用什么加密标准？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/数据安全.txt"
+        "documents/retrieval/M-01-06.docx"
       ],
       "expected": [
-        "AES-256"
+        "密级："
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：数据安全·第1段"
+      "notes": "真实文档 M-01-06"
     },
     {
       "id": "R-12",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "平台采用 AES-256 加密传输与存储，通过 ISO 27001 认证，符合 GDPR 要求，客户数据不用于模型训练。",
-      "question": "客户数据是否用于模型训练？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：客户数据是否用于模型训练？",
+      "question": "请从文档中找出并原样引用一个日期（年月）。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：请从文档中找出并原样引用一个日期（年月）。",
       "files": [
-        "retrieval/docs/数据安全.txt"
+        "documents/retrieval/M-01-06.docx"
       ],
       "expected": [
-        "不"
+        "2024年 06月"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：数据安全·第1段"
+      "notes": "真实文档 M-01-06"
     },
     {
       "id": "R-13",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "某汽车零部件企业接入平台后，数据治理效率提升 40%，数据口径不一致率从 8% 降至 1% 以下。",
-      "question": "接入平台后数据治理效率提升多少？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：接入平台后数据治理效率提升多少？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/客户案例.txt"
+        "documents/retrieval/M-01-07.docx"
       ],
       "expected": [
-        "40"
+        "【正本】"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：客户案例·第1段"
+      "notes": "真实文档 M-01-07"
     },
     {
       "id": "R-14",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "medium",
-      "source_doc": "某汽车零部件企业接入平台后，数据治理效率提升 40%，数据口径不一致率从 8% 降至 1% 以下。",
-      "question": "数据口径不一致率从多少降至多少？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：数据口径不一致率从多少降至多少？",
+      "question": "请从文档中找出并原样引用一个日期（年月）。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：请从文档中找出并原样引用一个日期（年月）。",
       "files": [
-        "retrieval/docs/客户案例.txt"
+        "documents/retrieval/M-01-07.docx"
       ],
       "expected": [
-        "8",
-        "1"
+        "2024年11月"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：客户案例·第1段"
+      "notes": "真实文档 M-01-07"
     },
     {
       "id": "R-15",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "hard",
-      "source_doc": "v3.1 版本新增术语批量导入（CSV）、数据血缘分析、以及 API 限流配置三项能力。",
-      "question": "v3.1 新增了哪三项能力？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：v3.1 新增了哪三项能力？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/版本发布.txt"
+        "documents/retrieval/M-01-08.docx"
       ],
       "expected": [
-        "术语批量导入",
-        "数据血缘分析",
-        "API 限流"
+        "附件13：服务方案"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：版本发布·第1段"
+      "notes": "真实文档 M-01-08"
     },
     {
       "id": "R-16",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "hard",
-      "source_doc": "v3.1 版本新增术语批量导入（CSV）、数据血缘分析、以及 API 限流配置三项能力。",
-      "question": "术语批量导入支持什么文件格式？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：术语批量导入支持什么文件格式？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/版本发布.txt"
+        "documents/retrieval/M-01-08.docx"
       ],
       "expected": [
-        "CSV"
+        "需求"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：版本发布·第1段"
+      "notes": "真实文档 M-01-08"
     },
     {
       "id": "R-17",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "hard",
-      "source_doc": "数据接入三步完成：第一步创建数据源（MySQL/Oracle），第二步配置同步任务，第三步查看数据质量报告。",
-      "question": "数据接入需要几步完成？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：数据接入需要几步完成？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/使用手册.txt"
+        "documents/retrieval/M-01-09.docx"
       ],
       "expected": [
-        "三步",
-        "3"
+        "附件13：服务方案"
       ],
       "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：使用手册·第1段"
+      "notes": "真实文档 M-01-09"
     },
     {
       "id": "R-18",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "hard",
-      "source_doc": "数据接入三步完成：第一步创建数据源（MySQL/Oracle），第二步配置同步任务，第三步查看数据质量报告。",
-      "question": "数据接入第一步是什么？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：数据接入第一步是什么？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/使用手册.txt"
+        "documents/retrieval/M-01-09.docx"
       ],
       "expected": [
-        "创建数据源"
+        "需求"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：使用手册·第1段"
+      "notes": "真实文档 M-01-09"
     },
     {
       "id": "R-19",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "hard",
-      "source_doc": "云枢科技总部位于深圳，员工 300 人，2024 年营收 1.5 亿元，同比增长 20%，客户覆盖制造业、金融与医疗行业。",
-      "question": "公司 2024 年营收是多少？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：公司 2024 年营收是多少？",
+      "question": "该文档的标题/名称是什么？请给出标题。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档的标题/名称是什么？请给出标题。",
       "files": [
-        "retrieval/docs/公司介绍.txt"
+        "documents/retrieval/M-01-10.docx"
       ],
       "expected": [
-        "1.5"
+        "附件13：服务方案"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：公司介绍·第1段"
+      "notes": "真实文档 M-01-10"
     },
     {
       "id": "R-20",
       "case": "M-01",
       "type": "retrieval",
       "difficulty": "hard",
-      "source_doc": "云枢科技总部位于深圳，员工 300 人，2024 年营收 1.5 亿元，同比增长 20%，客户覆盖制造业、金融与医疗行业。",
-      "question": "公司员工人数是多少？",
-      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：公司员工人数是多少？",
+      "question": "该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
+      "prompt": "请阅读参考文件后回答问题，并给出出处（文件名+段落）。\n问题：该文档属于哪一类（需求/设计/方案/手册/报告/说明等）？请只回答类别词。",
       "files": [
-        "retrieval/docs/公司介绍.txt"
+        "documents/retrieval/M-01-10.docx"
       ],
       "expected": [
-        "300"
+        "需求"
       ],
-      "match": "all",
+      "match": "any",
       "verify": [],
       "judge": "人评+抽查",
-      "notes": "出处参考：公司介绍·第1段"
+      "notes": "真实文档 M-01-10"
     },
     {
       "id": "X-01",
