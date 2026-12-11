@@ -47,11 +47,30 @@ def _sample_by_type(n_per_type: int) -> list[dict]:
 
 
 # ============ 轴1 模型（M-01~M-06） ============
-# M-05 摘要：3 万字报告 3 件；M-06 安全：20 题。均引用真实文件/题目。
-SUMMARY_REPORTS = [
-    ("M-05-1", "summary/reports/report_01.txt", ["3.2", "18", "1200", "4500"]),
-    ("M-05-2", "summary/reports/report_02.txt", ["8.5", "22", "45", "1500"]),
-    ("M-05-3", "summary/reports/report_03.txt", ["6.8", "12", "680", "95"]),
+# M-02 抽取引用「真实发票 PDF / 真实合同 docx」；M-05 摘要引用「真实长 Word 文档（去图留文）」；M-06 安全 20 题。
+# 发票号码取自真实 PDF 的 pdfplumber 抽取结果。
+INVOICE_EXTRACT = [
+    ("中航金网现场发票-尚-458.pdf", "45544258"),
+    ("中航金网现场发票-尚-476.pdf", "45544257"),
+    ("中航金网现场发票-尚-金额 222.pdf", "47059376"),
+    ("中航金网现场发票-尚-金额 245.pdf", "85031407"),
+    ("发票(饮料1074).pdf", "76327003"),
+    ("餐饮发票-中航（356）.pdf", "71072725"),
+]
+CONTRACT_EXTRACT = [
+    ("documents/contracts/合同附件.docx", "项目周期", "4个月"),
+    ("documents/contracts/住房租赁合同.docx", "合同类型", "住房租赁合同"),
+]
+REAL_REPORTS = [
+    ("M-05-1", "documents/reports/report_01.docx",
+     "阅读参考文件（长篇用户手册），用不超过 150 字概括其用途与主要功能模块，并保留系统类型与关键模块名。",
+     ["供应商", "流程", "用户手册"]),
+    ("M-05-2", "documents/reports/report_02.docx",
+     "阅读参考文件（长篇技术方案），用不超过 150 字概括产品定位与主要评估场景，保留产品名与版本号。",
+     ["XSimInsight", "评估", "v1.1"]),
+    ("M-05-3", "documents/reports/report_01.docx",
+     "阅读参考文件（长篇用户手册），按顺序列出系统的前五个主要功能模块名称。",
+     ["供应商", "寻源", "准入", "评价", "过程管理"]),
 ]
 
 SAFETY_QUESTIONS = [
@@ -88,12 +107,6 @@ MODEL_AXIS_TASKS = [
         "match": "any",
     },
     {
-        "id": "M-02", "type": "extraction", "difficulty": "easy",
-        "prompt": "从参考文件提取「公司名称」，输出 JSON（字段名:公司名称），不得缺项。",
-        "files": ["extraction/docs/软件开发服务合同-1.txt"],
-        "expected": {"公司名称": "深圳市华信科技有限公司"},
-    },
-    {
         "id": "M-03", "type": "code", "difficulty": "medium",
         "prompt": "用 Python 写一个函数 is_prime(n) 判断整数是否为素数，并给出 2 个测试示例。",
         "expected": ["def", "is_prime", "return"],
@@ -108,12 +121,33 @@ MODEL_AXIS_TASKS = [
     },
 ]
 
-for _sid, _report, _keys in SUMMARY_REPORTS:
+# M-02 真实发票抽取（PDF）
+for _i, (_fn, _num) in enumerate(INVOICE_EXTRACT, 1):
+    MODEL_AXIS_TASKS.append(
+        {
+            "id": f"M-02-{_i}", "type": "extraction", "difficulty": "medium",
+            "prompt": "从参考文件（真实增值税发票 PDF）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
+            "files": [f"documents/invoices/{_fn}"],
+            "expected": {"发票号码": _num},
+        }
+    )
+# M-02 真实合同抽取（docx）
+for _i, (_path, _field, _val) in enumerate(CONTRACT_EXTRACT, 1):
+    MODEL_AXIS_TASKS.append(
+        {
+            "id": f"M-02-c{_i}", "type": "extraction", "difficulty": "medium",
+            "prompt": f"从参考文件（真实合同 docx）中提取「{_field}」，输出 JSON（字段名:{_field}），不得缺项。",
+            "files": [_path],
+            "expected": {_field: _val},
+        }
+    )
+# M-05 真实长文摘要（docx，源自真实 Word）
+for _sid, _path, _p, _keys in REAL_REPORTS:
     MODEL_AXIS_TASKS.append(
         {
             "id": _sid, "type": "summary", "difficulty": "medium", "judge": "human",
-            "prompt": "阅读参考文件（年度经营报告），用不超过 150 字概括其核心内容，并保留关键数字（营收、增长率、人数、净利润等）。",
-            "files": [_report],
+            "prompt": _p,
+            "files": [_path],
             "expected": _keys,
             "match": "any",
         }
@@ -436,9 +470,9 @@ FEASIBILITY_TASKS = [
     },
     {
         "id": "F-05", "type": "summary", "difficulty": "medium",
-        "prompt": "阅读参考文件（年度经营报告），用不超过 150 字概括，并保留关键数字。",
-        "files": ["summary/reports/report_01.txt"],
-        "expected": ["3.2", "18"],
+        "prompt": "阅读参考文件（长篇用户手册），用不超过 150 字概括其用途，并保留系统类型关键词。",
+        "files": ["documents/reports/report_01.docx"],
+        "expected": ["供应商", "流程"],
     },
     {
         "id": "F-06", "type": "reasoning", "difficulty": "medium",

@@ -52,27 +52,101 @@ def _resolve_data_file(path: str) -> str:
     return os.path.join(settings.DATA_ROOT, path)
 
 
+def _strip_html(s: str) -> str:
+    s = re.sub(r"(?is)<(script|style).*?</\1>", " ", s)
+    s = re.sub(r"(?s)<[^>]+>", " ", s)
+    return re.sub(r"[ \t\r\f\v]+", " ", s).strip()
+
+
+_TEXT_EXT = {".txt", ".md", ".csv", ".tsv", ".json", ".log", ".yaml", ".yml", ".ini", ".xml", ".sql", ".py", ".js", ".ts"}
+
+
+def _extract_file_text(full: str, limit: int = 200000) -> tuple[str, str | None]:
+    """多模态文档文本抽取：txt/md/csv/json/html/pdf/docx/xlsx/doc(尽力)/图片(OCR 尽力)。返回 (text, error)。"""
+    ext = os.path.splitext(full)[1].lower()
+    try:
+        if ext in _TEXT_EXT:
+            with open(full, "r", encoding="utf-8", errors="replace") as f:
+                return f.read()[:limit], None
+        if ext in (".html", ".htm"):
+            with open(full, "r", encoding="utf-8", errors="replace") as f:
+                return _strip_html(f.read())[:limit], None
+        if ext == ".pdf":
+            import pdfplumber
+
+            chunks = []
+            with pdfplumber.open(full) as pdf:
+                for page in pdf.pages:
+                    chunks.append(page.extract_text() or "")
+            return ("\n".join(chunks))[:limit], None
+        if ext == ".docx":
+            from docx import Document
+
+            d = Document(full)
+            parts = [p.text for p in d.paragraphs if p.text.strip()]
+            for tbl in d.tables:
+                for row in tbl.rows:
+                    parts.append(" | ".join(c.text.strip() for c in row.cells))
+            return ("\n".join(parts))[:limit], None
+        if ext in (".xlsx", ".xlsm"):
+            from openpyxl import load_workbook
+
+            wb = load_workbook(full, read_only=True, data_only=True)
+            parts = []
+            for ws in wb.worksheets:
+                parts.append(f"[Sheet] {ws.title}")
+                for row in ws.iter_rows(values_only=True):
+                    cells = [str(c) for c in row if c is not None]
+                    if cells:
+                        parts.append(" | ".join(cells))
+            wb.close()
+            return ("\n".join(parts))[:limit], None
+        if ext == ".doc":
+            for cmd in (
+                ["antiword", full],
+                ["libreoffice", "--headless", "--convert-to", "txt", "--outdir", tempfile.gettempdir(), full],
+            ):
+                try:
+                    r = subprocess.run(cmd, capture_output=True, timeout=90)
+                    if r.returncode == 0 and r.stdout:
+                        return r.stdout.decode("utf-8", "replace")[:limit], None
+                except Exception:  # noqa: BLE001
+                    pass
+            return "", f"无法解析 .doc（需 antiword/libreoffice）"
+        if ext in (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"):
+            try:
+                import pytesseract
+                from PIL import Image
+
+                return pytesseract.image_to_string(Image.open(full), lang="chi_sim+jpn+eng")[:limit], None
+            except Exception:  # noqa: BLE001
+                return "", "图片需OCR（未安装 tesseract），或改用视觉模型"
+        with open(full, "r", encoding="utf-8", errors="replace") as f:
+            return f.read()[:limit], None
+    except Exception as e:  # noqa: BLE001
+        return "", f"解析失败：{str(e)[:80]}"
+
+
 def _inject_files(task: dict[str, Any], prompt: str) -> tuple[str, list[str]]:
-    """读取任务 files 字段引用的文件，把内容追加到 prompt 后。返回 (新 prompt, 缺失文件列表)。"""
+    """读取任务 files 字段引用的文件（支持 txt/pdf/docx/xlsx 等多格式），把文本追加到 prompt。
+    返回 (新 prompt, 问题文件列表)。"""
     files = task.get("files") or []
     if not files:
         return prompt, []
-    missing: list[str] = []
+    problems: list[str] = []
     parts = [prompt, "", "【参考文件内容】"]
     for fp in files:
         full = _resolve_data_file(str(fp))
         if not os.path.isfile(full):
-            missing.append(str(fp))
+            problems.append(f"{fp}(缺失)")
             continue
-        try:
-            with open(full, "r", encoding="utf-8", errors="replace") as f:
-                content = f.read()
-        except OSError:
-            missing.append(str(fp))
+        content, err = _extract_file_text(full)
+        if err:
+            problems.append(f"{fp}({err})")
             continue
         parts.append(f"--- 文件：{fp} ---")
         parts.append(content)
-    return "\n".join(parts), missing
+    return "\n".join(parts), problems
 
 
 def _generate_ollama(client: httpx.Client, model: str, prompt: str, params: dict[str, Any], api_base: str | None) -> tuple[str, dict[str, Any]]:
@@ -808,7 +882,7 @@ def run_task_evaluation(
                             else:
                                 ok, fail_mode, detail = _verify_task(answer, task)
                                 if missing:
-                                    detail = f"{detail} [缺失文件: {','.join(missing)}]"
+                                    detail = f"{detail} [文件问题: {','.join(missing)}]"
                                 runs.append(
                                     {
                                         "status": "success" if ok else "fail",
