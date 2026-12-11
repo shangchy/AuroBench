@@ -5,6 +5,17 @@ import os
 from datetime import datetime, timezone
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "console", "backend", "app", "data", "task_corpus_140.json")
+_REAL_MANIFEST = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "_gencoderepo", "documents", "real_docs", "manifest.json"
+)
+
+
+def _real_docs():
+    try:
+        with open(_REAL_MANIFEST, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"extraction": []}
 
 # bench 工作区绝对路径（代码/工具任务的 cwd）
 GENCODE_ROOT = os.environ.get("GENCODE_REPO") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_gencoderepo")
@@ -267,23 +278,22 @@ def build():
             "judge": "人评+抽查",
             "notes": f"出处参考：{cite}",
         })
-    # 抽取 30（每文档 2 个字段，前 15 文档 × 2）
+    # 抽取 30：真实单据（发票 PDF / 合同 docx），每文档 2 字段，共 30
     xdiff = _diff(30, 0)
     xi = 0
-    for doc in EXTRACTION_DOCS:
-        for fname, fval in list(doc["fields"].items())[:2]:
+    for doc in _real_docs().get("extraction", []):
+        for fname, fval in doc["fields"]:
             if xi >= 30:
                 break
             tasks.append({
                 "id": f"X-{xi+1:02d}", "case": "M-02", "type": "extraction", "difficulty": xdiff[xi],
-                "source_doc": doc["text"],
                 "field_schema": {fname: "string"},
-                "prompt": f"从参考文件（{doc['id']}）中提取字段「{fname}」，输出 JSON（字段名:{fname}），不得缺项。",
-                "files": [f"extraction/docs/{doc['id']}.txt"],
+                "prompt": f"从参考文件（真实单据 {doc['case']}）中提取「{fname}」，输出 JSON（字段名:{fname}），不得缺项。",
+                "files": [doc["file"]],
                 "expected": {fname: fval},
                 "verify": [],
                 "judge": "自动比对",
-                "notes": f"来源文档：{doc['id']}",
+                "notes": f"真实单据 {doc['case']}（{doc['kind']}）",
             })
             xi += 1
     # 代码 20（opencode harness + pytest bench）

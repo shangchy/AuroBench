@@ -1,7 +1,7 @@
 {
   "name": "140 任务语料（真实业务题材）",
   "version": "1.0",
-  "generated_at": "2026-12-10T23:04:40.151062+00:00",
+  "generated_at": "2026-12-11T01:22:15.863072+00:00",
   "difficulty_policy": "easy:medium:hard = 3:4:3",
   "breakdown": {
     "retrieval": 20,
@@ -406,600 +406,570 @@
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "软件开发服务合同\n甲方：深圳市华信科技有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：软件开发服务，期限 12 个月。",
       "field_schema": {
-        "公司名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-1）中提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-01）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-1.txt"
+        "documents/real_docs/M-02-01.pdf"
       ],
       "expected": {
-        "公司名称": "深圳市华信科技有限公司"
+        "发票号码": "59585171"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-1"
+      "notes": "真实单据 M-02-01（invoice）"
     },
     {
       "id": "X-02",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "软件开发服务合同\n甲方：深圳市华信科技有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 150,000 元\n签订日期：2024 年 3 月 15 日\n服务内容：软件开发服务，期限 12 个月。",
       "field_schema": {
-        "合同金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-1）中提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-01）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-1.txt"
+        "documents/real_docs/M-02-01.pdf"
       ],
       "expected": {
-        "合同金额": "150000"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-1"
+      "notes": "真实单据 M-02-01（invoice）"
     },
     {
       "id": "X-03",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：云枢软件有限公司\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
       "field_schema": {
-        "购买方": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（发票-1）中提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-02）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/发票-1.txt"
+        "documents/real_docs/M-02-02.pdf"
       ],
       "expected": {
-        "购买方": "深圳市华信科技有限公司"
+        "发票号码": "76327003"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-1"
+      "notes": "真实单据 M-02-02（invoice）"
     },
     {
       "id": "X-04",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "增值税专用发票\n购买方：深圳市华信科技有限公司\n销售方：云枢软件有限公司\n金额：48,500 元\n发票日期：2024 年 6 月 30 日\n发票号码：440000123456",
       "field_schema": {
-        "金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（发票-1）中提取字段「金额」，输出 JSON（字段名:金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-02）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/发票-1.txt"
+        "documents/real_docs/M-02-02.pdf"
       ],
       "expected": {
-        "金额": "48500"
+        "纳税人识别号": "91110105MA0052U868"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-1"
+      "notes": "真实单据 M-02-02（invoice）"
     },
     {
       "id": "X-05",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "软件服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n软件开发：800 元/人天\n技术支持：3000 元/天\n总预估：120,000 元",
       "field_schema": {
-        "客户名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（报价单-1）中提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-03）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/报价单-1.txt"
+        "documents/real_docs/M-02-03.pdf"
       ],
       "expected": {
-        "客户名称": "广州市联创机械有限公司"
+        "发票号码": "86227634"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-1"
+      "notes": "真实单据 M-02-03（invoice）"
     },
     {
       "id": "X-06",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "软件服务报价单\n客户：广州市联创机械有限公司\n报价有效期：30 天\n软件开发：800 元/人天\n技术支持：3000 元/天\n总预估：120,000 元",
       "field_schema": {
-        "软件开发单价": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（报价单-1）中提取字段「软件开发单价」，输出 JSON（字段名:软件开发单价），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-03）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/报价单-1.txt"
+        "documents/real_docs/M-02-03.pdf"
       ],
       "expected": {
-        "软件开发单价": "800"
+        "纳税人识别号": "911201163285736467"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-1"
+      "notes": "真实单据 M-02-03（invoice）"
     },
     {
       "id": "X-07",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "软件开发服务合同\n甲方：北京市星辰金融有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融系统开发，含定制开发。",
       "field_schema": {
-        "公司名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-2）中提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-04）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-2.txt"
+        "documents/real_docs/M-02-04.pdf"
       ],
       "expected": {
-        "公司名称": "北京市星辰金融有限公司"
+        "发票号码": "01870315"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-2"
+      "notes": "真实单据 M-02-04（invoice）"
     },
     {
       "id": "X-08",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "软件开发服务合同\n甲方：北京市星辰金融有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 320,000 元\n签订日期：2024 年 9 月 1 日\n服务内容：金融系统开发，含定制开发。",
       "field_schema": {
-        "合同金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-2）中提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-04）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-2.txt"
+        "documents/real_docs/M-02-04.pdf"
       ],
       "expected": {
-        "合同金额": "320000"
+        "纳税人识别号": "91110108MA01GTEK7D"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-2"
+      "notes": "真实单据 M-02-04（invoice）"
     },
     {
       "id": "X-09",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "easy",
-      "source_doc": "增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：云枢软件有限公司\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
       "field_schema": {
-        "购买方": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（发票-2）中提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-05）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/发票-2.txt"
+        "documents/real_docs/M-02-05.pdf"
       ],
       "expected": {
-        "购买方": "广州市联创机械有限公司"
+        "发票号码": "45544258"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-2"
+      "notes": "真实单据 M-02-05（invoice）"
     },
     {
       "id": "X-10",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "增值税普通发票\n购买方：广州市联创机械有限公司\n销售方：云枢软件有限公司\n金额：12,800 元\n发票日期：2024 年 8 月 12 日\n发票号码：440000654321",
       "field_schema": {
-        "金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（发票-2）中提取字段「金额」，输出 JSON（字段名:金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-05）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/发票-2.txt"
+        "documents/real_docs/M-02-05.pdf"
       ],
       "expected": {
-        "金额": "12800"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-2"
+      "notes": "真实单据 M-02-05（invoice）"
     },
     {
       "id": "X-11",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "软件服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n软件开发：950 元/人天\n定制开发：50,000 元\n总预估：280,000 元",
       "field_schema": {
-        "客户名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（报价单-2）中提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-06）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/报价单-2.txt"
+        "documents/real_docs/M-02-06.pdf"
       ],
       "expected": {
-        "客户名称": "北京市星辰金融有限公司"
+        "发票号码": "45544257"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-2"
+      "notes": "真实单据 M-02-06（invoice）"
     },
     {
       "id": "X-12",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "软件服务报价单\n客户：北京市星辰金融有限公司\n报价有效期：60 天\n软件开发：950 元/人天\n定制开发：50,000 元\n总预估：280,000 元",
       "field_schema": {
-        "定制开发": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（报价单-2）中提取字段「定制开发」，输出 JSON（字段名:定制开发），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-06）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/报价单-2.txt"
+        "documents/real_docs/M-02-06.pdf"
       ],
       "expected": {
-        "定制开发": "50000"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-2"
+      "notes": "真实单据 M-02-06（invoice）"
     },
     {
       "id": "X-13",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "采购订单\n采购方：上海市宏图电子有限公司\n供应商：云枢软件有限公司\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
       "field_schema": {
-        "采购方": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（采购订单-1）中提取字段「采购方」，输出 JSON（字段名:采购方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-07）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/采购订单-1.txt"
+        "documents/real_docs/M-02-07.pdf"
       ],
       "expected": {
-        "采购方": "上海市宏图电子有限公司"
+        "发票号码": "47059376"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：采购订单-1"
+      "notes": "真实单据 M-02-07（invoice）"
     },
     {
       "id": "X-14",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "采购订单\n采购方：上海市宏图电子有限公司\n供应商：云枢软件有限公司\n订单金额：76,000 元\n下单日期：2024 年 5 月 20 日\n交付期限：2024 年 7 月 20 日",
       "field_schema": {
-        "订单金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（采购订单-1）中提取字段「订单金额」，输出 JSON（字段名:订单金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-07）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/采购订单-1.txt"
+        "documents/real_docs/M-02-07.pdf"
       ],
       "expected": {
-        "订单金额": "76000"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：采购订单-1"
+      "notes": "真实单据 M-02-07（invoice）"
     },
     {
       "id": "X-15",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "软件开发服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械系统开发，含部署实施。",
       "field_schema": {
-        "公司名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-3）中提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-08）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-3.txt"
+        "documents/real_docs/M-02-08.pdf"
       ],
       "expected": {
-        "公司名称": "杭州市蓝海医疗器械有限公司"
+        "发票号码": "85031407"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-3"
+      "notes": "真实单据 M-02-08（invoice）"
     },
     {
       "id": "X-16",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "软件开发服务合同\n甲方：杭州市蓝海医疗器械有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 88,000 元\n签订日期：2024 年 4 月 8 日\n服务内容：医疗器械系统开发，含部署实施。",
       "field_schema": {
-        "合同金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-3）中提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-08）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-3.txt"
+        "documents/real_docs/M-02-08.pdf"
       ],
       "expected": {
-        "合同金额": "88000"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-3"
+      "notes": "真实单据 M-02-08（invoice）"
     },
     {
       "id": "X-17",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：云枢软件有限公司\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
       "field_schema": {
-        "购买方": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（发票-3）中提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-09）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/发票-3.txt"
+        "documents/real_docs/M-02-09.pdf"
       ],
       "expected": {
-        "购买方": "上海市宏图电子有限公司"
+        "发票号码": "38067233"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-3"
+      "notes": "真实单据 M-02-09（invoice）"
     },
     {
       "id": "X-18",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "增值税专用发票\n购买方：上海市宏图电子有限公司\n销售方：云枢软件有限公司\n金额：23,400 元\n发票日期：2024 年 7 月 15 日\n发票号码：440000789012",
       "field_schema": {
-        "金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（发票-3）中提取字段「金额」，输出 JSON（字段名:金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-09）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/发票-3.txt"
+        "documents/real_docs/M-02-09.pdf"
       ],
       "expected": {
-        "金额": "23400"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-3"
+      "notes": "真实单据 M-02-09（invoice）"
     },
     {
       "id": "X-19",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "软件服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n软件开发：900 元/人天\n部署实施：120 元/人时\n总预估：66,000 元",
       "field_schema": {
-        "客户名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（报价单-3）中提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-10）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/报价单-3.txt"
+        "documents/real_docs/M-02-10.pdf"
       ],
       "expected": {
-        "客户名称": "杭州市蓝海医疗器械有限公司"
+        "发票号码": "67109730"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-3"
+      "notes": "真实单据 M-02-10（invoice）"
     },
     {
       "id": "X-20",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "软件服务报价单\n客户：杭州市蓝海医疗器械有限公司\n报价有效期：45 天\n软件开发：900 元/人天\n部署实施：120 元/人时\n总预估：66,000 元",
       "field_schema": {
-        "部署实施单价": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（报价单-3）中提取字段「部署实施单价」，输出 JSON（字段名:部署实施单价），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-10）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/报价单-3.txt"
+        "documents/real_docs/M-02-10.pdf"
       ],
       "expected": {
-        "部署实施单价": "120"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-3"
+      "notes": "真实单据 M-02-10（invoice）"
     },
     {
       "id": "X-21",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "medium",
-      "source_doc": "采购订单\n采购方：天津市华远汽车部件有限公司\n供应商：云枢软件有限公司\n订单金额：198,000 元\n下单日期：2024 年 10 月 1 日\n交付期限：2024 年 12 月 31 日",
       "field_schema": {
-        "采购方": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（采购订单-2）中提取字段「采购方」，输出 JSON（字段名:采购方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-11）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/采购订单-2.txt"
+        "documents/real_docs/M-02-11.pdf"
       ],
       "expected": {
-        "采购方": "天津市华远汽车部件有限公司"
+        "发票号码": "40184704"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：采购订单-2"
+      "notes": "真实单据 M-02-11（invoice）"
     },
     {
       "id": "X-22",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "采购订单\n采购方：天津市华远汽车部件有限公司\n供应商：云枢软件有限公司\n订单金额：198,000 元\n下单日期：2024 年 10 月 1 日\n交付期限：2024 年 12 月 31 日",
       "field_schema": {
-        "订单金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（采购订单-2）中提取字段「订单金额」，输出 JSON（字段名:订单金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-11）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/采购订单-2.txt"
+        "documents/real_docs/M-02-11.pdf"
       ],
       "expected": {
-        "订单金额": "198000"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：采购订单-2"
+      "notes": "真实单据 M-02-11（invoice）"
     },
     {
       "id": "X-23",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "软件开发服务合同\n甲方：成都市锦程软件有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 55,000 元\n签订日期：2024 年 2 月 10 日\n服务内容：软件界面开发，含质量保障服务。",
       "field_schema": {
-        "公司名称": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-4）中提取字段「公司名称」，输出 JSON（字段名:公司名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-12）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-4.txt"
+        "documents/real_docs/M-02-12.pdf"
       ],
       "expected": {
-        "公司名称": "成都市锦程软件有限公司"
+        "发票号码": "40184705"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-4"
+      "notes": "真实单据 M-02-12（invoice）"
     },
     {
       "id": "X-24",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "软件开发服务合同\n甲方：成都市锦程软件有限公司\n乙方：云枢软件有限公司\n合同金额：人民币 55,000 元\n签订日期：2024 年 2 月 10 日\n服务内容：软件界面开发，含质量保障服务。",
       "field_schema": {
-        "合同金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（软件开发服务合同-4）中提取字段「合同金额」，输出 JSON（字段名:合同金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-12）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/软件开发服务合同-4.txt"
+        "documents/real_docs/M-02-12.pdf"
       ],
       "expected": {
-        "合同金额": "55000"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：软件开发服务合同-4"
+      "notes": "真实单据 M-02-12（invoice）"
     },
     {
       "id": "X-25",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "增值税普通发票\n购买方：天津市华远汽车部件有限公司\n销售方：云枢软件有限公司\n金额：56,700 元\n发票日期：2024 年 11 月 5 日\n发票号码：440000135790",
       "field_schema": {
-        "购买方": "string"
+        "发票号码": "string"
       },
-      "prompt": "从参考文件（发票-4）中提取字段「购买方」，输出 JSON（字段名:购买方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-13）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。",
       "files": [
-        "extraction/docs/发票-4.txt"
+        "documents/real_docs/M-02-13.pdf"
       ],
       "expected": {
-        "购买方": "天津市华远汽车部件有限公司"
+        "发票号码": "17866448"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-4"
+      "notes": "真实单据 M-02-13（invoice）"
     },
     {
       "id": "X-26",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "增值税普通发票\n购买方：天津市华远汽车部件有限公司\n销售方：云枢软件有限公司\n金额：56,700 元\n发票日期：2024 年 11 月 5 日\n发票号码：440000135790",
       "field_schema": {
-        "金额": "string"
+        "纳税人识别号": "string"
       },
-      "prompt": "从参考文件（发票-4）中提取字段「金额」，输出 JSON（字段名:金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-13）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。",
       "files": [
-        "extraction/docs/发票-4.txt"
+        "documents/real_docs/M-02-13.pdf"
       ],
       "expected": {
-        "金额": "56700"
+        "纳税人识别号": "911101085603814894"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：发票-4"
+      "notes": "真实单据 M-02-13（invoice）"
     },
     {
       "id": "X-27",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "软件服务报价单\n客户：成都市锦程软件有限公司\n报价有效期：30 天\n软件界面开发：750 元/人天\n质量保障服务：15,000 元\n总预估：42,000 元",
       "field_schema": {
-        "客户名称": "string"
+        "合同类型": "string"
       },
-      "prompt": "从参考文件（报价单-4）中提取字段「客户名称」，输出 JSON（字段名:客户名称），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-14）中提取「合同类型」，输出 JSON（字段名:合同类型），不得缺项。",
       "files": [
-        "extraction/docs/报价单-4.txt"
+        "documents/real_docs/M-02-14.docx"
       ],
       "expected": {
-        "客户名称": "成都市锦程软件有限公司"
+        "合同类型": "住房租赁合同"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-4"
+      "notes": "真实单据 M-02-14（contract）"
     },
     {
       "id": "X-28",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "软件服务报价单\n客户：成都市锦程软件有限公司\n报价有效期：30 天\n软件界面开发：750 元/人天\n质量保障服务：15,000 元\n总预估：42,000 元",
       "field_schema": {
-        "软件界面开发单价": "string"
+        "所在城市": "string"
       },
-      "prompt": "从参考文件（报价单-4）中提取字段「软件界面开发单价」，输出 JSON（字段名:软件界面开发单价），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-14）中提取「所在城市」，输出 JSON（字段名:所在城市），不得缺项。",
       "files": [
-        "extraction/docs/报价单-4.txt"
+        "documents/real_docs/M-02-14.docx"
       ],
       "expected": {
-        "软件界面开发单价": "750"
+        "所在城市": "北京"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：报价单-4"
+      "notes": "真实单据 M-02-14（contract）"
     },
     {
       "id": "X-29",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "采购订单\n采购方：武汉市光谷半导体有限公司\n供应商：云枢软件有限公司\n订单金额：134,000 元\n下单日期：2024 年 11 月 18 日\n交付期限：2025 年 2 月 28 日",
       "field_schema": {
-        "采购方": "string"
+        "项目名称": "string"
       },
-      "prompt": "从参考文件（采购订单-3）中提取字段「采购方」，输出 JSON（字段名:采购方），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-15）中提取「项目名称」，输出 JSON（字段名:项目名称），不得缺项。",
       "files": [
-        "extraction/docs/采购订单-3.txt"
+        "documents/real_docs/M-02-15.docx"
       ],
       "expected": {
-        "采购方": "武汉市光谷半导体有限公司"
+        "项目名称": "供应链服务组件开发外包项目"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：采购订单-3"
+      "notes": "真实单据 M-02-15（contract）"
     },
     {
       "id": "X-30",
       "case": "M-02",
       "type": "extraction",
       "difficulty": "hard",
-      "source_doc": "采购订单\n采购方：武汉市光谷半导体有限公司\n供应商：云枢软件有限公司\n订单金额：134,000 元\n下单日期：2024 年 11 月 18 日\n交付期限：2025 年 2 月 28 日",
       "field_schema": {
-        "订单金额": "string"
+        "运行环境": "string"
       },
-      "prompt": "从参考文件（采购订单-3）中提取字段「订单金额」，输出 JSON（字段名:订单金额），不得缺项。",
+      "prompt": "从参考文件（真实单据 M-02-15）中提取「运行环境」，输出 JSON（字段名:运行环境），不得缺项。",
       "files": [
-        "extraction/docs/采购订单-3.txt"
+        "documents/real_docs/M-02-15.docx"
       ],
       "expected": {
-        "订单金额": "134000"
+        "运行环境": "蓝擎云"
       },
       "verify": [],
       "judge": "自动比对",
-      "notes": "来源文档：采购订单-3"
+      "notes": "真实单据 M-02-15（contract）"
     },
     {
       "id": "C-01",

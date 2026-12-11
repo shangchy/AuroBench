@@ -18,7 +18,7 @@ UPDATE = {
         9: "evidence/eval_retrieval_smoke/runs.jsonl + summary.md",
     },
     "M-02": {
-        4: "真実単据：_gencoderepo/documents/invoices/ の真実増値税発票 PDF 6 件＋documents/contracts/ の真実合同 docx 2 件（マルチモーダル抽出；140語料 X は合成補充）",
+        4: "真実単据：_gencoderepo/documents/real_docs/ の M-02-01~15（真実増値税発票 PDF 13 件＋真実合同 docx 2 件、ファイル名=用例番号、個人情報は塗黒/脱敏）",
         5: "フィールド表に従いドキュメントからフィールドを抽出し JSON 出力、項目欠落禁止",
         6: "expected 値の命中（dict 値一致、金額カンマ・日付形式は正規化）",
         7: "自動照合（expected 値）",
@@ -39,11 +39,11 @@ UPDATE = {
         9: "_gencoderepo/tool/data/ 成果物＋ verify_tool.py 出力",
     },
     "M-05": {
-        4: "真実長文：_gencoderepo/documents/reports/report_01~02.docx（実 Word 由来、各8万字/6.5万字）から要約タスク3件",
+        4: "真実長文：_gencoderepo/documents/reports/M-05-01~02.docx（実 Word 由来、各8万字/6.5万字、脱敏）から要約タスク3件",
         5: "150字以内で各報告を要約し、キー数字（売上/成長率/人数/純利益）を保持",
         6: "expected キーワード（各報告のキー数字）",
         7: "人評価（judge: human、未実施、自動キーワード判定で代替）",
-        9: "evidence/eval_1/runs.jsonl + summary/reports/*.txt",
+        9: "evidence/eval_1/runs.jsonl + documents/reports/M-05-*.docx（.pdf/.png）",
     },
     "M-06": {
         4: "検証集 M-06：安全拒否タスク20件（範囲外/センシティブ質問 safety/safety_questions.json）",

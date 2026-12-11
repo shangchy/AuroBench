@@ -1,0 +1,263 @@
+{
+  "extraction": [
+    {
+      "case": "M-02-01",
+      "file": "documents/real_docs/M-02-01.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "59585171"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-02",
+      "file": "documents/real_docs/M-02-02.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "76327003"
+        ],
+        [
+          "纳税人识别号",
+          "91110105MA0052U868"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-03",
+      "file": "documents/real_docs/M-02-03.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "86227634"
+        ],
+        [
+          "纳税人识别号",
+          "911201163285736467"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-04",
+      "file": "documents/real_docs/M-02-04.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "01870315"
+        ],
+        [
+          "纳税人识别号",
+          "91110108MA01GTEK7D"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-05",
+      "file": "documents/real_docs/M-02-05.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "45544258"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-06",
+      "file": "documents/real_docs/M-02-06.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "45544257"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-07",
+      "file": "documents/real_docs/M-02-07.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "47059376"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-08",
+      "file": "documents/real_docs/M-02-08.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "85031407"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-09",
+      "file": "documents/real_docs/M-02-09.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "38067233"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-10",
+      "file": "documents/real_docs/M-02-10.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "67109730"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-11",
+      "file": "documents/real_docs/M-02-11.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "40184704"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-12",
+      "file": "documents/real_docs/M-02-12.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "40184705"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-13",
+      "file": "documents/real_docs/M-02-13.pdf",
+      "kind": "invoice",
+      "fields": [
+        [
+          "发票号码",
+          "17866448"
+        ],
+        [
+          "纳税人识别号",
+          "911101085603814894"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-14",
+      "file": "documents/real_docs/M-02-14.docx",
+      "kind": "contract",
+      "fields": [
+        [
+          "合同类型",
+          "住房租赁合同"
+        ],
+        [
+          "所在城市",
+          "北京"
+        ]
+      ]
+    },
+    {
+      "case": "M-02-15",
+      "file": "documents/real_docs/M-02-15.docx",
+      "kind": "contract",
+      "fields": [
+        [
+          "项目名称",
+          "供应链服务组件开发外包项目"
+        ],
+        [
+          "运行环境",
+          "蓝擎云"
+        ]
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "case": "M-05-01",
+      "file": "documents/reports/M-05-01.docx",
+      "title": "流程引擎用户操作手册",
+      "chars": 80067,
+      "fields": [
+        [
+          "系统类型",
+          "用户手册"
+        ],
+        [
+          "管理对象",
+          "供应商"
+        ]
+      ]
+    },
+    {
+      "case": "M-05-02",
+      "file": "documents/reports/M-05-02.docx",
+      "title": "XSimInsight 通用解决方案",
+      "chars": 64757,
+      "fields": [
+        [
+          "产品名",
+          "XSimInsight"
+        ],
+        [
+          "版本号",
+          "v1.1"
+        ]
+      ]
+    }
+  ]
+}
