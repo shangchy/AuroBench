@@ -1,0 +1,34 @@
+case=T-01 model=deepseek-r1:14b task=T-01-07
+status=success fail_mode=None steps=0
+e2e_ms=8934 tokens_in=1286 tokens_out=521
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-07），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-07.txt
+判定要点: ["為替レート", "予算", "コスト", "売上"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-07.txt
+2. 调用模型 deepseek-r1:14b 生成回答
+3. 按判定要点自动校验: ["為替レート", "予算", "コスト", "売上"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: 【翻訳済みファイル内容】
+--- ファイル：translation/documents/DOC-07.txt ---
+データサービス契約
+
+本件データサービス契約は為替レート、予算、コスト、売上等に関する事項を定めます。当事者双方はそれぞれの義務を履行しなければなりません。金額、日付、単位は原本どおりに保存されます。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+【翻訳済みファイル内容】
+--- ファイル：translation/documents/DOC-07.txt ---
+データサービス契約
+
+本件データサービス契約は為替レート、予算、コスト、売上等に関する事項を定めます。当事者双方はそれぞれの義務を履行しなければなりません。金額、日付、単位は原本どおりに保存されます。

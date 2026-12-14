@@ -1,0 +1,43 @@
+case=H-01 model=deepseek-v4-pro task=H01-07
+status=success fail_mode=None steps=0
+e2e_ms=2591 tokens_in=97 tokens_out=105
+
+===== 输入数据准备 =====
+任务: 用 Python 写一个函数 reverse_string(s) 反转字符串。
+判定要点: ["def", "reverse_string", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "reverse_string", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: ```python
+def reverse_string(s):
+    return s[::-1]
+```
+
+示例：
+
+```python
+print(reverse_string("hello"))  # olleh
+print(reverse_string("Python")) # nohtyP
+```
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```python
+def reverse_string(s):
+    return s[::-1]
+```
+
+示例：
+
+```python
+print(reverse_string("hello"))  # olleh
+print(reverse_string("Python")) # nohtyP
+```

@@ -1,0 +1,26 @@
+case=T-03 model=deepseek-v4-pro task=T-03-09
+status=fail fail_mode=intent_misunderstanding steps=0
+e2e_ms=141641 tokens_in=323 tokens_out=8192
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（金额/日期/单位段落第 9 组，共 5 段），翻译成日语，数字和单位不得改动。
+参考文件: translation/paragraphs_part09.txt
+判定要点: ["12", "7", "24", "2", "8", "1.2", "60", "25", "15", "18000", "18", "30000", "186", "9"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/paragraphs_part09.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["12", "7", "24", "2", "8", "1.2", "60", "25", "15", "18000", "18", "30000", "186", "9"]
+
+===== 实施结果物 =====
+rule 0/14｜答案: rule 0/14
+
+===== stderr/stdout detail =====
+rule 0/14
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+rule 0/14

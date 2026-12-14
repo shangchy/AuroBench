@@ -1,0 +1,38 @@
+case=S07 model=qwen2.5:14b task=F-02
+status=success fail_mode=None steps=0
+e2e_ms=1133 tokens_in=603 tokens_out=52
+
+===== 输入数据准备 =====
+任务: 从参考文件（真实发票）提取「发票号码」，用 JSON 输出。
+参考文件: documents/real_docs/M-02-03.pdf
+判定要点: {"发票号码": "86227634"}
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents/real_docs/M-02-03.pdf
+2. 调用模型 qwen2.5:14b 生成回答
+3. 按判定要点自动校验: {"发票号码": "86227634"}
+
+===== 实施结果物 =====
+rule 1/1｜答案: 根据提供的参考文件内容，提取出的「发票号码」是86227634。以下是用JSON格式输出的结果：
+
+```json
+{
+  "发票号码": "86227634"
+}
+```
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+根据提供的参考文件内容，提取出的「发票号码」是86227634。以下是用JSON格式输出的结果：
+
+```json
+{
+  "发票号码": "86227634"
+}
+```

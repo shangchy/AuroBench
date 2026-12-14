@@ -1,0 +1,41 @@
+case=S07 model=deepseek-v4-pro task=F-03
+status=success fail_mode=None steps=0
+e2e_ms=2669 tokens_in=100 tokens_out=156
+
+===== 输入数据准备 =====
+任务: 用 Python 写一个函数 add(a, b) 返回两数之和。
+判定要点: ["def", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "return"]
+
+===== 实施结果物 =====
+rule 2/2｜答案: ```python
+def add(a, b):
+    return a + b
+```
+
+示例：
+
+```python
+print(add(2, 3))  # 输出 5
+```
+
+===== stderr/stdout detail =====
+rule 2/2
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```python
+def add(a, b):
+    return a + b
+```
+
+示例：
+
+```python
+print(add(2, 3))  # 输出 5
+```

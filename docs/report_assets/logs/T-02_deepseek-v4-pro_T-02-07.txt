@@ -1,0 +1,25 @@
+case=T-02 model=deepseek-v4-pro task=T-02-07
+status=fail fail_mode=format_error steps=0
+e2e_ms=162323 tokens_in=422 tokens_out=8192
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（长句列表第 7 组，共 10 句），将每句翻译成日语商务敬语，保持原意。
+参考文件: translation/long_sentences_part07.txt
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/long_sentences_part07.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按任务类型记录结果（人工评审项除外）
+
+===== 实施结果物 =====
+输出: weak auto: 回答为空
+
+===== stderr/stdout detail =====
+weak auto: 回答为空
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+weak auto: 回答为空

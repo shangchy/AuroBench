@@ -1,0 +1,23 @@
+case=H-01 model=qwen2.5:14b task=H01-05
+status=success fail_mode=None steps=0
+e2e_ms=75 tokens_in=54 tokens_out=2
+
+===== 输入数据准备 =====
+任务: 苹果比橙子多 4 个，共 12 个。苹果有多少个？只回答数字。
+判定要点: ["8"]
+
+===== 操作步骤 =====
+1. 调用模型 qwen2.5:14b 生成回答
+2. 按判定要点自动校验: ["8"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 8
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+8

@@ -11,6 +11,12 @@ model_list:
     litellm_params:
       model: ollama_chat/qwen2.5:14b
       api_base: http://localhost:11434
+  # 公有云模型：deepseek v4 pro（DeepSeek 官方 API，OpenAI 兼容）
+  # 密钥通过环境变量 DEEPSEEK_API_KEY 注入；如模型 ID / 端点不同，改下面 model / api_base
+  - model_name: deepseek-v4-pro
+    litellm_params:
+      model: deepseek/deepseek-v4-pro
+      api_key: os.environ/DEEPSEEK_API_KEY
   - model_name: text-embedding
     litellm_params:
       model: ollama/qwen3-embedding:0.6b

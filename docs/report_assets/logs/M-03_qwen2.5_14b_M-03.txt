@@ -1,0 +1,59 @@
+case=M-03 model=qwen2.5:14b task=M-03
+status=success fail_mode=None steps=0
+e2e_ms=6118 tokens_in=57 tokens_out=384
+
+===== 输入数据准备 =====
+任务: 用 Python 写一个函数 is_prime(n) 判断整数是否为素数，并给出 2 个测试示例。
+判定要点: ["def", "is_prime", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 qwen2.5:14b 生成回答
+2. 按判定要点自动校验: ["def", "is_prime", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: 下面是一个用 Python 编写的函数 `is_prime(n)`，用于判断一个整数 `n` 是否为素数。素数定义为大于1且只能被1和它本身整除的自然数。
+
+```python
+def is_prime(n):
+    """判断整数n是否为素数"""
+    if n <= 1:
+        return False
+    if n <= 3:
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    i =…
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+下面是一个用 Python 编写的函数 `is_prime(n)`，用于判断一个整数 `n` 是否为素数。素数定义为大于1且只能被1和它本身整除的自然数。
+
+```python
+def is_prime(n):
+    """判断整数n是否为素数"""
+    if n <= 1:
+        return False
+    if n <= 3:
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    i = 5
+    while i * i <= n:
+        if n % i == 0 or n % (i + 2) == 0:
+            return False
+        i += 6
+    return True
+
+# 测试示例
+print(is_prime(2))  # 应该输出 True，因为2是素数
+print(is_prime(11)) # 应该输出 True，因为11是素数
+print(is_prime(15)) # 应该输出 False，因为15不是素数
+print(is_prime(13)) # 应该输出 True，因为13是素数
+```
+
+这个函数首先处理一些基本情况：如果 `n` 小于等于1，直接返回 `False`，因为1和任何小于1的数都不是素数。对于2和3，直接返回 `True`，因为它们是素数。然后，函数检查 `n` 是否能被2或3整除，如果是，则返回 `False`。之后，函数使用一个循环来检查从5开始的数，每次增加6（即检查5, 11, 17... 和 7, 13, 19...），这是因为所有素数都在这些形式中。如果 `n` 能被这些

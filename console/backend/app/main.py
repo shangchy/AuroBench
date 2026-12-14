@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import (
@@ -17,6 +19,10 @@ from app.api.v1 import (
     users,
 )
 from app.core.config import settings
+from app.db import SessionLocal
+from app.models import ModelConfig
+
+logger = logging.getLogger("uvicorn.error")
 
 app = FastAPI(title=settings.PROJECT_NAME)
 
@@ -46,3 +52,32 @@ app.include_router(logs.router, prefix=f"{_prefix}/logs", tags=["logs"])
 @app.get("/health")
 def health():
     return {"status": "ok", "service": settings.PROJECT_NAME}
+
+
+@app.get("/v1/models")
+def openai_models(request: Request):
+    """OpenAI 兼容的只读模型列表（用于外部健康探测 / 兼容客户端）。
+
+    该接口不鉴权，只返回模型名称等非敏感信息；同时记录调用方，便于确认返回内容是否被使用。
+    """
+    db = SessionLocal()
+    try:
+        rows = db.query(ModelConfig).order_by(ModelConfig.id).all()
+        data = [
+            {
+                "id": r.name,
+                "object": "model",
+                "created": int(r.created_at.timestamp()) if r.created_at else 0,
+                "owned_by": r.backend or "aurbench",
+            }
+            for r in rows
+        ]
+    finally:
+        db.close()
+    logger.info(
+        "GET /v1/models client=%s ua=%s -> %d models",
+        request.client,
+        request.headers.get("user-agent"),
+        len(data),
+    )
+    return {"object": "list", "data": data}

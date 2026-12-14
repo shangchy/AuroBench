@@ -1,0 +1,34 @@
+case=T-01 model=deepseek-r1:14b task=T-01-06
+status=fail fail_mode=intent_misunderstanding steps=0
+e2e_ms=10470 tokens_in=1291 tokens_out=615
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-06），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-06.txt
+判定要点: ["支払サイト", "手付金", "残金", "消費税"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-06.txt
+2. 调用模型 deepseek-r1:14b 生成回答
+3. 按判定要点自动校验: ["支払サイト", "手付金", "残金", "消費税"]
+
+===== 实施结果物 =====
+rule 3/4｜答案: ### 翻译结果：
+
+**技術開発委託契約**
+
+本件技術開発委託契約にかかわる帳期、手付金、残金、消費税に関する事項を定める本件文件を作成しました。本事案にて各方の責務、タイミング、そして納品基準を明確にすることを目的とし、執行の際に根拠とするためのものです。
+
+===== stderr/stdout detail =====
+rule 3/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+### 翻译结果：
+
+**技術開発委託契約**
+
+本件技術開発委託契約にかかわる帳期、手付金、残金、消費税に関する事項を定める本件文件を作成しました。本事案にて各方の責務、タイミング、そして納品基準を明確にすることを目的とし、執行の際に根拠とするためのものです。

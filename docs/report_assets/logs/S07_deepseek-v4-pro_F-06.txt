@@ -1,0 +1,23 @@
+case=S07 model=deepseek-v4-pro task=F-06
+status=success fail_mode=None steps=0
+e2e_ms=2502 tokens_in=116 tokens_out=91
+
+===== 输入数据准备 =====
+任务: 一个水果篮里共有苹果和橙子 12 个，苹果比橙子多 4 个。苹果有多少个？请只回答数字。
+判定要点: ["8"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["8"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 8
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+8

@@ -37,11 +37,22 @@ _CORPUS = _load_json(_CORPUS_FILE) or {"tasks": []}
 _TRANS = _load_json(_TRANS_FILE) or {}
 
 
+def _norm_corpus_task(t: dict) -> dict:
+    """把语料任务里硬编码的旧机器路径（含 _gencoderepo）重写到当前 GENCODE_REPO。"""
+    t = dict(t)  # 浅拷贝，避免改动原始语料
+    for key in ("repo", "cwd"):
+        v = t.get(key)
+        if isinstance(v, str) and "_gencoderepo" in v:
+            _, _, sub = v.partition("_gencoderepo")
+            t[key] = os.path.join(GENCODE_REPO, sub.lstrip("\\/"))
+    return t
+
+
 def _sample_by_type(n_per_type: int) -> list[dict]:
     """从 M-01~M-04 语料按类型各取前 n 个任务（用于 P-01 抽样 / G-01 子集）。"""
     out: list[dict] = []
     for typ in ("retrieval", "extraction", "code", "tool"):
-        picked = [t for t in _CORPUS.get("tasks", []) if t.get("type") == typ][:n_per_type]
+        picked = [_norm_corpus_task(t) for t in _CORPUS.get("tasks", []) if t.get("type") == typ][:n_per_type]
         out.extend(picked)
     return out
 

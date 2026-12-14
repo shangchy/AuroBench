@@ -4,6 +4,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import time
 from datetime import datetime, timezone
@@ -173,29 +174,60 @@ def _generate_ollama(client: httpx.Client, model: str, prompt: str, params: dict
     return _clean(data.get("response", "")), meta
 
 
+# 推理模型名称特征：这些模型的 thinking 会占用 max_tokens 输出预算
+_REASONING_MODEL_HINTS = ("r1", "reasoner", "reasoning", "thinking", "o1", "o3", "v4-pro", "v4_pro")
+
+
+def _is_reasoning_model(model: str) -> bool:
+    m = (model or "").lower()
+    return any(h in m for h in _REASONING_MODEL_HINTS)
+
+
 def _generate_openai(client: httpx.Client, model: str, prompt: str, params: dict[str, Any], api_base: str, api_key: str | None) -> tuple[str, dict[str, Any]]:
     url = f"{api_base.rstrip('/')}/chat/completions"
     headers = {"Authorization": f"Bearer {api_key or settings.LITELLM_MASTER_KEY}"}
-    payload = {
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": params.get("num_predict"),
-        "temperature": params.get("temperature"),
-    }
-    t0 = time.time()
-    resp = client.post(url, json=payload, headers=headers, timeout=settings.EVAL_TIMEOUT_SECONDS)
-    resp.raise_for_status()
-    latency_ms = round((time.time() - t0) * 1000)
-    data = resp.json()
+    base_max = int(params.get("num_predict") or 0)
+    reasoning = _is_reasoning_model(model)
+    # 推理模型从更大的预算起步，避免 thinking 把 384 token 全用光、content 为空
+    max_tokens = max(base_max, settings.EVAL_REASONING_NUM_PREDICT) if reasoning else base_max
+    retry_budget = max(max_tokens * 2, settings.EVAL_REASONING_NUM_PREDICT)
+
+    def _call(mt: int) -> tuple[dict[str, Any], int]:
+        payload = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": mt,
+            "temperature": params.get("temperature"),
+        }
+        t0 = time.time()
+        resp = client.post(url, json=payload, headers=headers, timeout=settings.EVAL_TIMEOUT_SECONDS)
+        resp.raise_for_status()
+        return resp.json(), round((time.time() - t0) * 1000)
+
+    data, latency_ms = _call(max_tokens)
+    text, finish_reason = _extract_openai_text(data)
+    # 通用兜底：若因 max_tokens 截断导致 answer 为空（推理模型常见），用更大预算重试一次
+    if not _clean(text) and finish_reason == "length" and retry_budget > max_tokens:
+        data, latency_ms = _call(retry_budget)
+        text, _ = _extract_openai_text(data)
+
     usage = data.get("usage") or {}
     meta = {
         "latency_ms": latency_ms,
         "tokens_in": int(usage.get("prompt_tokens") or 0),
         "tokens_out": int(usage.get("completion_tokens") or 0),
     }
-    choices = data.get("choices") or []
-    text = choices[0]["message"]["content"] if choices else ""
     return _clean(text), meta
+
+
+def _extract_openai_text(data: dict[str, Any]) -> tuple[str, str | None]:
+    """从 OpenAI 兼容响应中提取答案正文与 finish_reason（忽略 reasoning_content）。"""
+    choices = data.get("choices") or []
+    if not choices:
+        return "", None
+    choice = choices[0] or {}
+    msg = choice.get("message") or {}
+    return str(msg.get("content") or ""), choice.get("finish_reason")
 
 
 OPENAI_BACKENDS = {"openai", "openai_chat", "litellm", "saas", "vllm"}
@@ -427,6 +459,61 @@ def _run_subprocess(cmd: list[str], timeout: int, cwd: str | None = None, env: d
     )
 
 
+def _resolve_verify_python() -> str:
+    """返回可用的 Python 解释器命令，规避 Windows 商店版 python.exe 存根。
+
+    优先选择能运行 pytest 的解释器（编码 bench 需要），否则退化为任意可运行的解释器；
+    结果缓存，避免每个任务重复探测。
+    """
+    global _VERIFY_PYTHON, _VERIFY_PYTHON_RESOLVED
+    if _VERIFY_PYTHON_RESOLVED:
+        return _VERIFY_PYTHON or "python"
+    _VERIFY_PYTHON_RESOLVED = True
+
+    candidates: list[str] = []
+    if os.name == "nt":
+        candidates += ["py", "python3", "python"]
+    candidates.append(sys.executable)
+    if os.name != "nt":
+        candidates += ["python3", "python"]
+
+    def _probe(cand: str, args: list[str]) -> bool:
+        try:
+            r = subprocess.run(
+                [cand, *args], capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=20,
+            )
+        except Exception:  # noqa: BLE001
+            return False
+        return r.returncode == 0
+
+    for cand in candidates:
+        if cand and _probe(cand, ["-m", "pytest", "--version"]):
+            _VERIFY_PYTHON = cand
+            return cand
+    for cand in candidates:
+        if cand and _probe(cand, ["-c", "import sys"]):
+            _VERIFY_PYTHON = cand
+            return cand
+    _VERIFY_PYTHON = "python"
+    return "python"
+
+
+_VERIFY_PYTHON: str | None = None
+_VERIFY_PYTHON_RESOLVED = False
+_PYTHON_TOKENS = {"python", "python3", "python.exe", "python3.exe"}
+
+
+def _resolve_verify_cmd(cmd: list[str]) -> list[str]:
+    """把 verify 命令首位的 python/python3 替换为可用解释器（Windows 商店存根修复）。"""
+    if not cmd:
+        return cmd
+    first = str(cmd[0])
+    if os.path.basename(first).lower() in _PYTHON_TOKENS:
+        return [_resolve_verify_python(), *[str(c) for c in cmd[1:]]]
+    return [str(c) for c in cmd]
+
+
 def _verify_task(answer: str, task: dict[str, Any]) -> tuple[bool, str, str]:
     """校验任务输出：规则命中（expected）优先，其次命令校验（verify）。返回 (成功, 失败模式, 详情)。"""
     expected = task.get("expected") or []
@@ -448,7 +535,7 @@ def _verify_task(answer: str, task: dict[str, Any]) -> tuple[bool, str, str]:
             ok = hit >= len(expected)
         return ok, ("" if ok else "intent_misunderstanding"), f"rule {hit}/{len(expected)}"
 
-    verify = task.get("verify") or []
+    verify = _resolve_verify_cmd(task.get("verify") or [])
     if verify:
         with tempfile.TemporaryDirectory() as tmp:
             ans_file = os.path.join(tmp, "answer.txt")
@@ -467,6 +554,30 @@ def _verify_task(answer: str, task: dict[str, Any]) -> tuple[bool, str, str]:
                 return True, "", detail
             return False, "intent_misunderstanding", detail
     return False, "format_error", "no verifier configured"
+
+
+_JP_KANA_RE = re.compile(r"[\u3040-\u30ff]")
+
+
+def _fallback_auto_judge(task: dict[str, Any], answer: str) -> tuple[bool, str, str]:
+    """无 expected/verify 时的弱自动判定（结果仅供参考，需人工复核）。"""
+    ans = (answer or "").strip()
+    ttype = task.get("type", "")
+    if not ans:
+        return False, "format_error", "weak auto: 回答为空"
+    if ttype == "translation":
+        if not _JP_KANA_RE.search(ans):
+            return False, "intent_misunderstanding", "weak auto: 未检测到日文假名"
+        if len(ans) < 10:
+            return False, "intent_misunderstanding", "weak auto: 日文内容过短"
+        return True, "", "weak auto: 检测到日文假名且非空（未校验语义/术语）"
+    if ttype in ("summary", "documentation"):
+        if len(ans) < 20:
+            return False, "intent_misunderstanding", "weak auto: 内容过短"
+        return True, "", "weak auto: 非空且长度达标（未校验摘要/文档质量）"
+    if len(ans) < 2:
+        return False, "format_error", "weak auto: 回答过短"
+    return True, "", "weak auto: 非空回答（未校验正确性）"
 
 
 def _parse_command_events(stdout: str) -> dict[str, Any]:
@@ -634,27 +745,41 @@ def _run_command_task(task: dict[str, Any], model: str) -> dict[str, Any]:
     else:
         ev = _parse_command_events(r.stdout or "")
         answer = _extract_opencode_text(r.stdout or "")
-    # 失败信号检测：agent 的完成事件只表示「步骤完成」，不代表任务成功。
-    # 输出中出现 failed/permission rejected/反问「请提供代码」等，一律判失败。
-    fail, fail_mode = _detect_command_failure((r.stdout or "") + "\n" + (r.stderr or "") + "\n" + answer)
-    # exit code 会因 EPIPE 噪音非 0，以完成事件为准；但同时无失败信号才判成功
-    ok = ((r.returncode == 0) or ev["completed"]) and not fail
     detail = (r.stdout or "") + (r.stderr or "")
-    # bench 校验：命令跑完后在仓库目录执行 verify（如 pytest），通过才算成功
-    verify = task.get("verify") or []
-    if ok and verify:
-        try:
-            vr = _run_subprocess(verify, timeout, cwd=cwd)
-            detail += "\n[verify] " + ((vr.stdout or "") + (vr.stderr or ""))[:400]
-            if vr.returncode != 0:
-                ok = False
-                fail_mode = "intent_misunderstanding"
-        except subprocess.TimeoutExpired:
-            ok = False
-            fail_mode = "timeout"
-        except Exception as e:  # noqa: BLE001
+    # 命令是否正常跑完（exit code 会因 EPIPE 噪音非 0，以完成事件兜底）
+    ran_ok = (r.returncode == 0) or ev["completed"]
+    # bench 校验：配置了 verify 时以 verify 为唯一权威（前提是命令跑完），
+    # 不再用关键词预判——否则工具中间输出（RemoteException / 中间测试失败等）会误杀，
+    # 且在旧逻辑下还会因误判直接跳过 verify。
+    verify = _resolve_verify_cmd(task.get("verify") or [])
+    if verify:
+        if not ran_ok:
             ok = False
             fail_mode = "tool_misuse"
+        else:
+            ok = True
+            fail_mode = ""
+            try:
+                vr = _run_subprocess(verify, timeout, cwd=cwd)
+                detail += "\n[verify] " + ((vr.stdout or "") + (vr.stderr or ""))[:400]
+                if vr.returncode != 0:
+                    ok = False
+                    fail_mode = "intent_misunderstanding"
+            except subprocess.TimeoutExpired:
+                ok = False
+                fail_mode = "timeout"
+            except Exception as e:  # noqa: BLE001
+                ok = False
+                fail_mode = "tool_misuse"
+                detail += f"\n[verify] error: {e}"
+    else:
+        # 无 verify：退回失败信号检测，且只扫描模型最终答案（不扫原始 NDJSON/工具输出）
+        if not ran_ok:
+            ok = False
+            fail_mode = "tool_misuse"
+        else:
+            fail, fail_mode = _detect_command_failure(answer)
+            ok = not fail
     return {
         "status": "success" if ok else "fail",
         "fail_mode": "" if ok else (fail_mode or "intent_misunderstanding"),
@@ -777,7 +902,11 @@ def _stratify(items: list[dict[str, Any]]) -> dict[str, Any]:
     """难度分层成功率（易0.3/中0.4/难0.3 加权，缺失层重归一化）。"""
     result: dict[str, Any] = {}
     for d in ("easy", "medium", "hard"):
-        group = [it for it in items if it.get("difficulty") == d]
+        group = [
+            it for it in items
+            if it.get("difficulty") == d
+            and (it.get("status") in ("success", "fail") or not settings.EVAL_AUTO_ONLY)
+        ]
         if group:
             ok = sum(1 for it in group if it["status"] == "success")
             result[d] = {"total": len(group), "success": ok, "success_rate": round(ok / len(group), 4)}
@@ -838,6 +967,8 @@ def run_task_evaluation(
                 ttype = task.get("type", "general")
                 difficulty = task.get("difficulty", "medium")
                 is_human = task.get("judge") == "human"
+                # 全部自动判定：默认忽略 judge:"human" 分流；EVAL_FORCE_AUTO_JUDGE=False 时恢复人工评审
+                treat_human = is_human and not settings.EVAL_FORCE_AUTO_JUDGE
                 runs: list[dict[str, Any]] = []
                 for _ in range(repeats):
                     t0 = time.time()
@@ -857,7 +988,9 @@ def run_task_evaluation(
                                 + (r.get("tokens_out") or 0) / 1e6 * out_price,
                                 6,
                             )
-                        if is_human:
+                        r["auto_judge"] = "rule" if task.get("verify") else "weak"
+                        r["needs_human_review"] = bool(is_human or not task.get("verify"))
+                        if treat_human:
                             r["status"] = "needs_review"
                             r["fail_mode"] = None
                         runs.append(r)
@@ -865,7 +998,7 @@ def run_task_evaluation(
                         try:
                             prompt, missing = _inject_files(task, task["prompt"])
                             answer, meta = _generate(client, model, prompt, gen_params, configs.get(model))
-                            if is_human:
+                            if treat_human:
                                 runs.append(
                                     {
                                         "status": "needs_review",
@@ -877,10 +1010,18 @@ def run_task_evaluation(
                                         "detail": "human evaluation required",
                                         "answer": answer,
                                         "files": task.get("files") or [],
+                                        "auto_judge": "human",
+                                        "needs_human_review": True,
                                     }
                                 )
                             else:
-                                ok, fail_mode, detail = _verify_task(answer, task)
+                                has_auto = bool(task.get("expected")) or bool(task.get("verify"))
+                                if has_auto:
+                                    ok, fail_mode, detail = _verify_task(answer, task)
+                                    auto_kind = "rule"
+                                else:
+                                    ok, fail_mode, detail = _fallback_auto_judge(task, answer)
+                                    auto_kind = "weak"
                                 if missing:
                                     detail = f"{detail} [文件问题: {','.join(missing)}]"
                                 runs.append(
@@ -894,6 +1035,8 @@ def run_task_evaluation(
                                         "detail": detail[:200],
                                         "answer": answer,
                                         "files": task.get("files") or [],
+                                        "auto_judge": auto_kind,
+                                        "needs_human_review": bool(is_human or auto_kind == "weak"),
                                     }
                                 )
                         except Exception as e:  # noqa: BLE001
@@ -906,6 +1049,8 @@ def run_task_evaluation(
                                     "tokens_in": 0,
                                     "tokens_out": 0,
                                     "detail": str(e)[:200],
+                                    "auto_judge": "rule",
+                                    "needs_human_review": is_human,
                                 }
                             )
                     done += 1
@@ -913,7 +1058,7 @@ def run_task_evaluation(
                         progress_cb(done, total)
 
                 ok_count = sum(1 for r in runs if r["status"] == "success")
-                if is_human:
+                if treat_human:
                     majority = False
                     item_status = "needs_review"
                 else:
@@ -922,6 +1067,9 @@ def run_task_evaluation(
                 reproducible = ok_count == 0 or ok_count == repeats
                 fm = next((r["fail_mode"] for r in runs if r["fail_mode"]), None)
                 lat = [r["latency_ms"] for r in runs if r["status"] == "success"]
+                kinds = {r.get("auto_judge") for r in runs if r.get("auto_judge")}
+                auto_kind_item = "weak" if "weak" in kinds else ("human" if "human" in kinds else "rule")
+                needs_hr = any(r.get("needs_human_review") for r in runs)
                 items.append(
                     {
                         "model": model,
@@ -939,6 +1087,8 @@ def run_task_evaluation(
                         "tokens_in": sum(r["tokens_in"] for r in runs),
                         "tokens_out": sum(r["tokens_out"] for r in runs),
                         "human_intervention": 0,
+                        "auto_judge": auto_kind_item,
+                        "needs_human_review": needs_hr,
                         "answer": (runs[0].get("answer") or runs[0].get("detail") or "")[:500],
                         "runs": runs,
                     }
@@ -948,6 +1098,9 @@ def run_task_evaluation(
     perf_map: dict[str, dict[str, Any]] = {}
     for it in items:
         m = it["model"]
+        # 仅统计自动判定结果：EVAL_AUTO_ONLY 开启时，needs_review（人工评审）不计入成功率分母
+        if settings.EVAL_AUTO_ONLY and it.get("status") == "needs_review":
+            continue
         p = perf_map.setdefault(m, {"total": 0, "ok": 0, "lat": [], "tin": 0, "tout": 0, "repro": 0})
         p["total"] += 1
         if it["status"] == "success":
@@ -1004,6 +1157,7 @@ def run_task_evaluation(
     best = ranking[0]["success_rate"] if ranking else None
     overall_judgment = _judge(best)
     overall_judgment["best_model"] = ranking[0]["model"] if ranking else None
+    needs_hr_tasks = sorted({it["task_id"] for it in items if it.get("needs_human_review")})
 
     return {
         "mode": "task",
@@ -1013,6 +1167,7 @@ def run_task_evaluation(
         "performance": performance,
         "stratified": stratified,
         "judgment": overall_judgment,
+        "needs_human_review_tasks": needs_hr_tasks,
     }
 
 
@@ -1033,6 +1188,28 @@ def _build_summary(result: dict[str, Any]) -> str:
             lines.append("## 失败模式")
             for k, v in result.get("fail_modes", {}).items():
                 lines.append(f"- {k}: {v}")
+        weak_tasks = result.get("needs_human_review_tasks") or []
+        if weak_tasks:
+            lines.append("")
+            lines.append("## 需补充人工评审（自动判定置信度低）")
+            lines.append("> 本轮所有任务均使用自动判定。以下任务缺少可靠的自动判定条件，或原设计为人工评审，自动结果仅供参考，建议补充人工复核。")
+            agg: dict[str, dict[str, set]] = {}
+            for it in result.get("items", []):
+                if not it.get("needs_human_review"):
+                    continue
+                e = agg.setdefault(it.get("task_id"), {"models": set(), "kinds": set()})
+                e["models"].add(it.get("model"))
+                e["kinds"].add(it.get("auto_judge"))
+            for tid in weak_tasks:
+                e = agg.get(tid, {"models": set(), "kinds": set()})
+                reasons = []
+                if "weak" in e["kinds"]:
+                    reasons.append("无 expected/verify，采用弱自动判定")
+                if "rule" in e["kinds"] or "human" in e["kinds"]:
+                    reasons.append("原设计为人工评审")
+                if not reasons:
+                    reasons.append("自动判定置信度低")
+                lines.append(f"- {tid}（{len(e['models'])} 个模型）：{'；'.join(reasons)}")
         if result.get("stratified"):
             lines.append("")
             lines.append("## 难度分层")

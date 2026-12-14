@@ -1,0 +1,64 @@
+case=S07 model=deepseek-v4-pro task=F-07
+status=success fail_mode=None steps=0
+e2e_ms=8054 tokens_in=108 tokens_out=798
+
+===== 输入数据准备 =====
+任务: 用 Python 写一个函数 is_prime(n) 判断整数是否为素数，并给出 2 个测试示例。
+判定要点: ["def", "is_prime"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "is_prime"]
+
+===== 实施结果物 =====
+rule 2/2｜答案: ```python
+from math import isqrt
+
+def is_prime(n):
+    """判断整数 n 是否为素数"""
+    if n < 2:          # 0、1 和负数都不是素数
+        return False
+    if n == 2:         # 2 是素数
+        return True
+    if n % 2 == 0:     # 排除偶数
+        return False
+
+    # 试除到平方根即可
+    for …
+
+===== stderr/stdout detail =====
+rule 2/2
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```python
+from math import isqrt
+
+def is_prime(n):
+    """判断整数 n 是否为素数"""
+    if n < 2:          # 0、1 和负数都不是素数
+        return False
+    if n == 2:         # 2 是素数
+        return True
+    if n % 2 == 0:     # 排除偶数
+        return False
+
+    # 试除到平方根即可
+    for i in range(3, isqrt(n) + 1, 2):
+        if n % i == 0:
+            return False
+    return True
+
+
+# 测试示例
+print(is_prime(29))  # True
+print(is_prime(30))  # False
+```
+
+输出：
+```text
+True
+False
+```

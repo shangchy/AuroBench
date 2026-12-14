@@ -1,0 +1,26 @@
+case=P-01 model=deepseek-v4-pro task=X-02
+status=success fail_mode=None steps=0
+e2e_ms=30333 tokens_in=567 tokens_out=2606
+
+===== 输入数据准备 =====
+任务: 从参考文件（真实单据 M-02-01）中提取「纳税人识别号」，输出 JSON（字段名:纳税人识别号），不得缺项。
+参考文件: documents/real_docs/M-02-01.pdf
+判定要点: {"纳税人识别号": "911101085603814894"}
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents/real_docs/M-02-01.pdf
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: {"纳税人识别号": "911101085603814894"}
+
+===== 实施结果物 =====
+rule 1/1｜答案: {"纳税人识别号":"911101085603814894"}
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+{"纳税人识别号":"911101085603814894"}

@@ -1,0 +1,26 @@
+case=T-03 model=deepseek-v4-pro task=T-03-10
+status=fail fail_mode=intent_misunderstanding steps=0
+e2e_ms=136765 tokens_in=358 tokens_out=8192
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（金额/日期/单位段落第 10 组，共 5 段），翻译成日语，数字和单位不得改动。
+参考文件: translation/paragraphs_part10.txt
+判定要点: ["48", "72", "50", "32.6", "26.8", "5.8", "4.2", "200", "3", "31", "300", "5", "500", "8", "860", "22.9", "12.4", "2800", "1800", "1200", "420"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/paragraphs_part10.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["48", "72", "50", "32.6", "26.8", "5.8", "4.2", "200", "3", "31", "300", "5", "500", "8", "860", "22.9", "12.4", "2800", "1800", "1200", "…
+
+===== 实施结果物 =====
+rule 0/21｜答案: rule 0/21
+
+===== stderr/stdout detail =====
+rule 0/21
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+rule 0/21

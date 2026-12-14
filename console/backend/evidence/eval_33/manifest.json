@@ -1,0 +1,274 @@
+{
+  "evaluation_id": 33,
+  "name": "軸6 コーディング-dsv4pro-JA",
+  "created_at": "2026-12-14T02:31:18.012997+00:00",
+  "dataset": {
+    "id": 7,
+    "name": "验证集-轴6编码(C01~C06)",
+    "type": "task",
+    "questions": null,
+    "tasks": [
+      {
+        "id": "C-01",
+        "type": "bugfix",
+        "difficulty": "medium",
+        "prompt": "修复仓库中所有有 bug 的函数（calc.py 的 divide、string_ops.py 的 reverse_words、stats.py 的 average），使所有 pytest 测试通过。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c01_bugfix",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-02",
+        "type": "new_feature",
+        "difficulty": "medium",
+        "prompt": "实现仓库中所有待实现的功能（strutil.py 的 reverse_string、mathutil.py 的 gcd、listutil.py 的 flatten），使所有 pytest 测试通过。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c02_new_feature",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-03",
+        "type": "refactor",
+        "difficulty": "medium",
+        "prompt": "重构仓库中所有模块（fib.py、data.py、parse.py），保持输入输出行为完全不变，只优化实现，使所有 pytest 测试通过。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c03_refactor",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-04",
+        "type": "unit_test",
+        "difficulty": "medium",
+        "prompt": "为仓库中所有函数（calc.py 的 add/divide、validators.py 的 is_valid_email、converter.py 的 to_celsius）补充单元测试，覆盖正常输入、边界值和异常输入，使 pytest 通过。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c04_unit_test",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-05",
+        "type": "dependency",
+        "difficulty": "medium",
+        "prompt": "将仓库中所有旧式代码（legacy.py、old_loop.py、old_except.py）升级为现代 Python 风格（类型注解、f-string、列表推导），保持功能不变，使所有 pytest 测试通过。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c05_dependency",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-06",
+        "type": "documentation",
+        "difficulty": "easy",
+        "judge": "human",
+        "prompt": "为仓库中所有模块（merge.py、transform.py、query.py）生成完整的 docstring 和使用说明，内容须准确、不虚构。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c06_documentation",
+        "timeout_min": 8
+      }
+    ]
+  },
+  "criteria": {
+    "dimensions": [
+      {
+        "code": "correctness",
+        "name": "正确性",
+        "weight": 0.4,
+        "description": "回答是否准确命中答案要点"
+      },
+      {
+        "code": "completeness",
+        "name": "完整性",
+        "weight": 0.3,
+        "description": "是否完整覆盖所有要点"
+      },
+      {
+        "code": "fluency",
+        "name": "流畅性",
+        "weight": 0.15,
+        "description": "表达是否自然流畅、通顺"
+      },
+      {
+        "code": "format",
+        "name": "格式遵循",
+        "weight": 0.15,
+        "description": "是否遵循题目要求的输出格式"
+      }
+    ],
+    "template": "你是一名严格的评测裁判。请根据题目要求和参考答案要点，从以下维度评估模型回答的质量。\n\n【题目】\n{prompt}\n\n【参考答案要点】\n{hints}\n\n【模型回答】\n{answer}\n\n【评分维度】\n{criteria}\n\n请对每个维度给出 1 到 5 的整数评分（5=完全正确且优质，4=基本正确，3=部分正确，2=大部分错误，1=完全错误），并附一句简短理由。\n请严格按以下格式输出，不要输出其他内容：\n{dim_output}\n理由：<一句话>\n"
+  },
+  "baseline": {
+    "opencode_version": "1.19.3",
+    "ollama_version": "0.40.21",
+    "litellm_base_url": "http://localhost:4000/v1",
+    "ollama_url": "http://localhost:11434",
+    "models": [
+      "deepseek-v4-pro"
+    ],
+    "price_table": {
+      "deepseek-r1:14b": {
+        "backend": "ollama_chat",
+        "api_base": "http://localhost:11434",
+        "model_id": "deepseek-r1:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "qwen2.5:14b": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "qwen2.5:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "deepseek-v4-pro": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "deepseek-v4-pro",
+        "input_price": 0,
+        "output_price": 0
+      }
+    }
+  },
+  "data_quality": [],
+  "result_summary": {
+    "mode": "task",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.8333,
+        "ci_lower": 0.4365,
+        "ci_upper": 0.9699,
+        "success_count": 5,
+        "total": 6,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.8333,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "tool_misuse": 1
+    },
+    "dimensions": null,
+    "performance": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.8333,
+        "reproducibility": 1.0,
+        "avg_latency_ms": 0,
+        "tokens_in": 298984,
+        "tokens_out": 8226,
+        "total_tokens": 307210,
+        "cost": 0.0,
+        "cost_per_success": 0.0
+      }
+    ],
+    "stratified": {
+      "easy": {
+        "total": 1,
+        "success": 0,
+        "success_rate": 0.0
+      },
+      "medium": {
+        "total": 5,
+        "success": 5,
+        "success_rate": 1.0
+      },
+      "hard": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "weighted": 0.5714
+    },
+    "judgment": {
+      "conclusion": "go",
+      "success_rate": 0.8333,
+      "thresholds": {
+        "go": 0.8,
+        "conditional_go": 0.7
+      },
+      "best_model": "deepseek-v4-pro"
+    }
+  }
+}

@@ -9,8 +9,8 @@
         compat:
           supportsStore: false
         models:
-          - id: 'qwen2.5:1.5b'
+          - id: 'deepseek-v4-pro'
 - id: agent-default-model
   config:
     provider: litellm
-    model: 'qwen2.5:1.5b'
+    model: 'deepseek-v4-pro'

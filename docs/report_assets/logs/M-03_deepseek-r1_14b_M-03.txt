@@ -1,0 +1,72 @@
+case=M-03 model=deepseek-r1:14b task=M-03
+status=success fail_mode=None steps=0
+e2e_ms=28353 tokens_in=31 tokens_out=1775
+
+===== 输入数据准备 =====
+任务: 用 Python 写一个函数 is_prime(n) 判断整数是否为素数，并给出 2 个测试示例。
+判定要点: ["def", "is_prime", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-r1:14b 生成回答
+2. 按判定要点自动校验: ["def", "is_prime", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: 要判断一个整数是否为素数，可以编写一个名为 `is_prime(n)` 的函数。这个函数将检查给定的整数 `n` 是否符合素数的条件。
+
+### 方法思路
+素数是指大于1的自然数，除了1和它本身外，不能被其他自然数整除的数。以下是判断素数的步骤：
+
+1. **处理小于2的情况**：如果 `n` 小于或等于1，直接返回 `False`。
+2. **处理等于2的情况**：2是唯一的偶素数，直接返回 `True`。
+3. **处理偶数情况**：如果 `n` 是偶数且不等于2，返回 `False`。
+4. **检查奇数因…
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+要判断一个整数是否为素数，可以编写一个名为 `is_prime(n)` 的函数。这个函数将检查给定的整数 `n` 是否符合素数的条件。
+
+### 方法思路
+素数是指大于1的自然数，除了1和它本身外，不能被其他自然数整除的数。以下是判断素数的步骤：
+
+1. **处理小于2的情况**：如果 `n` 小于或等于1，直接返回 `False`。
+2. **处理等于2的情况**：2是唯一的偶素数，直接返回 `True`。
+3. **处理偶数情况**：如果 `n` 是偶数且不等于2，返回 `False`。
+4. **检查奇数因数**：从3开始，检查到 `n` 的平方根为止的所有奇数，如果能整除 `n`，则 `n` 不是素数。
+
+### 解决代码
+
+```python
+import math
+
+def is_prime(n):
+    if n <= 1:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    max_divisor = int(math.sqrt(n)) + 1
+    for i in range(3, max_divisor, 2):
+        if n % i == 0:
+            return False
+    return True
+
+# 测试示例
+print(is_prime(1))  # 输出: False
+print(is_prime(2))  # 输出: True
+print(is_prime(9))  # 输出: False
+print(is_prime(11)) # 输出: True
+```
+
+### 代码解释
+1. **导入数学模块**：使用 `math` 模块中的 `sqrt` 函数来计算平方根。
+2. **处理特殊情况**：如果 `n` 小于或等于1，直接返回 `False`。如果 `n` 等于2，返回 `True`。
+3. **检查偶数**：如果 `n` 是偶数且不等于2，返回 `False`。
+4. **检查奇数因数**：从3开始，以步长2递增，检查到 `n` 的平方根。如果发现有因数，返回 `False`。如果循环结束后没有发现因数，返回 `True`。
+
+通过这些步骤，函数能够有效地判断一个整数是否为素数。

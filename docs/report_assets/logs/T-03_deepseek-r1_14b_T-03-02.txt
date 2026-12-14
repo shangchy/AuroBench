@@ -1,0 +1,55 @@
+case=T-03 model=deepseek-r1:14b task=T-03-02
+status=success fail_mode=None steps=0
+e2e_ms=14128 tokens_in=295 tokens_out=880
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（金额/日期/单位段落第 2 组，共 5 段），翻译成日语，数字和单位不得改动。
+参考文件: translation/paragraphs_part02.txt
+判定要点: ["2024", "6", "30", "1", "20.5", "328000", "3", "5200", "28", "1500", "7", "600", "150", "86000", "120", "716"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/paragraphs_part02.txt
+2. 调用模型 deepseek-r1:14b 生成回答
+3. 按判定要点自动校验: ["2024", "6", "30", "1", "20.5", "328000", "3", "5200", "28", "1500", "7", "600", "150", "86000", "120", "716"]
+
+===== 实施结果物 =====
+rule 16/16｜答案: 以下是对参考文件中第 2 组 5 段内容的日语翻译，数字和单位保持不变：
+
+---
+
+**PG-006**  
+Cross-border settlement is calculated based on the midpoint exchange rate of the People's Bank of China as of **June 30, 2024**, at **1 RMB = 20.5 JPY**, resulting in a total settlement amount of approxi…
+
+===== stderr/stdout detail =====
+rule 16/16
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+以下是对参考文件中第 2 组 5 段内容的日语翻译，数字和单位保持不变：
+
+---
+
+**PG-006**  
+Cross-border settlement is calculated based on the midpoint exchange rate of the People's Bank of China as of **June 30, 2024**, at **1 RMB = 20.5 JPY**, resulting in a total settlement amount of approximately **328,000 RMB**.  
+
+**PG-007**  
+The warranty period for the main unit is **3 years**, starting from the date of successful acceptance, covering the主机 (main unit), 主板 (motherboard), and 电源模块 (power module). This warranty does not include damage caused by human error or consumables.  
+
+**PG-008**  
+The central warehouse has a construction area of **5,200 平方米 (square meters)**, with an inventory turnover period of **28 天 (days)**, a safety stock level of **1,500 件 (items)**, and a replenishment lead time of **7 天 (days)**.  
+
+**PG-009**  
+The reimbursement standards for employee travel expenses are as follows:  
+- 不超过 (No more than) **600 元 (yuan)** per night for accommodation in first-tier cities.  
+- A meal allowance of **150 元 (yuan)** per day.  
+- City内交通 (transportation within the city) is reimbursed based on actual票据 (receipts).  
+
+**PG-010**  
+The total budget for the team-building activity is **86,000 元 (yuan)**, calculated per **120 people**, averaging approximately **716 元 (yuan)** per person. The budget covers transportation, catering, venue, and insurance expenses.  
+
+--- 
+
+以上翻译确保了数字和单位的准确性，并保持了原文的专业性和信息完整性。

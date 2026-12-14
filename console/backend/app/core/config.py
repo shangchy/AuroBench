@@ -23,8 +23,17 @@ class Settings(BaseSettings):
     EVAL_GEN_TEMPERATURE: float = 0.2
     EVAL_GEN_TOP_P: float = 0.9
     EVAL_GEN_NUM_PREDICT: int = 384
+    # 推理模型（r1/reasoner/thinking 等）thinking 会占用输出预算，需更大的 max_tokens，
+    # 否则 content 可能为空（预算全耗在思考上），导致翻译等任务被误判为 0 分。
+    EVAL_REASONING_NUM_PREDICT: int = 4096
     EVAL_JUDGE_NUM_PREDICT: int = 128
     EVAL_TIMEOUT_SECONDS: int = 900
+    # 仅使用自动判定结果：开启时 needs_review（人工评审）任务不计入成功率分母，
+    # 成功率只按自动判定的 success/fail 计算（人工任务仍保留在逐条明细中）。
+    EVAL_AUTO_ONLY: bool = True
+    # 所有任务都走自动判定：忽略任务上的 judge:"human" 分流；
+    # 无自动判定条件（无 expected/verify）的任务采用弱判定，并在 summary.md 标注需补充人工评审。
+    EVAL_FORCE_AUTO_JUDGE: bool = True
 
     EVIDENCE_DIR: str = "./evidence"
 

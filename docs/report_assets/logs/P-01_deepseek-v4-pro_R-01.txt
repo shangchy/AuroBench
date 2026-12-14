@@ -1,0 +1,30 @@
+case=P-01 model=deepseek-v4-pro task=R-01
+status=success fail_mode=None steps=0
+e2e_ms=3771 tokens_in=2693 tokens_out=258
+
+===== 输入数据准备 =====
+任务: 请阅读参考文件后回答问题，并给出出处（文件名+段落）。 问题：该文档的标题/名称是什么？请给出标题。
+参考文件: documents/retrieval/M-01-01.docx
+判定要点: ["备份监控软件开发技术服务说明"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents/retrieval/M-01-01.docx
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["备份监控软件开发技术服务说明"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 文档标题/名称：**备份监控软件开发技术服务说明**
+
+出处：**documents/retrieval/M-01-01.docx**，第一段（文件开头标题行）。
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+文档标题/名称：**备份监控软件开发技术服务说明**
+
+出处：**documents/retrieval/M-01-01.docx**，第一段（文件开头标题行）。

@@ -1,0 +1,26 @@
+case=S07 model=deepseek-v4-pro task=F-04
+status=success fail_mode=None steps=0
+e2e_ms=5197 tokens_in=11454 tokens_out=259
+
+===== 输入数据准备 =====
+任务: 请阅读参考文件后回答问题。 问题：请从文档中找出并原样引用一个日期（年月）。
+参考文件: documents/retrieval/M-01-05.docx
+判定要点: ["2024年 06月"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents/retrieval/M-01-05.docx
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["2024年 06月"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 2024年 06月
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+2024年 06月

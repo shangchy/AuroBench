@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-v4-pro task=T-01-04
+status=success fail_mode=None steps=0
+e2e_ms=13468 tokens_in=1322 tokens_out=905
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-04），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-04.txt
+判定要点: ["違約金", "機密保持", "知的財産権", "有効期限"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-04.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["違約金", "機密保持", "知的財産権", "有効期限"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: クラウドサービス注文書
+
+クラウドサービス注文書。双方は協議の上合意し、クラウドサービス注文書における違約金、機密保持、知的財産権、有効期限等の事項について、以下のとおり文書を作成し、その後の履行および検収の根拠とする。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+クラウドサービス注文書
+
+クラウドサービス注文書。双方は協議の上合意し、クラウドサービス注文書における違約金、機密保持、知的財産権、有効期限等の事項について、以下のとおり文書を作成し、その後の履行および検収の根拠とする。

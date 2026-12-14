@@ -1,0 +1,152 @@
+{
+  "updated_at": "2026-12-14 12:41:02",
+  "current": 38,
+  "done": 6,
+  "total": 6,
+  "detail": [
+    {
+      "id": 33,
+      "name": "軸6 コーディング-dsv4pro-JA",
+      "status": "completed",
+      "ranking": [
+        {
+          "model": "deepseek-v4-pro",
+          "success_rate": 0.8333,
+          "ci_lower": 0.4365,
+          "ci_upper": 0.9699,
+          "success_count": 5,
+          "total": 6,
+          "reproducibility": 1.0,
+          "judgment": {
+            "conclusion": "go",
+            "success_rate": 0.8333,
+            "thresholds": {
+              "go": 0.8,
+              "conditional_go": 0.7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "軸1 モデル-dsv4pro-JA",
+      "status": "completed",
+      "ranking": [
+        {
+          "model": "deepseek-v4-pro",
+          "success_rate": 0.9375,
+          "ci_lower": 0.7985,
+          "ci_upper": 0.9827,
+          "success_count": 30,
+          "total": 32,
+          "reproducibility": 1.0,
+          "judgment": {
+            "conclusion": "go",
+            "success_rate": 0.9375,
+            "thresholds": {
+              "go": 0.8,
+              "conditional_go": 0.7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "軸3 世代-dsv4pro-JA",
+      "status": "completed",
+      "ranking": [
+        {
+          "model": "deepseek-v4-pro",
+          "success_rate": 0.8462,
+          "ci_lower": 0.5776,
+          "ci_upper": 0.9567,
+          "success_count": 11,
+          "total": 13,
+          "reproducibility": 1.0,
+          "judgment": {
+            "conclusion": "go",
+            "success_rate": 0.8462,
+            "thresholds": {
+              "go": 0.8,
+              "conditional_go": 0.7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "軸4 実装-dsv4pro-JA",
+      "status": "completed",
+      "ranking": [
+        {
+          "model": "deepseek-v4-pro",
+          "success_rate": 0.9394,
+          "ci_lower": 0.8039,
+          "ci_upper": 0.9832,
+          "success_count": 31,
+          "total": 33,
+          "reproducibility": 1.0,
+          "judgment": {
+            "conclusion": "go",
+            "success_rate": 0.9394,
+            "thresholds": {
+              "go": 0.8,
+              "conditional_go": 0.7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "軸5 翻訳-dsv4pro-JA",
+      "status": "completed",
+      "ranking": [
+        {
+          "model": "deepseek-v4-pro",
+          "success_rate": 0.8,
+          "ci_lower": 0.7059,
+          "ci_upper": 0.8696,
+          "success_count": 72,
+          "total": 90,
+          "reproducibility": 1.0,
+          "judgment": {
+            "conclusion": "go",
+            "success_rate": 0.8,
+            "thresholds": {
+              "go": 0.8,
+              "conditional_go": 0.7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "S07 実現可能性-dsv4pro-JA",
+      "status": "completed",
+      "ranking": [
+        {
+          "model": "deepseek-v4-pro",
+          "success_rate": 0.9,
+          "ci_lower": 0.5958,
+          "ci_upper": 0.9821,
+          "success_count": 9,
+          "total": 10,
+          "reproducibility": 1.0,
+          "judgment": {
+            "conclusion": "go",
+            "success_rate": 0.9,
+            "thresholds": {
+              "go": 0.8,
+              "conditional_go": 0.7
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

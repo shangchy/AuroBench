@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-r1:14b task=T-01-01
+status=success fail_mode=None steps=0
+e2e_ms=19085 tokens_in=1286 tokens_out=809
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-01），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-01.txt
+判定要点: ["見積", "契約", "顧客", "注文"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-01.txt
+2. 调用模型 deepseek-r1:14b 生成回答
+3. 按判定要点自动校验: ["見積", "契約", "顧客", "注文"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: ソフトウェア調達契約
+
+本ソフトウェア調達契約は、見積、契約、顧客、注文等に関する事項について定めます。双方は、約定に従い、各自の義務を履行しなければなりません。金額、日付、単位は元のままとります。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+ソフトウェア調達契約
+
+本ソフトウェア調達契約は、見積、契約、顧客、注文等に関する事項について定めます。双方は、約定に従い、各自の義務を履行しなければなりません。金額、日付、単位は元のままとります。

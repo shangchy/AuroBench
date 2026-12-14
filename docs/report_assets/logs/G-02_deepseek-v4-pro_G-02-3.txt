@@ -1,0 +1,31 @@
+case=G-02 model=deepseek-v4-pro task=G-02-3
+status=fail fail_mode=intent_misunderstanding steps=0
+e2e_ms=4081 tokens_in=97 tokens_out=222
+
+===== 输入数据准备 =====
+任务: Implement function addNumbers(a, b) returning sum of two numbers.
+判定要点: ["def", "addNumbers", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "addNumbers", "return"]
+
+===== 实施结果物 =====
+rule 2/3｜答案: ```javascript
+function addNumbers(a, b) {
+  return a + b;
+}
+```
+
+===== stderr/stdout detail =====
+rule 2/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```javascript
+function addNumbers(a, b) {
+  return a + b;
+}
+```

@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-v4-pro task=T-01-06
+status=success fail_mode=None steps=0
+e2e_ms=36214 tokens_in=1329 tokens_out=2626
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-06），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-06.txt
+判定要点: ["支払サイト", "手付金", "残金", "消費税"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-06.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["支払サイト", "手付金", "残金", "消費税"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: 技術開発委託契約
+
+技術開発委託契約。技術開発委託契約に関わる支払サイト、手付金、残金、消費税について、本書をここに定め、各当事者の責務、スケジュール上の節目、納品基準を明確にして、執行の根拠を確保する。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+技術開発委託契約
+
+技術開発委託契約。技術開発委託契約に関わる支払サイト、手付金、残金、消費税について、本書をここに定め、各当事者の責務、スケジュール上の節目、納品基準を明確にして、執行の根拠を確保する。
