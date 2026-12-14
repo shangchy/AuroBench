@@ -1,20 +1,22 @@
 case=M-02 model=deepseek-v4-pro task=M-02-1
 status=success fail_mode=None steps=0
-e2e_ms=4117 tokens_in=565 tokens_out=100
+e2e_ms=3825 tokens_in=207 tokens_out=76
 
 ===== 输入数据准备 =====
-任务: 从参考文件（真实单据 M-02-01）中提取「发票号码」，输出 JSON（字段名:发票号码），不得缺项。
-参考文件: documents/real_docs/M-02-01.pdf
-判定要点: {"发票号码": "59585171"}
+任务: 参考ファイル（X-01）から「請求書番号」を抽出し、JSON（フィールド名: 請求書番号）で出力してください。欠落は不可です。
+参考文件: documents_ja/extraction/X-01.txt
+判定要点: {"請求書番号": "59585171"}
 数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
 
 ===== 操作步骤 =====
-1. 读取并注入参考文件: documents/real_docs/M-02-01.pdf
+1. 读取并注入参考文件: documents_ja/extraction/X-01.txt
 2. 调用模型 deepseek-v4-pro 生成回答
-3. 按判定要点自动校验: {"发票号码": "59585171"}
+3. 按判定要点自动校验: {"請求書番号": "59585171"}
 
 ===== 实施结果物 =====
-rule 1/1｜答案: {"发票号码":"59585171"}
+rule 1/1｜答案: ```json
+{"請求書番号": "59585171"}
+```
 
 ===== stderr/stdout detail =====
 rule 1/1
@@ -23,4 +25,6 @@ rule 1/1
 
 
 ===== answer =====
-{"发票号码":"59585171"}
+```json
+{"請求書番号": "59585171"}
+```

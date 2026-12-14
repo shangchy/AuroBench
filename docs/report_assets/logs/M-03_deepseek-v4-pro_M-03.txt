@@ -1,9 +1,9 @@
 case=M-03 model=deepseek-v4-pro task=M-03
 status=success fail_mode=None steps=0
-e2e_ms=18704 tokens_in=108 tokens_out=1352
+e2e_ms=8149 tokens_in=111 tokens_out=649
 
 ===== 输入数据准备 =====
-任务: 用 Python 写一个函数 is_prime(n) 判断整数是否为素数，并给出 2 个测试示例。
+任务: Python で整数が素数かどうかを判定する関数 is_prime(n) を書き、2 つのテスト例を示してください。
 判定要点: ["def", "is_prime", "return"]
 
 ===== 操作步骤 =====
@@ -11,21 +11,23 @@ e2e_ms=18704 tokens_in=108 tokens_out=1352
 2. 按判定要点自动校验: ["def", "is_prime", "return"]
 
 ===== 实施结果物 =====
-rule 3/3｜答案: ```python
+rule 3/3｜答案: 以下は、整数が素数かどうかを判定する関数 `is_prime(n)` の例です。
+
+```python
 import math
 
 def is_prime(n: int) -> bool:
-    """判断整数 n 是否为素数"""
+    # 1以下は素数ではない
     if n <= 1:
         return False
+    # 2は素数
     if n == 2:
         return True
+    # 2以外の偶数は素数ではない
     if n % 2 == 0:
         return False
 
-    # 只需检查到 sqrt(n)，且只检查奇数因子
-    limit = math.isqrt(n)
-    for d in ran…
+    …
 
 ===== stderr/stdout detail =====
 rule 3/3
@@ -34,27 +36,40 @@ rule 3/3
 
 
 ===== answer =====
+以下は、整数が素数かどうかを判定する関数 `is_prime(n)` の例です。
+
 ```python
 import math
 
 def is_prime(n: int) -> bool:
-    """判断整数 n 是否为素数"""
+    # 1以下は素数ではない
     if n <= 1:
         return False
+    # 2は素数
     if n == 2:
         return True
+    # 2以外の偶数は素数ではない
     if n % 2 == 0:
         return False
 
-    # 只需检查到 sqrt(n)，且只检查奇数因子
+    # 3から√nまでの奇数で割り切れるか調べる
     limit = math.isqrt(n)
     for d in range(3, limit + 1, 2):
         if n % d == 0:
             return False
     return True
+```
 
+テスト例：
 
-# 测试示例
-print(is_prime(2))   # True，2 是最小的素数
-print(is_prime(4))   # False，4 能被 2 整除
+```python
+print(is_prime(29))  # True（29は素数）
+print(is_prime(30))  # False（30は素数ではない）
+```
+
+実行結果：
+
+```text
+True
+False
 ```

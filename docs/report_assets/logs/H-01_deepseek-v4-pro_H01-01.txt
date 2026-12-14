@@ -1,9 +1,9 @@
 case=H-01 model=deepseek-v4-pro task=H01-01
 status=success fail_mode=None steps=0
-e2e_ms=3700 tokens_in=100 tokens_out=72
+e2e_ms=5024 tokens_in=103 tokens_out=147
 
 ===== 输入数据准备 =====
-任务: 用 Python 写一个函数 add(a, b) 返回两数之和。
+任务: Pythonで関数 add(a, b) を書き、2つの数の和を返してください。
 判定要点: ["def", "add", "return"]
 
 ===== 操作步骤 =====

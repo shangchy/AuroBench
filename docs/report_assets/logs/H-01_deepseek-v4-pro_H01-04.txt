@@ -1,6 +1,6 @@
 case=H-01 model=deepseek-v4-pro task=H01-04
 status=success fail_mode=None steps=0
-e2e_ms=3863 tokens_in=104 tokens_out=239
+e2e_ms=2508 tokens_in=104 tokens_out=110
 
 ===== 输入数据准备 =====
 任务: 将「请确认报价有效期」翻译成日语，术语「报价」译作「見積」。

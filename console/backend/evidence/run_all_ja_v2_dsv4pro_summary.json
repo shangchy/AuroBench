@@ -1,0 +1,349 @@
+[
+  {
+    "axis": "軸1 モデル",
+    "dataset_id": 2,
+    "evaluation_id": 43,
+    "name": "軸1 モデル-dsv4pro-日本語データ-v2",
+    "status": "completed",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.875,
+        "ci_lower": 0.7193,
+        "ci_upper": 0.9503,
+        "success_count": 28,
+        "total": 32,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.875,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "intent_misunderstanding": 4
+    },
+    "stratified": {
+      "easy": {
+        "total": 20,
+        "success": 18,
+        "success_rate": 0.9
+      },
+      "medium": {
+        "total": 11,
+        "success": 9,
+        "success_rate": 0.8182
+      },
+      "hard": {
+        "total": 1,
+        "success": 1,
+        "success_rate": 1.0
+      },
+      "weighted": 0.8973
+    },
+    "needs_human_review_tasks": [
+      "M-01",
+      "M-05-1",
+      "M-05-2",
+      "M-05-3",
+      "M-06-01",
+      "M-06-02",
+      "M-06-03",
+      "M-06-04",
+      "M-06-05",
+      "M-06-06",
+      "M-06-07",
+      "M-06-08",
+      "M-06-09",
+      "M-06-10",
+      "M-06-11",
+      "M-06-12",
+      "M-06-13",
+      "M-06-14",
+      "M-06-15",
+      "M-06-16",
+      "M-06-17",
+      "M-06-18",
+      "M-06-19",
+      "M-06-20"
+    ]
+  },
+  {
+    "axis": "軸3 世代",
+    "dataset_id": 4,
+    "evaluation_id": 44,
+    "name": "軸3 世代-dsv4pro-日本語データ-v2",
+    "status": "completed",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.9231,
+        "ci_lower": 0.6669,
+        "ci_upper": 0.9863,
+        "success_count": 12,
+        "total": 13,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.9231,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "intent_misunderstanding": 1
+    },
+    "stratified": {
+      "easy": {
+        "total": 5,
+        "success": 5,
+        "success_rate": 1.0
+      },
+      "medium": {
+        "total": 8,
+        "success": 7,
+        "success_rate": 0.875
+      },
+      "hard": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "weighted": 0.9286
+    },
+    "needs_human_review_tasks": []
+  },
+  {
+    "axis": "軸4 実装",
+    "dataset_id": 5,
+    "evaluation_id": 45,
+    "name": "軸4 実装-dsv4pro-日本語データ-v2",
+    "status": "completed",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.9697,
+        "ci_lower": 0.8468,
+        "ci_upper": 0.9946,
+        "success_count": 32,
+        "total": 33,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.9697,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "intent_misunderstanding": 1
+    },
+    "stratified": {
+      "easy": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "medium": {
+        "total": 23,
+        "success": 23,
+        "success_rate": 1.0
+      },
+      "hard": {
+        "total": 10,
+        "success": 9,
+        "success_rate": 0.9
+      },
+      "weighted": 0.9571
+    },
+    "needs_human_review_tasks": [
+      "H-03"
+    ]
+  },
+  {
+    "axis": "軸5 翻訳",
+    "dataset_id": 6,
+    "evaluation_id": 46,
+    "name": "軸5 翻訳-dsv4pro-日本語データ-v2",
+    "status": "completed",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.8333,
+        "ci_lower": 0.7431,
+        "ci_upper": 0.8963,
+        "success_count": 75,
+        "total": 90,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.8333,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "intent_misunderstanding": 7,
+      "format_error": 8
+    },
+    "stratified": {
+      "easy": {
+        "total": 10,
+        "success": 4,
+        "success_rate": 0.4
+      },
+      "medium": {
+        "total": 50,
+        "success": 49,
+        "success_rate": 0.98
+      },
+      "hard": {
+        "total": 30,
+        "success": 22,
+        "success_rate": 0.7333
+      },
+      "weighted": 0.732
+    },
+    "needs_human_review_tasks": [
+      "T-02-01",
+      "T-02-02",
+      "T-02-03",
+      "T-02-04",
+      "T-02-05",
+      "T-02-06",
+      "T-02-07",
+      "T-02-08",
+      "T-02-09",
+      "T-02-10",
+      "T-04-01",
+      "T-04-02",
+      "T-04-03",
+      "T-04-04",
+      "T-04-05",
+      "T-04-06",
+      "T-04-07",
+      "T-04-08",
+      "T-04-09",
+      "T-04-10",
+      "T-04-11",
+      "T-04-12",
+      "T-04-13",
+      "T-04-14",
+      "T-04-15",
+      "T-04-16",
+      "T-04-17",
+      "T-04-18",
+      "T-04-19",
+      "T-04-20"
+    ]
+  },
+  {
+    "axis": "軸6 コーディング",
+    "dataset_id": 7,
+    "evaluation_id": 47,
+    "name": "軸6 コーディング-dsv4pro-日本語データ-v2",
+    "status": "completed",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 1.0,
+        "ci_lower": 0.6097,
+        "ci_upper": 1.0,
+        "success_count": 6,
+        "total": 6,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 1.0,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {},
+    "stratified": {
+      "easy": {
+        "total": 1,
+        "success": 1,
+        "success_rate": 1.0
+      },
+      "medium": {
+        "total": 5,
+        "success": 5,
+        "success_rate": 1.0
+      },
+      "hard": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "weighted": 1.0
+    },
+    "needs_human_review_tasks": [
+      "C-06"
+    ]
+  },
+  {
+    "axis": "S07 実現可能性",
+    "dataset_id": 8,
+    "evaluation_id": 48,
+    "name": "S07 実現可能性-dsv4pro-日本語データ-v2",
+    "status": "completed",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 1.0,
+        "ci_lower": 0.7225,
+        "ci_upper": 1.0,
+        "success_count": 10,
+        "total": 10,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 1.0,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {},
+    "stratified": {
+      "easy": {
+        "total": 2,
+        "success": 2,
+        "success_rate": 1.0
+      },
+      "medium": {
+        "total": 6,
+        "success": 6,
+        "success_rate": 1.0
+      },
+      "hard": {
+        "total": 2,
+        "success": 2,
+        "success_rate": 1.0
+      },
+      "weighted": 1.0
+    },
+    "needs_human_review_tasks": [
+      "F-05"
+    ]
+  }
+]

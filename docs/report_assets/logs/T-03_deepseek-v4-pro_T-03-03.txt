@@ -1,6 +1,6 @@
 case=T-03 model=deepseek-v4-pro task=T-03-03
 status=fail fail_mode=intent_misunderstanding steps=0
-e2e_ms=167498 tokens_in=347 tokens_out=8192
+e2e_ms=177002 tokens_in=347 tokens_out=8192
 
 ===== 输入数据准备 =====
 任务: 阅读参考文件（金额/日期/单位段落第 3 组，共 5 段），翻译成日语，数字和单位不得改动。

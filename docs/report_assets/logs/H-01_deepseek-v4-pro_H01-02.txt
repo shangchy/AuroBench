@@ -1,20 +1,21 @@
 case=H-01 model=deepseek-v4-pro task=H01-02
 status=success fail_mode=None steps=0
-e2e_ms=2343 tokens_in=2189 tokens_out=111
+e2e_ms=9062 tokens_in=232 tokens_out=733
 
 ===== 输入数据准备 =====
-任务: 阅读参考文件回答问题：该文档的标题/名称是什么？请给出标题。
-参考文件: documents/retrieval/M-01-03.docx
-判定要点: ["异地容灾备份管理系统监控软件"]
+任务: 参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。 質問：この文書のタイトル（名称）は何ですか？タイトルだけを答えてください。
+参考文件: documents_ja/retrieval/R-03.txt
+判定要点: ["災害対策バックアップ管理システム監視ソフトウェア"]
 数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
 
 ===== 操作步骤 =====
-1. 读取并注入参考文件: documents/retrieval/M-01-03.docx
+1. 读取并注入参考文件: documents_ja/retrieval/R-03.txt
 2. 调用模型 deepseek-v4-pro 生成回答
-3. 按判定要点自动校验: ["异地容灾备份管理系统监控软件"]
+3. 按判定要点自动校验: ["災害対策バックアップ管理システム監視ソフトウェア"]
 
 ===== 实施结果物 =====
-rule 1/1｜答案: 异地容灾备份管理系统监控软件
+rule 1/1｜答案: 災害対策バックアップ管理システム監視ソフトウェア  
+出典：documents_ja/retrieval/R-03.txt 第1段落
 
 ===== stderr/stdout detail =====
 rule 1/1
@@ -23,4 +24,5 @@ rule 1/1
 
 
 ===== answer =====
-异地容灾备份管理系统监控软件
+災害対策バックアップ管理システム監視ソフトウェア  
+出典：documents_ja/retrieval/R-03.txt 第1段落

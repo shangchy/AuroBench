@@ -1,20 +1,21 @@
 case=G-02 model=deepseek-v4-pro task=G-02-4
 status=success fail_mode=None steps=0
-e2e_ms=2600 tokens_in=6738 tokens_out=148
+e2e_ms=4719 tokens_in=218 tokens_out=345
 
 ===== 输入数据准备 =====
-任务: 检索文档并回答：该文档的标题/名称是什么？请给出标题。
-参考文件: documents/retrieval/M-01-02.docx
-判定要点: ["技术方案"]
+任务: 参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。 質問：この文書のタイトル（名称）は何ですか？タイトルだけを答えてください。
+参考文件: documents_ja/retrieval/R-02.txt
+判定要点: ["技術提案書"]
 数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
 
 ===== 操作步骤 =====
-1. 读取并注入参考文件: documents/retrieval/M-01-02.docx
+1. 读取并注入参考文件: documents_ja/retrieval/R-02.txt
 2. 调用模型 deepseek-v4-pro 生成回答
-3. 按判定要点自动校验: ["技术方案"]
+3. 按判定要点自动校验: ["技術提案書"]
 
 ===== 实施结果物 =====
-rule 1/1｜答案: 技术方案
+rule 1/1｜答案: 技術提案書  
+出典：documents_ja/retrieval/R-02.txt 第1段落
 
 ===== stderr/stdout detail =====
 rule 1/1
@@ -23,4 +24,5 @@ rule 1/1
 
 
 ===== answer =====
-技术方案
+技術提案書  
+出典：documents_ja/retrieval/R-02.txt 第1段落

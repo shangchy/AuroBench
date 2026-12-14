@@ -1,6 +1,6 @@
 case=G-02 model=deepseek-v4-pro task=G-02-1
 status=success fail_mode=None steps=0
-e2e_ms=6626 tokens_in=114 tokens_out=307
+e2e_ms=6739 tokens_in=114 tokens_out=288
 
 ===== 输入数据准备 =====
 任务: Translate the following to Japanese. Use glossary term: 报价 -> 見積. 关于贵公司的产品报价，我们将在本周内确认并回复。
@@ -11,7 +11,7 @@ e2e_ms=6626 tokens_in=114 tokens_out=307
 2. 按判定要点自动校验: ["見積"]
 
 ===== 实施结果物 =====
-rule 1/1｜答案: 貴社の製品の見積について、今週中に確認し、返信いたします。
+rule 1/1｜答案: 貴社の製品の見積につきまして、今週中に確認の上、ご返信いたします。
 
 ===== stderr/stdout detail =====
 rule 1/1
@@ -20,4 +20,4 @@ rule 1/1
 
 
 ===== answer =====
-貴社の製品の見積について、今週中に確認し、返信いたします。
+貴社の製品の見積につきまして、今週中に確認の上、ご返信いたします。

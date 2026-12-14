@@ -1,6 +1,6 @@
 case=T-02 model=deepseek-v4-pro task=T-02-04
 status=fail fail_mode=format_error steps=0
-e2e_ms=168029 tokens_in=434 tokens_out=8192
+e2e_ms=168071 tokens_in=434 tokens_out=8192
 
 ===== 输入数据准备 =====
 任务: 阅读参考文件（长句列表第 4 组，共 10 句），将每句翻译成日语商务敬语，保持原意。

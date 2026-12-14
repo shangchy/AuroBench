@@ -1,22 +1,22 @@
 case=G-01 model=deepseek-v4-pro task=R-01
 status=success fail_mode=None steps=0
-e2e_ms=6473 tokens_in=2693 tokens_out=231
+e2e_ms=3769 tokens_in=235 tokens_out=75
 
 ===== 输入数据准备 =====
-任务: 请阅读参考文件后回答问题，并给出出处（文件名+段落）。 问题：该文档的标题/名称是什么？请给出标题。
-参考文件: documents/retrieval/M-01-01.docx
-判定要点: ["备份监控软件开发技术服务说明"]
+任务: 参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。 質問：この文書のタイトル（名称）は何ですか？タイトルだけを答えてください。
+参考文件: documents_ja/retrieval/R-01.txt
+判定要点: ["バックアップ監視ソフトウェア開発技術サービス仕様書"]
 数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
 
 ===== 操作步骤 =====
-1. 读取并注入参考文件: documents/retrieval/M-01-01.docx
+1. 读取并注入参考文件: documents_ja/retrieval/R-01.txt
 2. 调用模型 deepseek-v4-pro 生成回答
-3. 按判定要点自动校验: ["备份监控软件开发技术服务说明"]
+3. 按判定要点自动校验: ["バックアップ監視ソフトウェア開発技術サービス仕様書"]
 
 ===== 实施结果物 =====
-rule 1/1｜答案: 标题：**备份监控软件开发技术服务说明**
+rule 1/1｜答案: タイトル：バックアップ監視ソフトウェア開発技術サービス仕様書
 
-出处：**documents/retrieval/M-01-01.docx**，文档开头首行标题。
+出典：documents_ja/retrieval/R-01.txt（第1段落）
 
 ===== stderr/stdout detail =====
 rule 1/1
@@ -25,6 +25,6 @@ rule 1/1
 
 
 ===== answer =====
-标题：**备份监控软件开发技术服务说明**
+タイトル：バックアップ監視ソフトウェア開発技術サービス仕様書
 
-出处：**documents/retrieval/M-01-01.docx**，文档开头首行标题。
+出典：documents_ja/retrieval/R-01.txt（第1段落）

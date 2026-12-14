@@ -1,9 +1,9 @@
 case=H-01 model=deepseek-v4-pro task=H01-07
 status=success fail_mode=None steps=0
-e2e_ms=2591 tokens_in=97 tokens_out=105
+e2e_ms=7529 tokens_in=103 tokens_out=400
 
 ===== 输入数据准备 =====
-任务: 用 Python 写一个函数 reverse_string(s) 反转字符串。
+任务: Pythonで関数 reverse_string(s) を書き、文字列を反転させてください。
 判定要点: ["def", "reverse_string", "return"]
 
 ===== 操作步骤 =====
@@ -16,13 +16,6 @@ def reverse_string(s):
     return s[::-1]
 ```
 
-示例：
-
-```python
-print(reverse_string("hello"))  # olleh
-print(reverse_string("Python")) # nohtyP
-```
-
 ===== stderr/stdout detail =====
 rule 3/3
 
@@ -33,11 +26,4 @@ rule 3/3
 ```python
 def reverse_string(s):
     return s[::-1]
-```
-
-示例：
-
-```python
-print(reverse_string("hello"))  # olleh
-print(reverse_string("Python")) # nohtyP
 ```

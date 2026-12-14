@@ -1,9 +1,9 @@
 case=S07 model=deepseek-v4-pro task=F-06
 status=success fail_mode=None steps=0
-e2e_ms=2502 tokens_in=116 tokens_out=91
+e2e_ms=2290 tokens_in=128 tokens_out=120
 
 ===== 输入数据准备 =====
-任务: 一个水果篮里共有苹果和橙子 12 个，苹果比橙子多 4 个。苹果有多少个？请只回答数字。
+任务: 果物かごにリンゴとオレンジが合わせて12個入っており、リンゴはオレンジより4個多いです。リンゴは何個ですか？数字だけ答えてください。
 判定要点: ["8"]
 
 ===== 操作步骤 =====
