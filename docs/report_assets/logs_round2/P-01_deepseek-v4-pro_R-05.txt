@@ -1,0 +1,26 @@
+case=P-01 model=deepseek-v4-pro task=R-05
+status=success fail_mode=None steps=0
+e2e_ms=18865 tokens_in=232 tokens_out=1369
+
+===== 输入数据准备 =====
+任务: 参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。 質問：この文書のタイトル（名称）は何ですか？タイトルだけを答えてください。
+参考文件: documents_ja/retrieval/R-03.txt
+判定要点: ["災害対策バックアップ管理システム監視ソフトウェア"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents_ja/retrieval/R-03.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["災害対策バックアップ管理システム監視ソフトウェア"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 災害対策バックアップ管理システム監視ソフトウェア
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+災害対策バックアップ管理システム監視ソフトウェア

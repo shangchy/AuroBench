@@ -1,0 +1,1590 @@
+{
+  "evaluation_id": 65,
+  "name": "第2回-軸5 翻訳-dsv4pro-日本語データ",
+  "created_at": "2026-12-15T08:12:05.606847+00:00",
+  "dataset": {
+    "id": 6,
+    "name": "検証セット-軸5翻訳(T01~T04)",
+    "type": "task",
+    "questions": null,
+    "tasks": [
+      {
+        "id": "T-01-01",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-01），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-01.txt"
+        ],
+        "expected": [
+          "見積",
+          "契約",
+          "顧客",
+          "注文"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-02",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-02），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-02.txt"
+        ],
+        "expected": [
+          "請求書",
+          "支払い",
+          "納品",
+          "検収"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-03",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-03），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-03.txt"
+        ],
+        "expected": [
+          "見積書",
+          "調達",
+          "サプライヤー",
+          "条項"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-04",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-04），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-04.txt"
+        ],
+        "expected": [
+          "違約金",
+          "機密保持",
+          "知的財産権",
+          "有効期限"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-05",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-05），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-05.txt"
+        ],
+        "expected": [
+          "更新",
+          "解除",
+          "紛争",
+          "仲裁"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-06",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-06），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-06.txt"
+        ],
+        "expected": [
+          "支払サイト",
+          "手付金",
+          "残金",
+          "消費税"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-07",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-07），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-07.txt"
+        ],
+        "expected": [
+          "為替レート",
+          "予算",
+          "コスト",
+          "売上"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-08",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-08），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-08.txt"
+        ],
+        "expected": [
+          "利益",
+          "見積有効期間",
+          "システム",
+          "インターフェース"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-09",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-09），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-09.txt"
+        ],
+        "expected": [
+          "データベース",
+          "サーバー",
+          "デプロイ",
+          "テスト"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-10",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-10），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-10.txt"
+        ],
+        "expected": [
+          "ログ",
+          "キャッシュ",
+          "バージョン",
+          "アップグレード"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-11",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-11），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-11.txt"
+        ],
+        "expected": [
+          "設定",
+          "権限",
+          "認証",
+          "暗号化"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-12",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-12），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-12.txt"
+        ],
+        "expected": [
+          "バックアップ",
+          "復旧",
+          "監視",
+          "アラート"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-13",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-13），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-13.txt"
+        ],
+        "expected": [
+          "負荷",
+          "スループット",
+          "レイテンシ",
+          "並列"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-14",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-14），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-14.txt"
+        ],
+        "expected": [
+          "アーキテクチャ",
+          "モジュール",
+          "コンポーネント",
+          "依存"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-15",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-15），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-15.txt"
+        ],
+        "expected": [
+          "互換",
+          "移行",
+          "ロールバック",
+          "カナリアリリース"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-16",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-16），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-16.txt"
+        ],
+        "expected": [
+          "プロトコル",
+          "ゲートウェイ",
+          "代理",
+          "コンテナ"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-17",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-17），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-17.txt"
+        ],
+        "expected": [
+          "オーケストレーション",
+          "障害",
+          "災害対策",
+          "高可用性"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-18",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-18），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-18.txt"
+        ],
+        "expected": [
+          "スケーリング",
+          "構成管理",
+          "口座",
+          "振込"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-19",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-19），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-19.txt"
+        ],
+        "expected": [
+          "照合",
+          "決済",
+          "与信",
+          "信用情報"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-20",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-20），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-20.txt"
+        ],
+        "expected": [
+          "融資実行",
+          "返済",
+          "金利",
+          "手数料"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-21",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-21），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-21.txt"
+        ],
+        "expected": [
+          "リスク管理",
+          "コンプライアンス",
+          "監査",
+          "明細書"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-22",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-22），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-22.txt"
+        ],
+        "expected": [
+          "残高",
+          "延滞",
+          "貸倒れ",
+          "キャッシュフロー"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-23",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-23），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-23.txt"
+        ],
+        "expected": [
+          "資本",
+          "資金調達",
+          "部品",
+          "生産ライン"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-24",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-24），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-24.txt"
+        ],
+        "expected": [
+          "品質検査",
+          "良品",
+          "不良品",
+          "金型"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-25",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-25），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-25.txt"
+        ],
+        "expected": [
+          "プレス",
+          "溶接",
+          "組立",
+          "公差"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-26",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-26），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-26.txt"
+        ],
+        "expected": [
+          "仕様",
+          "図面",
+          "在庫",
+          "倉庫"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-27",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-27），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-27.txt"
+        ],
+        "expected": [
+          "物流",
+          "サプライチェーン",
+          "生産能力",
+          "歩留まり"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-28",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-28），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-28.txt"
+        ],
+        "expected": [
+          "トレーサビリティ",
+          "廃棄",
+          "診断",
+          "処方"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-29",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-29），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-29.txt"
+        ],
+        "expected": [
+          "臨床",
+          "カルテ",
+          "患者",
+          "症状"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-30",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-30），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-30.txt"
+        ],
+        "expected": [
+          "治療",
+          "投薬",
+          "用量",
+          "副作用"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-31",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-31），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-31.txt"
+        ],
+        "expected": [
+          "治験",
+          "インフォームドコンセント",
+          "医療機器",
+          "消毒"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-32",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-32），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-32.txt"
+        ],
+        "expected": [
+          "無菌",
+          "甲",
+          "乙",
+          "署名"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-33",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-33），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-33.txt"
+        ],
+        "expected": [
+          "押印",
+          "委任",
+          "委託",
+          "代理"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-34",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-34），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-34.txt"
+        ],
+        "expected": [
+          "発効",
+          "契約違反",
+          "賠償",
+          "不可抗力"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-35",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-35），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-35.txt"
+        ],
+        "expected": [
+          "通知",
+          "変更",
+          "覚書",
+          "別紙"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-36",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-36），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-36.txt"
+        ],
+        "expected": [
+          "確認",
+          "承認",
+          "稟議",
+          "報告"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-37",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-37），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-37.txt"
+        ],
+        "expected": [
+          "提出",
+          "フォロー",
+          "調整",
+          "連絡"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-38",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-38），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-38.txt"
+        ],
+        "expected": [
+          "手配",
+          "予約",
+          "延期",
+          "キャンセル"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-39",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-39），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-39.txt"
+        ],
+        "expected": [
+          "優先",
+          "緊急",
+          "早急",
+          "締切"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-40",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-40），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-40.txt"
+        ],
+        "expected": [
+          "期限",
+          "進捗",
+          "マイルストーン",
+          "成果物"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-41",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-41），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-41.txt"
+        ],
+        "expected": [
+          "検収基準",
+          "レビュー",
+          "振り返り",
+          "リスク"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-42",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-42），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-42.txt"
+        ],
+        "expected": [
+          "課題",
+          "案",
+          "計画",
+          "予算承認"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-43",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-43），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-43.txt"
+        ],
+        "expected": [
+          "精算",
+          "請求書宛名",
+          "税務番号",
+          "取引銀行"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-44",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-44），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-44.txt"
+        ],
+        "expected": [
+          "口座番号",
+          "連絡先",
+          "住所",
+          "法人"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-45",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-45），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-45.txt"
+        ],
+        "expected": [
+          "登録資本",
+          "事業内容",
+          "営業許可証",
+          "社印"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-46",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-46），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-46.txt"
+        ],
+        "expected": [
+          "契約印",
+          "財務印",
+          "請求書専用印",
+          "割印"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-47",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-47），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-47.txt"
+        ],
+        "expected": [
+          "割印",
+          "受取",
+          "受領",
+          "相殺"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-48",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-48），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-48.txt"
+        ],
+        "expected": [
+          "立替",
+          "前払金",
+          "運用保守",
+          "リリース"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-49",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-49），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-49.txt"
+        ],
+        "expected": [
+          "廃止",
+          "拡張",
+          "縮小",
+          "立上げ"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-01-50",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "阅读参考文件（术语表与文档 DOC-50），将文档翻译成日语，术语按术语表处理且不得改写。",
+        "files": [
+          "translation/glossary.csv",
+          "translation/documents/DOC-50.txt"
+        ],
+        "expected": [
+          "完了",
+          "週報",
+          "月報",
+          "四半期報告"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-02-01",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 1 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part01.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-02",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 2 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part02.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-03",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 3 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part03.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-04",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 4 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part04.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-05",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 5 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part05.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-06",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 6 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part06.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-07",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 7 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part07.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-08",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 8 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part08.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-09",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 9 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part09.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-02-10",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（长句列表第 10 组，共 10 句），将每句翻译成日语商务敬语，保持原意。",
+        "files": [
+          "translation/long_sentences_part10.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-03-01",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 1 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part01.txt"
+        ],
+        "expected": [
+          "150000",
+          "6",
+          "30",
+          "60",
+          "10",
+          "3800",
+          "1.20",
+          "2024",
+          "4",
+          "1",
+          "24",
+          "300",
+          "200",
+          "80",
+          "10.0",
+          "8",
+          "1280",
+          "18.5",
+          "3.2",
+          "41.7",
+          "12.3",
+          "500",
+          "1200",
+          "600000",
+          "11"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-02",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 2 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part02.txt"
+        ],
+        "expected": [
+          "2024",
+          "6",
+          "30",
+          "1",
+          "20.5",
+          "328000",
+          "3",
+          "5200",
+          "28",
+          "1500",
+          "7",
+          "600",
+          "150",
+          "86000",
+          "120",
+          "716"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-03",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 3 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part03.txt"
+        ],
+        "expected": [
+          "128",
+          "1800",
+          "230400",
+          "5",
+          "21",
+          "8.5",
+          "1200",
+          "486",
+          "320",
+          "98",
+          "68",
+          "9",
+          "2024",
+          "3",
+          "1",
+          "0.5",
+          "2000",
+          "800"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-04",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 4 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part04.txt"
+        ],
+        "expected": [
+          "5000",
+          "6.8",
+          "42.6",
+          "31.8",
+          "2.98",
+          "77.38",
+          "2",
+          "32",
+          "256",
+          "8",
+          "128000",
+          "12",
+          "20",
+          "96000",
+          "5",
+          "120000",
+          "50",
+          "78"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-05",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 5 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part05.txt"
+        ],
+        "expected": [
+          "1580",
+          "15.2",
+          "1120",
+          "210",
+          "18",
+          "6",
+          "286000",
+          "7.18",
+          "2053480",
+          "13",
+          "14",
+          "72",
+          "10",
+          "38000",
+          "82",
+          "95000"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-06",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 6 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part06.txt"
+        ],
+        "expected": [
+          "2000",
+          "4.35",
+          "3",
+          "6",
+          "45",
+          "2800",
+          "68",
+          "1200",
+          "97.9",
+          "91",
+          "23.5",
+          "9.8",
+          "24800",
+          "260",
+          "150",
+          "12000"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-07",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 7 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part07.txt"
+        ],
+        "expected": [
+          "350",
+          "200",
+          "1.3",
+          "3760",
+          "90",
+          "428",
+          "11.4",
+          "64",
+          "45",
+          "8000",
+          "5",
+          "3",
+          "600",
+          "65",
+          "25",
+          "10",
+          "18.6",
+          "42000",
+          "781200",
+          "60"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-08",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 8 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part08.txt"
+        ],
+        "expected": [
+          "1200",
+          "1.35",
+          "1418",
+          "2.5",
+          "380",
+          "1520",
+          "5",
+          "240",
+          "45.6",
+          "10",
+          "45",
+          "0.6",
+          "5.6"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-09",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 9 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part09.txt"
+        ],
+        "expected": [
+          "12",
+          "7",
+          "24",
+          "2",
+          "8",
+          "1.2",
+          "60",
+          "25",
+          "15",
+          "18000",
+          "18",
+          "30000",
+          "186",
+          "9"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-03-10",
+        "type": "translation",
+        "difficulty": "easy",
+        "prompt": "阅读参考文件（金额/日期/单位段落第 10 组，共 5 段），翻译成日语，数字和单位不得改动。",
+        "files": [
+          "translation/paragraphs_part10.txt"
+        ],
+        "expected": [
+          "48",
+          "72",
+          "50",
+          "32.6",
+          "26.8",
+          "5.8",
+          "4.2",
+          "200",
+          "3",
+          "31",
+          "300",
+          "5",
+          "500",
+          "8",
+          "860",
+          "22.9",
+          "12.4",
+          "2800",
+          "1800",
+          "1200",
+          "420"
+        ],
+        "match": "all"
+      },
+      {
+        "id": "T-04-01",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-01），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-01.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-02",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-02），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-02.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-03",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-03），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-03.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-04",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-04），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-04.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-05",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-05），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-05.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-06",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-06），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-06.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-07",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-07），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-07.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-08",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-08），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-08.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-09",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-09），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-09.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-10",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-10），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-10.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-11",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-11），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-11.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-12",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-12），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-12.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-13",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-13），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-13.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-14",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-14），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-14.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-15",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-15），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-15.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-16",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-16），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-16.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-17",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-17），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-17.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-18",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-18），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-18.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-19",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-19），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-19.txt"
+        ],
+        "expected": []
+      },
+      {
+        "id": "T-04-20",
+        "type": "translation",
+        "difficulty": "hard",
+        "judge": "human",
+        "prompt": "阅读参考文件（跨段指示语长文 LD-20），翻译成日语，全文人名、产品名、时制保持一致。",
+        "files": [
+          "translation/long_docs/LD-20.txt"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "criteria": null,
+  "baseline": {
+    "opencode_version": "1.19.3",
+    "ollama_version": "0.40.21",
+    "litellm_base_url": "http://localhost:4000/v1",
+    "ollama_url": "http://localhost:11434",
+    "models": [
+      "deepseek-v4-pro"
+    ],
+    "price_table": {
+      "deepseek-r1:14b": {
+        "backend": "ollama_chat",
+        "api_base": "http://localhost:11434",
+        "model_id": "deepseek-r1:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "qwen2.5:14b": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "qwen2.5:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "deepseek-v4-pro": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "deepseek-v4-pro",
+        "input_price": 0,
+        "output_price": 0
+      }
+    }
+  },
+  "data_quality": [],
+  "result_summary": {
+    "mode": "task",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.9889,
+        "ci_lower": 0.9397,
+        "ci_upper": 0.998,
+        "success_count": 89,
+        "total": 90,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.9889,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "intent_misunderstanding": 1
+    },
+    "dimensions": null,
+    "performance": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.9889,
+        "reproducibility": 1.0,
+        "avg_latency_ms": 79975,
+        "tokens_in": 76809,
+        "tokens_out": 433130,
+        "total_tokens": 509939,
+        "cost": 0.0,
+        "cost_per_success": 0.0
+      }
+    ],
+    "stratified": {
+      "easy": {
+        "total": 10,
+        "success": 10,
+        "success_rate": 1.0
+      },
+      "medium": {
+        "total": 50,
+        "success": 49,
+        "success_rate": 0.98
+      },
+      "hard": {
+        "total": 30,
+        "success": 30,
+        "success_rate": 1.0
+      },
+      "weighted": 0.992
+    },
+    "judgment": {
+      "conclusion": "go",
+      "success_rate": 0.9889,
+      "thresholds": {
+        "go": 0.8,
+        "conditional_go": 0.7
+      },
+      "best_model": "deepseek-v4-pro"
+    }
+  }
+}

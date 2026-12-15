@@ -1,0 +1,26 @@
+case=P-01 model=deepseek-v4-pro task=R-02
+status=success fail_mode=None steps=0
+e2e_ms=7295 tokens_in=245 tokens_out=543
+
+===== 输入数据准备 =====
+任务: 参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。 質問：この文書はどの種類（要件/設計/提案/マニュアル/報告/説明など）ですか？種類の言葉だけを答えてください。
+参考文件: documents_ja/retrieval/R-01.txt
+判定要点: ["要件"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents_ja/retrieval/R-01.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["要件"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 要件
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+要件

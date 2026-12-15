@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-v4-pro task=T-01-11
+status=success fail_mode=None steps=0
+e2e_ms=17041 tokens_in=1320 tokens_out=1150
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-11），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-11.txt
+判定要点: ["設定", "権限", "認証", "暗号化"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-11.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["設定", "権限", "認証", "暗号化"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: 製品見積書
+
+製品見積書。本書は製品見積書であり、設定、権限、認証、暗号化の処理方式と責任分担を重点的に説明するものである。金額および期限に係る部分は、正確かつ誤りがないこと。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+製品見積書
+
+製品見積書。本書は製品見積書であり、設定、権限、認証、暗号化の処理方式と責任分担を重点的に説明するものである。金額および期限に係る部分は、正確かつ誤りがないこと。

@@ -1,0 +1,4 @@
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"step_start","timestamp":1797314071494,"sessionID":"ses_d87bbced4ffeTs3k6AM8s99PDK","part":{"id":"prt_278444bbf001LRupV30PhMq1zK","messageID":"msg_2784432f4001vm7QovepX5x4sH","sessionID":"ses_d87bbced4ffeTs3k6AM8s99PDK","snapshot":"5c28f0df64458e7e270cc095ac4e9f03ae292fda","type":"step-start"}}
+{"type":"step_finish","timestamp":1797314071679,"sessionID":"ses_d87bbced4ffeTs3k6AM8s99PDK","part":{"id":"prt_278444c70001SnNS0WazM1O5yM","reason":"stop","snapshot":"5c28f0df64458e7e270cc095ac4e9f03ae292fda","messageID":"msg_2784432f4001vm7QovepX5x4sH","sessionID":"ses_d87bbced4ffeTs3k6AM8s99PDK","type":"step-finish","tokens":{"total":2129,"input":2050,"output":79,"reasoning":0,"cache":{"write":0,"read":0}},"cost":0}}

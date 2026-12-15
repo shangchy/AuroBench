@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-v4-pro task=T-01-02
+status=success fail_mode=None steps=0
+e2e_ms=95086 tokens_in=1325 tokens_out=6452
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-02），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-02.txt
+判定要点: ["請求書", "支払い", "納品", "検収"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-02.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["請求書", "支払い", "納品", "検収"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: システム統合サービス契約
+
+システム統合サービス契約。本契約には、請求書、支払い、納品、検収などの重要な要素が含まれており、翻訳の際には用語の一貫性と文章の自然さを維持し、数字を変更してはならない。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+システム統合サービス契約
+
+システム統合サービス契約。本契約には、請求書、支払い、納品、検収などの重要な要素が含まれており、翻訳の際には用語の一貫性と文章の自然さを維持し、数字を変更してはならない。

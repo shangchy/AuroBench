@@ -1,0 +1,26 @@
+case=G-01 model=qwen2.5:7b task=R-01
+status=success fail_mode=None steps=0
+e2e_ms=5257 tokens_in=184 tokens_out=16
+
+===== 输入数据准备 =====
+任务: 参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。 質問：この文書のタイトル（名称）は何ですか？タイトルだけを答えてください。
+参考文件: documents_ja/retrieval/R-01.txt
+判定要点: ["バックアップ監視ソフトウェア開発技術サービス仕様書"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents_ja/retrieval/R-01.txt
+2. 调用模型 qwen2.5:7b 生成回答
+3. 按判定要点自动校验: ["バックアップ監視ソフトウェア開発技術サービス仕様書"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: バックアップ監視ソフトウェア開発技術サービス仕様書
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+バックアップ監視ソフトウェア開発技術サービス仕様書

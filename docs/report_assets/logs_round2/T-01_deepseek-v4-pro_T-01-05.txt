@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-v4-pro task=T-01-05
+status=success fail_mode=None steps=0
+e2e_ms=33097 tokens_in=1324 tokens_out=2494
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-05），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-05.txt
+判定要点: ["更新", "解除", "紛争", "仲裁"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-05.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["更新", "解除", "紛争", "仲裁"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: ハードウェア機器調達契約
+
+ハードウェア機器調達契約。本書は、ハードウェア機器調達契約であり、更新、解除、紛争、仲裁の取扱方法及び責任分担について重点的に説明する。金額及び期限に関する部分は、正確かつ誤りがないこと。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+ハードウェア機器調達契約
+
+ハードウェア機器調達契約。本書は、ハードウェア機器調達契約であり、更新、解除、紛争、仲裁の取扱方法及び責任分担について重点的に説明する。金額及び期限に関する部分は、正確かつ誤りがないこと。

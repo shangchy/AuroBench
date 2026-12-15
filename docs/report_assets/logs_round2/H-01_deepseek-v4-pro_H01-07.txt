@@ -1,0 +1,67 @@
+case=H-01 model=deepseek-v4-pro task=H01-07
+status=success fail_mode=None steps=0
+e2e_ms=6809 tokens_in=103 tokens_out=431
+
+===== 输入数据准备 =====
+任务: Pythonで関数 reverse_string(s) を書き、文字列を反転させてください。
+判定要点: ["def", "reverse_string", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "reverse_string", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: 以下に、文字列を反転させるPython関数 `reverse_string(s)` の実装例を示します。
+
+```python
+def reverse_string(s):
+    """
+    引数で受け取った文字列を反転させて返す関数。
+
+    Args:
+        s (str): 反転させたい文字列
+
+    Returns:
+        str: 反転後の文字列
+    """
+    return s[::-1]
+```
+
+### 使用例
+```python
+print(reverse_…
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+以下に、文字列を反転させるPython関数 `reverse_string(s)` の実装例を示します。
+
+```python
+def reverse_string(s):
+    """
+    引数で受け取った文字列を反転させて返す関数。
+
+    Args:
+        s (str): 反転させたい文字列
+
+    Returns:
+        str: 反転後の文字列
+    """
+    return s[::-1]
+```
+
+### 使用例
+```python
+print(reverse_string("こんにちは"))  # はちにんこ
+print(reverse_string("Python"))     # nohtyP
+print(reverse_string(""))           # （空文字列）
+```
+
+### 補足
+- スライス `s[::-1]` は、文字列を逆順に取り出す最も簡潔な方法です。
+- 他の方法として、`''.join(reversed(s))` を使うこともできます。
+- ループや再帰を使った実装も可能ですが、上記の方法が最もシンプルで高速です。

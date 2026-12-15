@@ -1,0 +1,130 @@
+{
+  "evaluation_id": 60,
+  "name": "第2回-P-02 ローカルスループット-deepseek-r1:14b",
+  "created_at": "2026-12-15T05:35:42.247814+00:00",
+  "dataset": {
+    "id": 11,
+    "name": "P-02 ローカルスループットと並列性",
+    "type": "task",
+    "questions": [],
+    "tasks": [
+      {
+        "id": "P-02",
+        "type": "concurrency",
+        "difficulty": "hard",
+        "prompt": "云枢は何社の企業クライアントにサービスを提供しましたか？数字のみで回答してください。",
+        "concurrency_levels": [
+          1,
+          2,
+          4
+        ],
+        "requests_per_level": 10,
+        "expected": {
+          "p95_ms_max": 10000,
+          "error_rate_max": 0.05
+        },
+        "notes": "本地吞吐量与并行度：1/2/4 并发打同一问题，统计 p95 延迟与错误率，判断阈值 p95<=10s、错误率<=5%。"
+      }
+    ]
+  },
+  "criteria": null,
+  "baseline": {
+    "opencode_version": "1.19.3",
+    "ollama_version": "0.40.21",
+    "litellm_base_url": "http://localhost:4000/v1",
+    "ollama_url": "http://localhost:11434",
+    "models": [
+      "deepseek-r1:14b"
+    ],
+    "price_table": {
+      "deepseek-r1:14b": {
+        "backend": "ollama_chat",
+        "api_base": "http://localhost:11434",
+        "model_id": "deepseek-r1:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "qwen2.5:14b": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "qwen2.5:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "deepseek-v4-pro": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "deepseek-v4-pro",
+        "input_price": 0,
+        "output_price": 0
+      }
+    }
+  },
+  "data_quality": [],
+  "result_summary": {
+    "mode": "task",
+    "ranking": [
+      {
+        "model": "deepseek-r1:14b",
+        "success_rate": 0.0,
+        "ci_lower": 0.0,
+        "ci_upper": 0.7935,
+        "success_count": 0,
+        "total": 1,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "no_go",
+          "success_rate": 0.0,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "p95_exceeded": 1
+    },
+    "dimensions": null,
+    "performance": [
+      {
+        "model": "deepseek-r1:14b",
+        "success_rate": 0.0,
+        "reproducibility": 1.0,
+        "avg_latency_ms": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "total_tokens": 0,
+        "cost": 0.0,
+        "cost_per_success": null
+      }
+    ],
+    "stratified": {
+      "easy": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "medium": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "hard": {
+        "total": 1,
+        "success": 0,
+        "success_rate": 0.0
+      },
+      "weighted": 0.0
+    },
+    "judgment": {
+      "conclusion": "no_go",
+      "success_rate": 0.0,
+      "thresholds": {
+        "go": 0.8,
+        "conditional_go": 0.7
+      },
+      "best_model": "deepseek-r1:14b"
+    }
+  }
+}
