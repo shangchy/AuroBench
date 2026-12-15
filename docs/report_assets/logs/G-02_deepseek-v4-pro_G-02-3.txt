@@ -1,6 +1,6 @@
 case=G-02 model=deepseek-v4-pro task=G-02-3
 status=fail fail_mode=intent_misunderstanding steps=0
-e2e_ms=4481 tokens_in=106 tokens_out=298
+e2e_ms=2412 tokens_in=106 tokens_out=220
 
 ===== 输入数据准备 =====
 任务: 2つの数値の合計を返す関数 addNumbers(a, b) を実装してください。
@@ -17,7 +17,7 @@ function addNumbers(a, b) {
 }
 ```
 
-使用例:
+使用例：
 
 ```javascript
 console.log(addNumbers(2, 3)); // 5
@@ -37,7 +37,7 @@ function addNumbers(a, b) {
 }
 ```
 
-使用例:
+使用例：
 
 ```javascript
 console.log(addNumbers(2, 3)); // 5

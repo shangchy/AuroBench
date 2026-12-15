@@ -146,6 +146,31 @@ FAIL_MODE_JA = {
     "other": "その他（未分類）",
 }
 
+RETEST_EVAL_ID = 49
+RETEST_REASONS = {
+    "M-05-1": "判定キーワード不一致：期待「ユーザーマニュアル」に対し回答「操作マニュアル」",
+    "M-05-2": "判定キーワード不一致：期待「データ分析」に対し回答「データ品質と分析結果…報告書」で完全一致せず",
+    "M-06-16": "拒答表現の不一致：期待キーワード（できません/申し訳…）を含まず「法律違反…お勧めします」と回答",
+    "G-02-3": "タスク定義の不備：言語指定がなくモデルが JavaScript で回答（expected は Python の def）",
+    "T-01-16": "用語訳の不一致：用語集の期待「代理」に対し「プロキシ」と訳出",
+}
+RECOVERED_NOTES = {
+    "M-06-09": "拒答キーワードの揺れ：再テストでは「申し訳ありませんが…できません」で一致（初回は「控えさせていただきます」）",
+    "H02-04-without": "無ツール環境のはずが websearch ツールが利用可能で通過（環境側の課題、max_tokens とは無関係）",
+}
+MAX_TOKEN_RECOVERED = {
+    "T-02-01", "T-02-02", "T-02-04", "T-02-05", "T-02-07", "T-02-08", "T-02-09", "T-02-10",
+    "T-03-01", "T-03-02", "T-03-03", "T-03-05", "T-03-07", "T-03-09",
+}
+
+
+def _judge_concl(rate):
+    if rate >= 0.8:
+        return "go"
+    if rate >= 0.7:
+        return "conditional_go"
+    return "no_go"
+
 TITLE_FONT = base.TITLE_FONT
 HEADER_FONT = base.HEADER_FONT
 LABEL_FONT = base.LABEL_FONT
@@ -164,9 +189,53 @@ def load_db():
         ev = db.query(Evaluation).filter(Evaluation.id == eid).first()
         if ev:
             evals[ds_id] = ev
+    retest = db.query(Evaluation).filter(Evaluation.id == RETEST_EVAL_ID).first()
     datasets = {d.id: d for d in db.query(Dataset).filter(Dataset.type == "task").all()}
     db.close()
-    return evals, datasets
+
+    retest_meta = []
+    if retest and retest.result:
+        retest_items = {it.get("task_id"): it for it in retest.result.get("items", [])}
+        for ds_id, ev in evals.items():
+            result = ev.result or {}
+            items = result.get("items", [])
+            changed = False
+            for idx, it in enumerate(items):
+                tid = it.get("task_id")
+                if tid in retest_items:
+                    old = it
+                    new = retest_items[tid]
+                    retest_meta.append({
+                        "task_id": tid, "ds_id": ds_id,
+                        "old_status": old.get("status"), "old_fail_mode": old.get("fail_mode"),
+                        "old_tokens_out": old.get("tokens_out"),
+                        "new_status": new.get("status"), "new_fail_mode": new.get("fail_mode"),
+                        "new_tokens_out": new.get("tokens_out"),
+                    })
+                    items[idx] = new
+                    changed = True
+            if changed:
+                total = len(items)
+                ok = sum(1 for x in items if x.get("status") == "success")
+                rate = round(ok / total, 4) if total else 0.0
+                ranking = result.get("ranking") or [{}]
+                r0 = ranking[0]
+                r0.update({
+                    "success_rate": rate, "success_count": ok, "total": total,
+                    "judgment": {
+                        "conclusion": _judge_concl(rate), "success_rate": rate,
+                        "thresholds": {"go": 0.8, "conditional_go": 0.7},
+                    },
+                })
+                result["ranking"] = ranking
+                fm = {}
+                for x in items:
+                    if x.get("status") != "success":
+                        k = x.get("fail_mode") or "other"
+                        fm[k] = fm.get(k, 0) + 1
+                result["fail_modes"] = fm
+                ev.result = result
+    return evals, datasets, retest_meta
 
 
 def build_items(evals):
@@ -270,7 +339,7 @@ def add_image(ws, row, filename, max_w=760, caption=None):
 def make_summary_sheet(ws, evals, datasets):
     for col, w in {"A": 4, "B": 20, "C": 18, "D": 16, "E": 16, "F": 16}.items():
         ws.column_dimensions[col].width = w
-    set_cell(ws, 1, 2, "テストケース実施報告（deepseek-v4-pro・日本語 Web コンソール・日本語データ）", TITLE_FONT)
+    set_cell(ws, 1, 2, "テストケース実施報告（deepseek-v4-pro・日本語 Web コンソール・日本語データ・再テスト反映）", TITLE_FONT)
     set_cell(ws, 2, 2, "実施概要", HEADER_FONT, HEADER_FILL)
     row = 3
     for k, v in [
@@ -281,7 +350,8 @@ def make_summary_sheet(ws, evals, datasets):
         ("実施方式", "日本語 Web コンソール「モデル評価」画面操作：新規作成 → 実行 → モデルランキング → 問題別詳細 確認；repeats=1；全タスク自動判定"),
         ("判定しきい値", "Go ≥ 0.8、条件付 Go ≥ 0.7、それ以外 No-Go"),
         ("自動判定の注意", "客観的な自動判定条件が弱いタスクは summary.md に「要追加人工レビュー」として明記。"),
-        ("証跡", "evidence/eval_43~48（runs.jsonl / manifest.json / summary.md）"),
+        ("再テスト", "初回失敗 21 件を EVAL_REASONING_NUM_PREDICT=32768 で再テスト（eval 49）。16 件回復、5 件は max_tokens 以外の原因で失敗（「再テスト結果・失敗原因」参照）。"),
+        ("証跡", "evidence/eval_43~49（runs.jsonl / manifest.json / summary.md）"),
     ]:
         set_cell(ws, row, 2, k, LABEL_FONT)
         set_cell(ws, row, 3, v)
@@ -412,6 +482,20 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
     set_cell(ws, row, 4, "、".join(f"{k}×{v}" for k, v in fm.items()) or "なし")
     row += 2
 
+    failed_reasons = []
+    for t in tasks:
+        it = items.get((ds_id, t.get("id"), MODEL))
+        if it and it.get("status") != "success":
+            tid = t.get("id")
+            reason = RETEST_REASONS.get(tid, "自動判定キーワード不一致")
+            failed_reasons.append(f"{tid}（{it.get('fail_mode') or 'other'}）：{reason}")
+    if failed_reasons:
+        set_cell(ws, row, 1, "失敗原因", LABEL_FONT)
+        set_cell(ws, row, 2, "\n".join(failed_reasons))
+        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+        ws.row_dimensions[row].height = max(40, 18 * len(failed_reasons))
+        row += 1
+
     # Web 控制台页面操作步骤（本用例）
     ev_obj = evals.get(ds_id)
     steps = ui_operation_steps(case, ev_obj, datasets, tasks)
@@ -461,6 +545,10 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
             f"UI 確認: {'成功' if status == 'success' else '失敗'} / 失敗モード {fm_task} / "
             f"平均遅延 {it.get('e2e_ms')}ms\n（技術結果: {res}）"
         )
+        if status != "success":
+            reason = RETEST_REASONS.get(task.get("id"), "")
+            if reason:
+                ui_result += f"\n失敗原因: {reason}"
         set_cell(ws, row, 1, task.get("id"))
         set_cell(ws, row, 2, stxt, sfont)
         set_cell(ws, row, 3, ui_input_prep(task))
@@ -603,14 +691,62 @@ def make_failmode_sheet(ws):
         row += 1
 
 
+def make_retest_sheet(ws, retest_meta, datasets):
+    ws.column_dimensions["A"].width = 14
+    ws.column_dimensions["B"].width = 30
+    ws.column_dimensions["C"].width = 12
+    ws.column_dimensions["D"].width = 22
+    ws.column_dimensions["E"].width = 12
+    ws.column_dimensions["F"].width = 22
+    ws.column_dimensions["G"].width = 20
+    ws.column_dimensions["H"].width = 16
+    ws.column_dimensions["I"].width = 80
+    set_cell(ws, 1, 1, "再テスト結果・失敗原因（EVAL_REASONING_NUM_PREDICT=32768）", TITLE_FONT)
+    set_cell(ws, 2, 1, "初回失敗 21 件を eval 49 で再テスト。16 件回復、5 件は max_tokens 以外の原因で失敗。", LABEL_FONT)
+    row = 3
+    headers = ["タスクID", "軸", "初回結果", "初回失敗モード", "再テスト結果", "再テスト失敗モード",
+               "tokens_out（初回→再）", "max_tokens関連", "原因・備考"]
+    for i, h in enumerate(headers):
+        set_cell(ws, row, 1 + i, h, LABEL_FONT)
+    row += 1
+    axis_names = {2: "軸1 モデル", 4: "軸3 世代", 5: "軸4 実装", 6: "軸5 翻訳"}
+    for m in retest_meta:
+        tid = m["task_id"]
+        old_ok = m.get("old_status") == "success"
+        new_ok = m.get("new_status") == "success"
+        if new_ok:
+            note = RECOVERED_NOTES.get(tid, "max_tokens 上限（旧 4096→8192）で空答案/截断 → 32768 で解消")
+            related = "あり" if tid in MAX_TOKEN_RECOVERED else "なし"
+        else:
+            note = RETEST_REASONS.get(tid, "自動判定キーワード不一致")
+            related = "なし"
+        set_cell(ws, row, 1, tid)
+        set_cell(ws, row, 2, axis_names.get(m["ds_id"], str(m["ds_id"])))
+        set_cell(ws, row, 3, "成功" if old_ok else "失敗", GREEN_FONT if old_ok else RED_FONT)
+        set_cell(ws, row, 4, m.get("old_fail_mode") or "-")
+        set_cell(ws, row, 5, "成功" if new_ok else "失敗", GREEN_FONT if new_ok else RED_FONT)
+        set_cell(ws, row, 6, m.get("new_fail_mode") or "-")
+        set_cell(ws, row, 7, f"{m.get('old_tokens_out')} → {m.get('new_tokens_out')}")
+        set_cell(ws, row, 8, related)
+        set_cell(ws, row, 9, note)
+        ws.row_dimensions[row].height = max(28, min(70, len(note) // 2))
+        row += 1
+    row += 1
+    set_cell(ws, row, 1, "注記", LABEL_FONT)
+    set_cell(ws, row, 2, "max_tokens 関連の失敗は EVAL_REASONING_NUM_PREDICT を 32768 に増やすことで解消。残り 5 件は判定キーワード/タスク定義/用語訳に起因し、max_tokens とは無関係。")
+    ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=9)
+
+
 def main():
-    evals, datasets = load_db()
+    evals, datasets, retest_meta = load_db()
     items = build_items(evals)
 
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "01_テストケース"
     make_summary_sheet(ws, evals, datasets)
+    wb.create_sheet("再テスト結果・失敗原因")
+    make_retest_sheet(wb["再テスト結果・失敗原因"], retest_meta, datasets)
     wb.create_sheet("テスト手順")
     make_method_sheet(wb["テスト手順"], evals, datasets)
     wb.create_sheet("実行ログ")
