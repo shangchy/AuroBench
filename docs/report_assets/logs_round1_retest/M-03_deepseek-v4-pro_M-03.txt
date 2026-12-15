@@ -1,0 +1,63 @@
+case=M-03 model=deepseek-v4-pro task=M-03
+status=success fail_mode=None steps=0
+e2e_ms=7150 tokens_in=111 tokens_out=571
+
+===== 输入数据准备 =====
+任务: Python で整数が素数かどうかを判定する関数 is_prime(n) を書き、2 つのテスト例を示してください。
+判定要点: ["def", "is_prime", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "is_prime", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: ```python
+import math
+
+def is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+
+    limit = math.isqrt(n)  # n の平方根の整数部分
+    for d in range(3, limit + 1, 2):
+        if n % d …
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```python
+import math
+
+def is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+
+    limit = math.isqrt(n)  # n の平方根の整数部分
+    for d in range(3, limit + 1, 2):
+        if n % d == 0:
+            return False
+    return True
+
+# テスト例
+print(is_prime(29))  # True（29は素数）
+print(is_prime(10))  # False（10は素数ではない）
+```
+
+実行結果:
+
+```python
+True
+False
+```

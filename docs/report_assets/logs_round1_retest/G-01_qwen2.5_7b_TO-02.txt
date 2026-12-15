@@ -1,0 +1,35 @@
+case=G-01 model=qwen2.5:7b task=TO-02
+status=fail fail_mode=tool_misuse steps=3
+e2e_ms=6517 tokens_in=0 tokens_out=0
+
+===== 输入数据准备 =====
+任务: 以下の複数ステップの操作を完了し、最終成果物を自動検証可能にしてください：data/input.txt を読み取り、行数を数え、data/line_count.txt に行数を書き込んでください。
+工作目录: D:\workspace\AuroBench\_gencoderepo\tool
+命令: opencode run {prompt} --format json --model litellm/{model}
+校验命令: python scripts/verify_tool.py TO-02（执行时自动解析为可用 Python 解释器）
+数据准备: 任务开始前 git checkout 复位基准仓库
+
+===== 操作步骤 =====
+1. 校验: python scripts/verify_tool.py TO-02
+
+===== 实施结果物 =====
+输出: [oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"error","timestamp":1797336436069,"sessionID":"ses_d866680a4ffewkwuMvxJhoiE68","error":{"name":"APIError","data":{"message":"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for yo…
+
+===== stderr/stdout detail =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"error","timestamp":1797336436069,"sessionID":"ses_d866680a4ffewkwuMvxJhoiE68","error":{"name":"APIError","data":{"message":"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.","statusCode":400,"isRetryable":false,"responseHeaders":{"content-length":"365","content-security-policy":"frame-ancestors 'none'","content-type":"application/json","date":"Tue, 15 Dec 2026 12:07:15 GMT","vary":"Origin","x-content-type-options":"nosniff","x-frame-options":"DENY","x-litellm-call-id":"bc4267d5-edb2-4113-bff1-05ecae444a17","x-litellm-key-spend":"0.0","x-litellm-response-cost":"0"},"responseBody":"{\"error\":{\"message\":\"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"400\",\"provider_specific_fields\":{\"error\":\"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.\"}}}","metadata":{"url":"http://localhost:4000/v1/chat/completions"}}}}
+
+
+===== output (NDJSON) =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"error","timestamp":1797336436069,"sessionID":"ses_d866680a4ffewkwuMvxJhoiE68","error":{"name":"APIError","data":{"message":"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.","statusCode":400,"isRetryable":false,"responseHeaders":{"content-length":"365","content-security-policy":"frame-ancestors 'none'","content-type":"application/json","date":"Tue, 15 Dec 2026 12:07:15 GMT","vary":"Origin","x-content-type-options":"nosniff","x-frame-options":"DENY","x-litellm-call-id":"bc4267d5-edb2-4113-bff1-05ecae444a17","x-litellm-key-spend":"0.0","x-litellm-response-cost":"0"},"responseBody":"{\"error\":{\"message\":\"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"400\",\"provider_specific_fields\":{\"error\":\"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.\"}}}","metadata":{"url":"http://localhost:4000/v1/chat/completions"}}}}
+
+
+===== answer =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"error","timestamp":1797336436069,"sessionID":"ses_d866680a4ffewkwuMvxJhoiE68","error":{"name":"APIError","data":{"message":"/chat/completions: Invalid model name passed in model=qwen2.5:7b. Call `/v1/models` to view available models for your key.","statusCode":400,"isRetryable":false,"responseHeaders":{"content-length":"365","content-security-policy":"frame-ancestors 'none'","content-type":"application/json","date":"

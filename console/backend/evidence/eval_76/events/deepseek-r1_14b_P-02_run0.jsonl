@@ -1,0 +1,1 @@
+[{"concurrency": 1, "requests": 10, "success": 10, "errors": 0, "error_rate": 0.0, "p95_ms": 5597.5, "avg_ms": 2591.2}, {"concurrency": 2, "requests": 10, "success": 10, "errors": 0, "error_rate": 0.0, "p95_ms": 18804.1, "avg_ms": 5035.1}, {"concurrency": 4, "requests": 10, "success": 10, "errors": 0, "error_rate": 0.0, "p95_ms": 689185.8, "avg_ms": 276493.2}]
