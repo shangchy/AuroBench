@@ -166,10 +166,47 @@ def _generate_ollama(client: httpx.Client, model: str, prompt: str, params: dict
     resp.raise_for_status()
     latency_ms = round((time.time() - t0) * 1000)
     data = resp.json()
+    prompt_tokens = int(data.get("prompt_eval_count") or 0)
+    completion_tokens = int(data.get("eval_count") or 0)
+    total_dur = data.get("total_duration")
+    eval_dur = data.get("eval_duration")
+    load_dur = data.get("load_duration")
+    prompt_dur = data.get("prompt_eval_duration")
+
+    def _ms(v):
+        try:
+            return round(float(v) / 1e6, 1) if v is not None else None
+        except (TypeError, ValueError):
+            return None
+
+    cache_hit = data.get("prompt_cache_hit_tokens")
+    cache_miss = data.get("prompt_cache_miss_tokens")
+    cache_supported = cache_hit is not None or cache_miss is not None
+    cache_hit_val = int(cache_hit) if cache_hit is not None else (0 if cache_supported else None)
+    cache_miss_val = int(cache_miss) if cache_miss is not None else (
+        max(prompt_tokens - cache_hit_val, 0) if cache_supported and cache_hit_val is not None else None
+    )
+    eval_ms = _ms(eval_dur)
+    output_speed = round(completion_tokens / (eval_ms / 1000.0), 2) if eval_ms and eval_ms > 0 else None
+    model_ms = _ms(total_dur) or latency_ms
     meta = {
         "latency_ms": latency_ms,
-        "tokens_in": int(data.get("prompt_eval_count") or 0),
-        "tokens_out": int(data.get("eval_count") or 0),
+        "tokens_in": prompt_tokens,
+        "tokens_out": completion_tokens,
+        "prompt_tokens_total": prompt_tokens,
+        "completion_tokens_total": completion_tokens,
+        "total_tokens": int(data.get("total_tokens") or (prompt_tokens + completion_tokens)),
+        "cache_hit_tokens": cache_hit_val,
+        "cache_miss_tokens": cache_miss_val,
+        "cache_write_tokens": 0 if cache_supported else None,
+        "reasoning_tokens": int(data.get("reasoning_tokens") or 0),
+        "first_token_ms": None,
+        "model_ms": model_ms,
+        "tool_ms": 0,
+        "load_ms": _ms(load_dur),
+        "prompt_eval_ms": _ms(prompt_dur),
+        "eval_ms": eval_ms,
+        "output_speed": output_speed,
     }
     return _clean(data.get("response", "")), meta
 
@@ -212,10 +249,48 @@ def _generate_openai(client: httpx.Client, model: str, prompt: str, params: dict
         text, _ = _extract_openai_text(data)
 
     usage = data.get("usage") or {}
+    prompt_tokens = int(usage.get("prompt_tokens") or 0)
+    completion_tokens = int(usage.get("completion_tokens") or 0)
+    total_tokens = int(usage.get("total_tokens") or (prompt_tokens + completion_tokens))
+    p_details = usage.get("prompt_tokens_details") if isinstance(usage.get("prompt_tokens_details"), dict) else {}
+    c_details = usage.get("completion_tokens_details") if isinstance(usage.get("completion_tokens_details"), dict) else {}
+    cached_raw = p_details.get("cached_tokens")
+    hit_raw = usage.get("prompt_cache_hit_tokens")
+    miss_raw = usage.get("prompt_cache_miss_tokens")
+    cache_supported = any(v is not None for v in (cached_raw, hit_raw, miss_raw))
+    cache_hit = None
+    cache_miss = None
+    cache_write = None
+    if cache_supported:
+        if hit_raw is not None:
+            cache_hit = int(hit_raw)
+        elif cached_raw is not None:
+            cache_hit = int(cached_raw)
+        else:
+            cache_hit = 0
+        cache_miss = int(miss_raw) if miss_raw is not None else max(prompt_tokens - cache_hit, 0)
+        write_raw = usage.get("cache_creation_input_tokens")
+        cache_write = int(write_raw) if write_raw is not None else 0
+    reasoning_tokens = int(
+        c_details.get("reasoning_tokens")
+        or usage.get("reasoning_tokens")
+        or 0
+    )
     meta = {
         "latency_ms": latency_ms,
-        "tokens_in": int(usage.get("prompt_tokens") or 0),
-        "tokens_out": int(usage.get("completion_tokens") or 0),
+        "tokens_in": prompt_tokens,
+        "tokens_out": completion_tokens,
+        "prompt_tokens_total": prompt_tokens,
+        "completion_tokens_total": completion_tokens,
+        "total_tokens": total_tokens,
+        "cache_hit_tokens": cache_hit,
+        "cache_miss_tokens": cache_miss,
+        "cache_write_tokens": cache_write,
+        "reasoning_tokens": reasoning_tokens,
+        "first_token_ms": None,
+        "model_ms": latency_ms,
+        "tool_ms": 0,
+        "output_speed": round(completion_tokens / (latency_ms / 1000.0), 2) if latency_ms and latency_ms > 0 else None,
     }
     return _clean(text), meta
 
@@ -581,10 +656,16 @@ def _fallback_auto_judge(task: dict[str, Any], answer: str) -> tuple[bool, str, 
 
 
 def _parse_command_events(stdout: str) -> dict[str, Any]:
-    """尽力解析 opencode --format json 的 NDJSON 事件，提取 steps/tokens/cost/completed。"""
+    """尽力解析 opencode --format json 的 NDJSON 事件，提取 steps/tokens/cache/cost/completed。"""
     steps = 0
     tokens_in = 0
     tokens_out = 0
+    reasoning = 0
+    cache_read = 0
+    cache_write = 0
+    has_cache = False
+    tool_ms = 0.0
+    has_tool_time = False
     cost = 0.0
     completed = False
     for line in (stdout or "").splitlines():
@@ -601,6 +682,12 @@ def _parse_command_events(stdout: str) -> dict[str, Any]:
         part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
         if obj.get("type") in ("step_finish", "step-finish") or part.get("type") in ("step_finish", "step-finish"):
             completed = True
+        if part.get("type") == "tool":
+            st = ((part.get("state") or {}).get("time") or {}) if isinstance(part.get("state"), dict) else {}
+            s0, s1 = st.get("start"), st.get("end")
+            if isinstance(s0, (int, float)) and isinstance(s1, (int, float)) and s1 >= s0:
+                tool_ms += float(s1 - s0)
+                has_tool_time = True
         for c in (obj.get("cost"), part.get("cost")):
             if c is not None:
                 try:
@@ -611,9 +698,25 @@ def _parse_command_events(stdout: str) -> dict[str, Any]:
             if isinstance(t, dict):
                 tokens_in += int(t.get("input") or t.get("prompt_tokens") or 0)
                 tokens_out += int(t.get("output") or t.get("completion_tokens") or 0)
+                reasoning += int(t.get("reasoning") or t.get("reasoning_tokens") or 0)
+                cache = t.get("cache") if isinstance(t.get("cache"), dict) else None
+                if cache is not None:
+                    has_cache = True
+                    cache_read += int(cache.get("read") or 0)
+                    cache_write += int(cache.get("write") or 0)
+    prompt_total = tokens_in + cache_read
+    completion_total = tokens_out + reasoning
     return {
         "steps": steps, "tokens_in": tokens_in, "tokens_out": tokens_out,
         "cost": cost, "completed": completed,
+        "prompt_tokens_total": prompt_total,
+        "completion_tokens_total": completion_total,
+        "total_tokens": prompt_total + completion_total,
+        "cache_hit_tokens": cache_read if has_cache else None,
+        "cache_miss_tokens": tokens_in if has_cache else None,
+        "cache_write_tokens": cache_write if has_cache else None,
+        "reasoning_tokens": reasoning,
+        "tool_ms": round(tool_ms, 1) if has_tool_time else None,
     }
 
 
@@ -666,6 +769,9 @@ def _parse_dsh_events(stdout: str) -> dict[str, Any]:
     steps = 0
     tokens_in = 0
     tokens_out = 0
+    reasoning = 0
+    cache_read = 0
+    has_cache = False
     completed = False
     texts: list[str] = []
     ctx: dict[str, int] = {}
@@ -689,6 +795,10 @@ def _parse_dsh_events(stdout: str) -> dict[str, Any]:
             usage = obj.get("usage") or {}
             tokens_in += int(usage.get("inputTokens") or 0)
             tokens_out += int(usage.get("outputTokens") or 0)
+            reasoning += int(usage.get("reasoningTokens") or 0)
+            if "cacheReadTokens" in usage:
+                has_cache = True
+                cache_read += int(usage.get("cacheReadTokens") or 0)
             if phase == "turn_end":
                 reason = obj.get("reason") or {}
                 if reason.get("kind") == "completed":
@@ -704,9 +814,19 @@ def _parse_dsh_events(stdout: str) -> dict[str, Any]:
             txt = str(obj.get("text") or "").strip()
             if txt and txt.lower() != "none":
                 texts.append(txt)
+    prompt_total = tokens_in + cache_read
+    completion_total = tokens_out + reasoning
     return {
         "steps": steps, "tokens_in": tokens_in, "tokens_out": tokens_out,
         "completed": completed, "answer": "\n".join(texts).strip(), "context": ctx,
+        "prompt_tokens_total": prompt_total,
+        "completion_tokens_total": completion_total,
+        "total_tokens": prompt_total + completion_total,
+        "cache_hit_tokens": cache_read if has_cache else None,
+        "cache_miss_tokens": tokens_in if has_cache else None,
+        "cache_write_tokens": 0 if has_cache else None,
+        "reasoning_tokens": reasoning,
+        "tool_ms": None,
     }
 
 
@@ -791,6 +911,17 @@ def _run_command_task(task: dict[str, Any], model: str) -> dict[str, Any]:
         "tokens_out": ev["tokens_out"],
         "cost": ev.get("cost", 0.0),
         "context": ev.get("context"),
+        "prompt_tokens_total": ev.get("prompt_tokens_total", ev["tokens_in"]),
+        "completion_tokens_total": ev.get("completion_tokens_total", ev["tokens_out"]),
+        "total_tokens": ev.get("total_tokens", ev["tokens_in"] + ev["tokens_out"]),
+        "cache_hit_tokens": ev.get("cache_hit_tokens"),
+        "cache_miss_tokens": ev.get("cache_miss_tokens"),
+        "cache_write_tokens": ev.get("cache_write_tokens"),
+        "reasoning_tokens": ev.get("reasoning_tokens", 0),
+        "first_token_ms": None,
+        "model_ms": None,
+        "tool_ms": ev.get("tool_ms"),
+        "output_speed": None,
         "e2e_ms": round((time.time() - t0) * 1000),
     }
 
@@ -1032,6 +1163,17 @@ def run_task_evaluation(
                                         "latency_ms": meta["latency_ms"],
                                         "tokens_in": meta["tokens_in"],
                                         "tokens_out": meta["tokens_out"],
+                                        "prompt_tokens_total": meta.get("prompt_tokens_total", meta["tokens_in"]),
+                                        "completion_tokens_total": meta.get("completion_tokens_total", meta["tokens_out"]),
+                                        "total_tokens": meta.get("total_tokens", meta["tokens_in"] + meta["tokens_out"]),
+                                        "cache_hit_tokens": meta.get("cache_hit_tokens"),
+                                        "cache_miss_tokens": meta.get("cache_miss_tokens"),
+                                        "cache_write_tokens": meta.get("cache_write_tokens"),
+                                        "reasoning_tokens": meta.get("reasoning_tokens", 0),
+                                        "first_token_ms": meta.get("first_token_ms"),
+                                        "model_ms": meta.get("model_ms", meta["latency_ms"]),
+                                        "tool_ms": meta.get("tool_ms"),
+                                        "output_speed": meta.get("output_speed"),
                                         "detail": detail[:200],
                                         "answer": answer,
                                         "files": task.get("files") or [],
@@ -1320,6 +1462,17 @@ def export_evidence(
                         "latency_ms": run.get("latency_ms"),
                         "tokens_in": run.get("tokens_in"),
                         "tokens_out": run.get("tokens_out"),
+                        "prompt_tokens_total": run.get("prompt_tokens_total"),
+                        "completion_tokens_total": run.get("completion_tokens_total"),
+                        "total_tokens": run.get("total_tokens"),
+                        "cache_hit_tokens": run.get("cache_hit_tokens"),
+                        "cache_miss_tokens": run.get("cache_miss_tokens"),
+                        "cache_write_tokens": run.get("cache_write_tokens"),
+                        "reasoning_tokens": run.get("reasoning_tokens"),
+                        "first_token_ms": run.get("first_token_ms"),
+                        "model_ms": run.get("model_ms"),
+                        "tool_ms": run.get("tool_ms"),
+                        "output_speed": run.get("output_speed"),
                         "cost": run.get("cost", 0),
                         "context": run.get("context"),
                     }, ensure_ascii=False) + "\n")

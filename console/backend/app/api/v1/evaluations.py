@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import require_permission
 from app.db import SessionLocal, get_db
 from app.models import Dataset, Evaluation, JudgeCriteria, ModelConfig, User
+from app.services.context_insights import build_context_insights
 from app.services.eval_runner import export_evidence, run_evaluation, run_task_evaluation
 
 router = APIRouter()
@@ -216,6 +217,18 @@ def delete_evaluation(
     db.delete(ev)
     db.commit()
     return {"ok": True}
+
+
+@router.get("/{evaluation_id}/context-insights")
+def get_context_insights(
+    evaluation_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_permission("evaluation:read")),
+):
+    ev = db.get(Evaluation, evaluation_id)
+    if not ev:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="评测不存在")
+    return build_context_insights(ev)
 
 
 @router.get("/{evaluation_id}/evidence")

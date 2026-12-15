@@ -7,6 +7,7 @@ import Mcp from '../pages/Mcp'
 import Eval from '../pages/Eval'
 import Datasets from '../pages/Datasets'
 import Evaluations from '../pages/Evaluations'
+import ContextInsights from '../pages/ContextInsights'
 import Criteria from '../pages/Criteria'
 import Calibrations from '../pages/Calibrations'
 import Users from '../pages/Users'
@@ -34,6 +35,7 @@ export default function AppRouter() {
         <Route path="criteria" element={<Criteria />} />
         <Route path="calibrations" element={<Calibrations />} />
         <Route path="evaluations" element={<Evaluations />} />
+        <Route path="context-insights" element={<ContextInsights />} />
         <Route path="users" element={<Users />} />
         <Route path="permissions" element={<Permissions />} />
         <Route path="access" element={<Access />} />

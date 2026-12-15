@@ -1,0 +1,23 @@
+case=H-01 model=deepseek-v4-pro task=H01-04
+status=success fail_mode=None steps=0
+e2e_ms=3272 tokens_in=104 tokens_out=142
+
+===== 输入数据准备 =====
+任务: 将「请确认报价有效期」翻译成日语，术语「报价」译作「見積」。
+判定要点: ["見積"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["見積"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 見積の有効期限をご確認ください。
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+見積の有効期限をご確認ください。

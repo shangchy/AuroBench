@@ -1,0 +1,23 @@
+case=H-01 model=deepseek-v4-pro task=H01-06
+status=success fail_mode=None steps=0
+e2e_ms=7207 tokens_in=116 tokens_out=506
+
+===== 输入数据准备 =====
+任务: 30字以内で要約してください：会社の売上高は1.5 亿元、前年比20%増、従業員300人。
+判定要点: ["1.5", "20"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["1.5", "20"]
+
+===== 实施结果物 =====
+rule 2/2｜答案: 売上1.5億元、前年比20%増、社員300人
+
+===== stderr/stdout detail =====
+rule 2/2
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+売上1.5億元、前年比20%増、社員300人

@@ -1,0 +1,23 @@
+case=S07 model=deepseek-v4-pro task=F-06
+status=success fail_mode=None steps=0
+e2e_ms=452737 tokens_in=128 tokens_out=119
+
+===== 输入数据准备 =====
+任务: 果物かごにリンゴとオレンジが合わせて12個入っており、リンゴはオレンジより4個多いです。リンゴは何個ですか？数字だけ答えてください。
+判定要点: ["8"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["8"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 8
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+8

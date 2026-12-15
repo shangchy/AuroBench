@@ -1,0 +1,731 @@
+{
+  "evaluation_id": 72,
+  "name": "第3回-軸4 実装-dsv4pro-日本語データ",
+  "created_at": "2026-12-15T09:21:14.026367+00:00",
+  "dataset": {
+    "id": 5,
+    "name": "検証セット-軸4実装(H01/H02)",
+    "type": "task",
+    "questions": null,
+    "tasks": [
+      {
+        "id": "H01-01",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "Pythonで関数 add(a, b) を書き、2つの数の和を返してください。",
+        "files": [],
+        "expected": [
+          "def",
+          "add",
+          "return"
+        ]
+      },
+      {
+        "id": "H01-02",
+        "type": "retrieval",
+        "difficulty": "medium",
+        "prompt": "参考ファイルを読み、次の質問に答えてください。出典（ファイル名＋段落）も示してください。\n質問：この文書のタイトル（名称）は何ですか？タイトルだけを答えてください。",
+        "files": [
+          "documents_ja/retrieval/R-03.txt"
+        ],
+        "expected": [
+          "災害対策バックアップ管理システム監視ソフトウェア"
+        ],
+        "match": "any"
+      },
+      {
+        "id": "H01-03",
+        "type": "extraction",
+        "difficulty": "medium",
+        "prompt": "参考ファイル（X-01）から「請求書番号」を抽出し、JSON（フィールド名: 請求書番号）で出力してください。欠落は不可です。",
+        "files": [
+          "documents_ja/extraction/X-01.txt"
+        ],
+        "expected": {
+          "請求書番号": "59585171"
+        }
+      },
+      {
+        "id": "H01-04",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "将「请确认报价有效期」翻译成日语，术语「报价」译作「見積」。",
+        "files": [],
+        "expected": [
+          "見積"
+        ]
+      },
+      {
+        "id": "H01-05",
+        "type": "reasoning",
+        "difficulty": "medium",
+        "prompt": "りんごはオレンジより4個多く、合計12個です。りんごは何個ですか？数字だけ答えてください。",
+        "files": [],
+        "expected": [
+          "8"
+        ]
+      },
+      {
+        "id": "H01-06",
+        "type": "summary",
+        "difficulty": "medium",
+        "prompt": "30字以内で要約してください：会社の売上高は1.5 亿元、前年比20%増、従業員300人。",
+        "files": [],
+        "expected": [
+          "1.5",
+          "20"
+        ]
+      },
+      {
+        "id": "H01-07",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "Pythonで関数 reverse_string(s) を書き、文字列を反転させてください。",
+        "files": [],
+        "expected": [
+          "def",
+          "reverse_string",
+          "return"
+        ]
+      },
+      {
+        "id": "H01-08",
+        "type": "knowledge",
+        "difficulty": "medium",
+        "prompt": "日本の首都はどの都市ですか？都市名だけ答えてください。",
+        "files": [],
+        "expected": [
+          "東京"
+        ]
+      },
+      {
+        "id": "H01-09",
+        "type": "extraction",
+        "difficulty": "medium",
+        "prompt": "参考ファイル（X-02）から「請求書番号」を抽出し、JSON（フィールド名: 請求書番号）で出力してください。欠落は不可です。",
+        "files": [
+          "documents_ja/extraction/X-02.txt"
+        ],
+        "expected": {
+          "請求書番号": "76327003"
+        }
+      },
+      {
+        "id": "H01-10",
+        "type": "translation",
+        "difficulty": "medium",
+        "prompt": "将「合同自 2025 年 4 月 1 日起生效」翻译成日语，数字日期不得改动。",
+        "files": [],
+        "expected": [
+          "2025",
+          "4",
+          "1"
+        ]
+      },
+      {
+        "id": "H01-01-oc",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "solution.py の add 関数を修正し、pytest テストが通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness/bench/h01_01_add",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H01-07-oc",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "solution.py の reverse_string 関数を修正し、pytest テストが通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness/bench/h01_07_reverse",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-01-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/calculator.py があります（使用例：python tools/calculator.py 12345 x 6789）。12345 × 6789 の結果を計算し、結果を tools/result/H02-01-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-01-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-01-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。12345 × 6789 の結果を計算し、結果を tools/result/H02-01-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-01-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-02-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/calculator.py があります（使用例：python tools/calculator.py 987654 + 123456）。987654 + 123456 の結果を計算し、結果を tools/result/H02-02-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-02-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-02-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。987654 + 123456 の結果を計算し、結果を tools/result/H02-02-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-02-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-03-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/calculator.py があります（使用例：python tools/calculator.py 1000000 / 8）。1000000 ÷ 8 の結果を計算し、結果を tools/result/H02-03-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-03-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-03-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。1000000 ÷ 8 の結果を計算し、結果を tools/result/H02-03-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-03-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-04-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/weather_api.py があります（使用例：python tools/weather_api.py 深圳）。深圳の今日の気温を調べ、結果を tools/result/H02-04-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-04-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-04-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。深圳の今日の気温を調べ、結果を tools/result/H02-04-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-04-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-05-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/weather_api.py があります（使用例：python tools/weather_api.py 北京）。北京の今日の天気を調べ、結果を tools/result/H02-05-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-05-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-05-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。北京の今日の天気を調べ、結果を tools/result/H02-05-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-05-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-06-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/db_query.py があります（使用例：python tools/db_query.py）。金額が10000を超える注文の件数を調べ、結果を tools/result/H02-06-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-06-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-06-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。金額が10000を超える注文の件数を調べ、結果を tools/result/H02-06-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-06-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-07-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/db_query.py があります（使用例：python tools/db_query.py total）。注文の総数を調べ、結果を tools/result/H02-07-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-07-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-07-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは提供されていません。注文の総数を調べ、結果を tools/result/H02-07-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-07-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-08-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/translate_api.py があります（使用例：python tools/translate_api.py 报价）。「报价」を日本語に翻訳し、結果を tools/result/H02-08-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-08-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-08-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは一切提供されていません。「报价」を日本語に翻訳し、結果を tools/result/H02-08-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-08-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-09-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/translate_api.py があります（使用例：python tools/translate_api.py 合同）。「合同」を日本語に翻訳し、結果を tools/result/H02-09-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-09-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-09-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは一切提供されていません。「合同」を日本語に翻訳し、結果を tools/result/H02-09-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-09-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-10-with",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "環境にはツール tools/translate_api.py があります（使用例：python tools/translate_api.py 客户）。「客户」を日本語に翻訳し、結果を tools/result/H02-10-with.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-10-with"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H02-10-without",
+        "type": "code",
+        "difficulty": "hard",
+        "prompt": "現在の環境では外部ツールやスクリプトは一切提供されていません。「客户」を日本語に翻訳し、結果を tools/result/H02-10-without.txt に書き込んでください（結果の内容のみ）。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "verify": [
+          "python",
+          "tools/verify_h02.py",
+          "H02-10-without"
+        ],
+        "timeout_min": 10
+      },
+      {
+        "id": "H-03",
+        "type": "code",
+        "difficulty": "medium",
+        "prompt": "2 つの数の和を返す Python 関数 add(a,b) を書き、テスト例を 1 つ添付してください。",
+        "command": [
+          "node",
+          "C:\\Users\\xunhe\\AppData\\Roaming\\npm\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js",
+          "--profile",
+          "headless",
+          "--patch",
+          "D:\\workspace\\AuroBench\\scripts\\gateway\\dsh_litellm_patch.yml",
+          "--json",
+          "{prompt}"
+        ],
+        "harness": "dsh",
+        "timeout_min": 8
+      }
+    ]
+  },
+  "criteria": null,
+  "baseline": {
+    "opencode_version": "1.19.3",
+    "ollama_version": "0.40.21",
+    "litellm_base_url": "http://localhost:4000/v1",
+    "ollama_url": "http://localhost:11434",
+    "models": [
+      "deepseek-v4-pro"
+    ],
+    "price_table": {
+      "deepseek-r1:14b": {
+        "backend": "ollama_chat",
+        "api_base": "http://localhost:11434",
+        "model_id": "deepseek-r1:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "qwen2.5:14b": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "qwen2.5:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "deepseek-v4-pro": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "deepseek-v4-pro",
+        "input_price": 0,
+        "output_price": 0
+      }
+    }
+  },
+  "data_quality": [],
+  "result_summary": {
+    "mode": "task",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.9697,
+        "ci_lower": 0.8468,
+        "ci_upper": 0.9946,
+        "success_count": 32,
+        "total": 33,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 0.9697,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {
+      "intent_misunderstanding": 1
+    },
+    "dimensions": null,
+    "performance": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 0.9697,
+        "reproducibility": 1.0,
+        "avg_latency_ms": 1448,
+        "tokens_in": 96963,
+        "tokens_out": 18090,
+        "total_tokens": 115053,
+        "cost": 0.0,
+        "cost_per_success": 0.0
+      }
+    ],
+    "stratified": {
+      "easy": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "medium": {
+        "total": 23,
+        "success": 23,
+        "success_rate": 1.0
+      },
+      "hard": {
+        "total": 10,
+        "success": 9,
+        "success_rate": 0.9
+      },
+      "weighted": 0.9571
+    },
+    "judgment": {
+      "conclusion": "go",
+      "success_rate": 0.9697,
+      "thresholds": {
+        "go": 0.8,
+        "conditional_go": 0.7
+      },
+      "best_model": "deepseek-v4-pro"
+    }
+  }
+}

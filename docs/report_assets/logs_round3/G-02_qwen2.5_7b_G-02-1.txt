@@ -1,0 +1,27 @@
+case=G-02 model=qwen2.5:7b task=G-02-1
+status=success fail_mode=None steps=0
+e2e_ms=2768 tokens_in=63 tokens_out=69
+
+===== 输入数据准备 =====
+任务: Translate the following to Japanese. Use glossary term: 报价 -> 見積. 关于贵公司的产品报价，我们将在本周内确认并回复。
+判定要点: ["見積"]
+
+===== 操作步骤 =====
+1. 调用模型 qwen2.5:7b 生成回答
+2. 按判定要点自动校验: ["見積"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 关于貴社の製品の見積について、私たちの確認後、今週中にご返答いたします。 
+
+Here, I have translated the sentence and used the term "見積" (みづけ, mizuke) as per your request, which corresponds to "报价" (bào gé) in Chinese.
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+关于貴社の製品の見積について、私たちの確認後、今週中にご返答いたします。 
+
+Here, I have translated the sentence and used the term "見積" (みづけ, mizuke) as per your request, which corresponds to "报价" (bào gé) in Chinese.

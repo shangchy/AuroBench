@@ -1,0 +1,244 @@
+{
+  "evaluation_id": 74,
+  "name": "第3回-軸6 コーディング-dsv4pro-日本語データ",
+  "created_at": "2026-12-15T11:04:16.254184+00:00",
+  "dataset": {
+    "id": 7,
+    "name": "検証セット-軸6コーディング(C01~C06)",
+    "type": "task",
+    "questions": null,
+    "tasks": [
+      {
+        "id": "C-01",
+        "type": "bugfix",
+        "difficulty": "medium",
+        "prompt": "リポジトリ内のバグがあるすべての関数（calc.py の divide、string_ops.py の reverse_words、stats.py の average）を修正し、すべての pytest テストが通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c01_bugfix",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-02",
+        "type": "new_feature",
+        "difficulty": "medium",
+        "prompt": "リポジトリ内の未実装の機能（strutil.py の reverse_string、mathutil.py の gcd、listutil.py の flatten）をすべて実装し、すべての pytest テストが通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c02_new_feature",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-03",
+        "type": "refactor",
+        "difficulty": "medium",
+        "prompt": "リポジトリ内のすべてのモジュール（fib.py、data.py、parse.py）をリファクタリングし、入出力の動作を完全に変えずに実装のみを最適化して、すべての pytest テストが通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c03_refactor",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-04",
+        "type": "unit_test",
+        "difficulty": "medium",
+        "prompt": "リポジトリ内のすべての関数（calc.py の add/divide、validators.py の is_valid_email、converter.py の to_celsius）に単体テストを追加し、正常入力・境界値・異常入力をカバーして、pytest が通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c04_unit_test",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-05",
+        "type": "dependency",
+        "difficulty": "medium",
+        "prompt": "リポジトリ内のすべての旧式コード（legacy.py、old_loop.py、old_except.py）を現代的な Python スタイル（型アノテーション、f-string、リスト内包表記）にアップグレードし、機能を変えずに、すべての pytest テストが通るようにしてください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c05_dependency",
+        "verify": [
+          "python",
+          "-m",
+          "pytest",
+          "-q"
+        ],
+        "timeout_min": 8
+      },
+      {
+        "id": "C-06",
+        "type": "documentation",
+        "difficulty": "easy",
+        "judge": "human",
+        "prompt": "リポジトリ内のすべてのモジュール（merge.py、transform.py、query.py）に対して、完全な docstring と使用説明を生成してください。内容は正確で、架空の情報を含めないでください。",
+        "command": [
+          "opencode",
+          "run",
+          "{prompt}",
+          "--format",
+          "json",
+          "--model",
+          "litellm/{model}"
+        ],
+        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c06_documentation",
+        "timeout_min": 8
+      }
+    ]
+  },
+  "criteria": null,
+  "baseline": {
+    "opencode_version": "1.19.3",
+    "ollama_version": "0.40.21",
+    "litellm_base_url": "http://localhost:4000/v1",
+    "ollama_url": "http://localhost:11434",
+    "models": [
+      "deepseek-v4-pro"
+    ],
+    "price_table": {
+      "deepseek-r1:14b": {
+        "backend": "ollama_chat",
+        "api_base": "http://localhost:11434",
+        "model_id": "deepseek-r1:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "qwen2.5:14b": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "qwen2.5:14b",
+        "input_price": 0,
+        "output_price": 0
+      },
+      "deepseek-v4-pro": {
+        "backend": "litellm",
+        "api_base": "http://localhost:4000/v1",
+        "model_id": "deepseek-v4-pro",
+        "input_price": 0,
+        "output_price": 0
+      }
+    }
+  },
+  "data_quality": [],
+  "result_summary": {
+    "mode": "task",
+    "ranking": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 1.0,
+        "ci_lower": 0.6097,
+        "ci_upper": 1.0,
+        "success_count": 6,
+        "total": 6,
+        "reproducibility": 1.0,
+        "judgment": {
+          "conclusion": "go",
+          "success_rate": 1.0,
+          "thresholds": {
+            "go": 0.8,
+            "conditional_go": 0.7
+          }
+        }
+      }
+    ],
+    "fail_modes": {},
+    "dimensions": null,
+    "performance": [
+      {
+        "model": "deepseek-v4-pro",
+        "success_rate": 1.0,
+        "reproducibility": 1.0,
+        "avg_latency_ms": 0,
+        "tokens_in": 601572,
+        "tokens_out": 11356,
+        "total_tokens": 612928,
+        "cost": 0.0,
+        "cost_per_success": 0.0
+      }
+    ],
+    "stratified": {
+      "easy": {
+        "total": 1,
+        "success": 1,
+        "success_rate": 1.0
+      },
+      "medium": {
+        "total": 5,
+        "success": 5,
+        "success_rate": 1.0
+      },
+      "hard": {
+        "total": 0,
+        "success": 0,
+        "success_rate": null
+      },
+      "weighted": 1.0
+    },
+    "judgment": {
+      "conclusion": "go",
+      "success_rate": 1.0,
+      "thresholds": {
+        "go": 0.8,
+        "conditional_go": 0.7
+      },
+      "best_model": "deepseek-v4-pro"
+    }
+  }
+}

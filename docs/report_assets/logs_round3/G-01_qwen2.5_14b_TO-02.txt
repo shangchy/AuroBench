@@ -1,0 +1,38 @@
+case=G-01 model=qwen2.5:14b task=TO-02
+status=success fail_mode=None steps=4
+e2e_ms=9716 tokens_in=2050 tokens_out=73
+
+===== 输入数据准备 =====
+任务: 以下の複数ステップの操作を完了し、最終成果物を自動検証可能にしてください：data/input.txt を読み取り、行数を数え、data/line_count.txt に行数を書き込んでください。
+工作目录: D:\workspace\AuroBench\_gencoderepo\tool
+命令: opencode run {prompt} --format json --model litellm/{model}
+校验命令: python scripts/verify_tool.py TO-02（执行时自动解析为可用 Python 解释器）
+数据准备: 任务开始前 git checkout 复位基准仓库
+
+===== 操作步骤 =====
+1. 校验: python scripts/verify_tool.py TO-02
+
+===== 实施结果物 =====
+verify: PASS: TO-02
+
+===== stderr/stdout detail =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"step_start","timestamp":1797325013777,"sessionID":"ses_d8714d790ffemnrSshfjhoZ992","part":{"id":"prt_278eb430e001Ip6doL5hHX5zLG","messageID":"msg_278eb2a3f001evCQW3HYxZ1K9L","sessionID":"ses_d8714d790ffemnrSshfjhoZ992","snapshot":"26029e50ce43f61db4bead88673b5afc0fc430e5","type":"step-start"}}
+{"type":"step_finish","timestamp":1797325013948,"sessionID":"ses_d8714d790ffemnrSshfjhoZ992","part":{"id":"prt_278eb43b4001OMT86hzn64eN4n","reason":"stop","snapshot":"26029e50ce43f61db4bead88673b5afc0fc430e5","messageID":"msg_278eb2a3f001evCQW3HYxZ1K9L","sessionID":"ses_d8714d790ffemnrSshfjhoZ992","type":"step-finish","tokens":{"total":2123,"input":2050,"output":73,"reasoning":0,"cache":{"write":0,"read":0}},"cost":0}}
+
+[verify] PASS: TO-02
+
+
+===== output (NDJSON) =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"step_start","timestamp":1797325013777,"sessionID":"ses_d8714d790ffemnrSshfjhoZ992","part":{"id":"prt_278eb430e001Ip6doL5hHX5zLG","messageID":"msg_278eb2a3f001evCQW3HYxZ1K9L","sessionID":"ses_d8714d790ffemnrSshfjhoZ992","snapshot":"26029e50ce43f61db4bead88673b5afc0fc430e5","type":"step-start"}}
+{"type":"step_finish","timestamp":1797325013948,"sessionID":"ses_d8714d790ffemnrSshfjhoZ992","part":{"id":"prt_278eb43b4001OMT86hzn64eN4n","reason":"stop","snapshot":"26029e50ce43f61db4bead88673b5afc0fc430e5","messageID":"msg_278eb2a3f001evCQW3HYxZ1K9L","sessionID":"ses_d8714d790ffemnrSshfjhoZ992","type":"step-finish","tokens":{"total":2123,"input":2050,"output":73,"reasoning":0,"cache":{"write":0,"read":0}},"cost":0}}
+
+
+===== answer =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"step_start","timestamp":1797325013777,"sessionID":"ses_d8714d790ffemnrSshfjhoZ992","part":{"id":"prt_278eb430e001Ip6doL5hHX5zLG","messageID":"msg_278eb2a3f001evCQW3HYxZ1K9L","sessionID":"ses_d8714d790ffemnrSshfjhoZ992","snapshot":"26029e50ce43f61db4bead88673b5afc0fc430e5","type":"step-start"}}
+{"type":"step_finish","timestamp":1797325013948,"sessionID":"ses_d8714d790ffemnrSshfjhoZ992","part":{"id":"prt_278eb43b4001OM
