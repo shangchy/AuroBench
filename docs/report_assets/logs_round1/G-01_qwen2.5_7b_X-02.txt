@@ -1,0 +1,34 @@
+case=G-01 model=qwen2.5:7b task=X-02
+status=success fail_mode=None steps=0
+e2e_ms=229 tokens_in=184 tokens_out=22
+
+===== 输入数据准备 =====
+任务: 参考ファイル（X-01）から「会社名」を抽出し、JSON（フィールド名: 会社名）で出力してください。欠落は不可です。
+参考文件: documents_ja/extraction/X-01.txt
+判定要点: {"会社名": "株式会社サンプル"}
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents_ja/extraction/X-01.txt
+2. 调用模型 qwen2.5:7b 生成回答
+3. 按判定要点自动校验: {"会社名": "株式会社サンプル"}
+
+===== 实施结果物 =====
+rule 1/1｜答案: ```json
+{
+  "会社名": "株式会社サンプル"
+}
+```
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```json
+{
+  "会社名": "株式会社サンプル"
+}
+```

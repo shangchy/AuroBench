@@ -202,6 +202,10 @@ export const translations: Record<Locale, Record<string, Record<string, string>>
       go: 'Go',
       conditionalGo: '条件付 Go',
       noGo: 'No-Go',
+      resetEnv: '测试前重置',
+      resetEnvConfirm: '确认将测试环境恢复到基线并清理残留文件、卸载本地 Ollama 模型？（请确保无运行中的评测）',
+      resetEnvSuccess: '测试环境已重置（清理 {removed} 项，卸载模型：{models}）',
+      resetEnvFailed: '测试环境重置失败',
     },
     evalStatus: {
       pending: '待运行',
@@ -483,6 +487,10 @@ export const translations: Record<Locale, Record<string, Record<string, string>>
       go: 'Go',
       conditionalGo: '条件付 Go',
       noGo: 'No-Go',
+      resetEnv: 'テスト前リセット',
+      resetEnvConfirm: 'テスト環境をベースラインに戻し、残留ファイルを削除してローカル Ollama モデルを解放しますか？（実行中の評価がないことを確認してください）',
+      resetEnvSuccess: 'テスト環境をリセットしました（残留削除 {removed} 件、モデル解放：{models}）',
+      resetEnvFailed: 'テスト環境のリセットに失敗しました',
     },
     evalStatus: {
       pending: '待機中',
@@ -764,6 +772,10 @@ export const translations: Record<Locale, Record<string, Record<string, string>>
       go: 'Go',
       conditionalGo: 'Conditional Go',
       noGo: 'No-Go',
+      resetEnv: 'Reset Test Environment',
+      resetEnvConfirm: 'Reset the test workspace to baseline, delete residual files, and unload local Ollama models? (Ensure no evaluation is running.)',
+      resetEnvSuccess: 'Test environment reset (removed {removed} items, unloaded models: {models})',
+      resetEnvFailed: 'Failed to reset test environment',
     },
     evalStatus: {
       pending: 'Pending',

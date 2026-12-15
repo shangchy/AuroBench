@@ -16,7 +16,7 @@ import {
   Typography,
   message,
 } from 'antd'
-import { PlusOutlined, PlayCircleOutlined, BarChartOutlined, EditOutlined, FileTextOutlined } from '@ant-design/icons'
+import { PlusOutlined, PlayCircleOutlined, BarChartOutlined, EditOutlined, FileTextOutlined, ReloadOutlined } from '@ant-design/icons'
 import client from '../api/client'
 import { useI18n } from '../i18n'
 
@@ -43,6 +43,7 @@ export default function Evaluations() {
   const [keyword, setKeyword] = useState('')
   const [statusFilter, setStatusFilter] = useState<string | undefined>()
   const [loading, setLoading] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const [form] = Form.useForm()
 
   const statusLabel = (s: string) => t(`evalStatus.${s}`) === `evalStatus.${s}` ? s : t(`evalStatus.${s}`)
@@ -136,6 +137,24 @@ export default function Evaluations() {
     await client.delete(`/evaluations/${id}`)
     message.success(t('evaluations.deleteSuccess'))
     load()
+  }
+
+  const onResetEnvironment = async () => {
+    setResetting(true)
+    try {
+      const { data } = await client.post('/environment/reset')
+      const models = (data.unloaded_models || []).join(', ') || '-'
+      message.success(
+        (t('evaluations.resetEnvSuccess') as string)
+          .replace('{removed}', String((data.removed_files || []).length))
+          .replace('{models}', models),
+      )
+      load()
+    } catch (e: any) {
+      message.error(e?.response?.data?.detail || t('evaluations.resetEnvFailed'))
+    } finally {
+      setResetting(false)
+    }
   }
 
   const openEvidence = async (id: number) => {
@@ -237,9 +256,25 @@ export default function Evaluations() {
             options={['pending', 'queued', 'running', 'completed', 'failed'].map((s) => ({ value: s, label: statusLabel(s) }))}
           />
         </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>
-          {t('evaluations.add')}
-        </Button>
+        <Space>
+          <Popconfirm
+            title={t('evaluations.resetEnvConfirm')}
+            onConfirm={onResetEnvironment}
+            disabled={data.some((e) => e.status === 'running' || e.status === 'queued')}
+          >
+            <Button
+              danger
+              icon={<ReloadOutlined />}
+              loading={resetting}
+              disabled={data.some((e) => e.status === 'running' || e.status === 'queued')}
+            >
+              {t('evaluations.resetEnv')}
+            </Button>
+          </Popconfirm>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal()}>
+            {t('evaluations.add')}
+          </Button>
+        </Space>
       </div>
       <Table
         rowKey="id"

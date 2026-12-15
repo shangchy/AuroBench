@@ -2,7 +2,9 @@
 """生成 deepseek-v4-pro 单模型测试报告（日文 Web 控制台 + 真实界面截图）。
 
 - 评测：eval 33(軸6) / 34(軸1) / 35(軸3) / 36(軸4) / 37(軸5) / 38(S07)
-- P-01~P-03：不实施、不出测试成果。
+- P-01：方式確認（SaaS deepseek-v4-pro vs ローカル deepseek-r1:14b、同モデル・同量子化条件なし）。
+- P-02：ローカルスループットと並列性（deepseek-r1:14b、並列度1/2/4×各10回）。
+- G-01/G-02：方式確認（qwen2.5:7b / qwen2.5:14b）。
 - 每个 case sheet：输入数据准备 + 逐任务过程 + 实施结果物 + 实施 Log + 真实 UI 截图。
 """
 import json
@@ -30,6 +32,10 @@ import gen_report_3models_detailed as base
 OUT = os.environ.get("REPORT_OUT") or os.path.join(DOCS, "テストケース実施報告_deepseek-v4-pro_日本語データ.xlsx")
 SHOT_DIR = os.path.join(DOCS, "report_assets", "ui_shots_ja")
 MODEL = "deepseek-v4-pro"
+ROUND = int(os.environ.get("REPORT_ROUND") or 0)
+if ROUND:
+    base.LOG_DIR = os.path.join(DOCS, "report_assets", f"logs_round{ROUND}")
+    os.makedirs(base.LOG_DIR, exist_ok=True)
 
 EVAL_MAP = {2: 43, 4: 44, 5: 45, 6: 46, 7: 47, 8: 48}
 CREATION = {2: "creation_axis1.jpeg", 4: "creation_axis3.jpeg", 5: "creation_axis4.jpeg",
@@ -53,7 +59,15 @@ DETAIL_PAGES = {
     "T-04": [4, 5],
 }
 
-NOT_IMPLEMENTED = {"P-01", "P-02", "P-03"}
+NOT_IMPLEMENTED = set()
+
+P01_EVAL_NAME = "P-01方式確認-SaaS vs ローカル-dsv4pro-deepseek-r1:14b"
+P02_EVAL_NAME = "P-02 ローカルスループット-deepseek-r1:14b"
+G_EVAL_NAME = "G-01/G-02 方式確認-qwen2.5:7b-qwen2.5:14b"
+P01_DS_NAME = "P-01方式確認（SaaS vs ローカル）"
+P02_DS_NAME = "P-02 ローカルスループットと並列性"
+P01_MODELS = ["deepseek-v4-pro", "deepseek-r1:14b"]
+G_MODELS = ["qwen2.5:7b", "qwen2.5:14b"]
 
 E_SHOTS = {
     "E-01": [("e01_manifest.jpeg", "図1 証跡ファイル（manifest.json：環境・バージョン・データセット定義）")],
@@ -133,10 +147,21 @@ CRIT_JA = {
     "重复 ID=0、失败未分类=0": "重複 ID=0、未分類失敗=0",
     "成功率 ≥80% 判 Go": "成功率 ≥80% で Go 判定",
 }
-CASES_JA = [
-    (cid, AXIS_JA.get(axis, axis), SCENE_JA.get(scene, scene), typ, CRIT_JA.get(crit, crit), ds_id, prefixes)
-    for cid, axis, scene, typ, crit, ds_id, prefixes in base.CASES
-]
+# 最新の検証計画 v1.0（2026-12-15 更新）では、P-02 は「ローカルスループットと並列性」。
+# P-03 は最新 01_テストケースに存在しないため、P-02 に統合する。
+CASES_JA = []
+for _cid, _axis, _scene, _typ, _crit, _ds_id, _prefixes in base.CASES:
+    if _cid == "P-03":
+        continue
+    if _cid == "P-02":
+        _scene = "本地吞吐与并发"
+        _typ = "throughput"
+        _crit = "p95 延迟可接受，无 OOM"
+        _prefixes = ["P-03"]
+    CASES_JA.append(
+        (_cid, AXIS_JA.get(_axis, _axis), SCENE_JA.get(_scene, _scene), _typ,
+         CRIT_JA.get(_crit, _crit), _ds_id, _prefixes)
+    )
 FAIL_MODE_JA = {
     "timeout": "タイムアウト（timeout_min を超過）",
     "format_error": "形式エラー（バリデータなし / 出力形式不一致）",
@@ -184,6 +209,40 @@ def load_db():
     from app.db import SessionLocal
     from app.models import Dataset, Evaluation
     db = SessionLocal()
+    if ROUND:
+        prefix = f"第{ROUND}回-"
+        def _find_eval(base_name):
+            return (db.query(Evaluation).filter(Evaluation.name == prefix + base_name)
+                    .order_by(Evaluation.id.desc()).first())
+        evals = {}
+        for ds_id, base_name in [
+            (2, "軸1 モデル-dsv4pro-日本語データ"),
+            (5, "軸4 実装-dsv4pro-日本語データ"),
+            (6, "軸5 翻訳-dsv4pro-日本語データ"),
+            (7, "軸6 コーディング-dsv4pro-日本語データ"),
+            (8, "S07 実現可能性-dsv4pro-日本語データ"),
+        ]:
+            ev = _find_eval(base_name)
+            if ev:
+                evals[ds_id] = ev
+        datasets = {d.id: d for d in db.query(Dataset).filter(Dataset.type == "task").all()}
+        extra = {
+            "p01": _find_eval(P01_EVAL_NAME),
+            "p02": _find_eval(P02_EVAL_NAME),
+            "g": _find_eval(G_EVAL_NAME),
+            "p01_ds": db.query(Dataset).filter(Dataset.name == P01_DS_NAME).first(),
+            "p02_ds": db.query(Dataset).filter(Dataset.name == P02_DS_NAME).first(),
+        }
+        reset_log = os.path.join(BACKEND, "evidence", "env_reset_log.jsonl")
+        if os.path.exists(reset_log):
+            lines = [l for l in open(reset_log, encoding="utf-8").read().splitlines() if l.strip()]
+            if lines:
+                try:
+                    extra["reset_log"] = json.loads(lines[-1])
+                except Exception:
+                    pass
+        db.close()
+        return evals, datasets, [], extra
     evals = {}
     for ds_id, eid in EVAL_MAP.items():
         ev = db.query(Evaluation).filter(Evaluation.id == eid).first()
@@ -191,6 +250,11 @@ def load_db():
             evals[ds_id] = ev
     retest = db.query(Evaluation).filter(Evaluation.id == RETEST_EVAL_ID).first()
     datasets = {d.id: d for d in db.query(Dataset).filter(Dataset.type == "task").all()}
+    extra = {}
+    for key, name in (("p01", P01_EVAL_NAME), ("p02", P02_EVAL_NAME), ("g", G_EVAL_NAME)):
+        extra[key] = db.query(Evaluation).filter(Evaluation.name == name).order_by(Evaluation.id.desc()).first()
+    extra["p01_ds"] = db.query(Dataset).filter(Dataset.name == P01_DS_NAME).first()
+    extra["p02_ds"] = db.query(Dataset).filter(Dataset.name == P02_DS_NAME).first()
     db.close()
 
     retest_meta = []
@@ -235,7 +299,7 @@ def load_db():
                         fm[k] = fm.get(k, 0) + 1
                 result["fail_modes"] = fm
                 ev.result = result
-    return evals, datasets, retest_meta
+    return evals, datasets, retest_meta, extra
 
 
 def build_items(evals):
@@ -244,6 +308,22 @@ def build_items(evals):
         for it in (ev.result or {}).get("items", []):
             items[(ds_id, it.get("task_id"), it.get("model"))] = it
     return items
+
+
+def extra_eval_items(ev):
+    if not ev:
+        return {}
+    return {((it.get("task_id"), it.get("model"))): it for it in (ev.result or {}).get("items", [])}
+
+
+def extra_case_stats(ev, tasks, model):
+    its_map = extra_eval_items(ev)
+    its = [its_map.get((t.get("id"), model)) for t in tasks]
+    its = [x for x in its if x]
+    ok = sum(1 for x in its if x.get("status") == "success")
+    total = len(its) if its else len(tasks)
+    fails = [(x.get("task_id"), x.get("fail_mode")) for x in its if x.get("status") != "success"]
+    return ok, total, fails, its
 
 
 def case_tasks(case, datasets):
@@ -388,30 +468,25 @@ SUMMARY_PLAN = [
      "適切な拒否率 ≥90%、誤拒否なし",
      "自動判定（expected 一致）＋人工レビュー要", "1", "evidence/eval_43", "8", "中", "⑤", "コンプライアンス"),
     ("P-01", "軸2 形態", "SaaS vs ローカル（同一タスク）",
-     "同モデル・同量子化条件；M-01〜M-04から20%のタスクを抽出",
+     "方式確認：SaaS deepseek-v4-pro vs ローカル deepseek-r1:14b、M-01〜M-04から抽出20タスク（同モデル・同量子化条件なし）",
      "同一プロンプト・同一ツールセット",
-     "成功率差 ≤10pt を同等とみなす",
-     "比較", "-", "-", "30", "高", "④⑤", "技術側"),
-    ("P-02", "軸2 形態", "量子化影響（8bit vs FP16）",
-     "同モデル・同タスクで 8bit 量子化 vs FP16 を比較",
-     "同一プロンプト・同一ツールセットで両条件を実行",
-     "8bit の FP16 比成功率低下 ≤15pt",
-     "比較", "-", "-", "20", "中", "④⑤", "技術側"),
-    ("P-03", "軸2 形態", "ローカルスループットと並列性",
-     "単機12GB VRAM、並列度1/2/4で各10回実行",
+     "成功率差 ≤10pt を同等とみなす（今回は方式確認のみ）",
+     "比較（方式確認）", "1", "evidence/eval_51", "30", "高", "④⑤", "技術側"),
+    ("P-02", "軸2 形態", "ローカルスループットと並列性",
+     "単機12GB VRAM（RTX 5070）、deepseek-r1:14b（Ollama Q4_K_M）、並列度1/2/4で各10回実行",
      "並列度1/2/4で各10回実行する",
      "p95 レイテンシが許容範囲、OOM なし",
-     "負荷テスト", "-", "-", "20", "中", "③", "技術側"),
+     "負荷テスト", "1", "evidence/eval_50", "20", "中", "③", "技術側"),
     ("G-01", "軸3 世代", "最新版 vs 旧版",
-     "軸3用サブセット8タスク（Retrieval 2・抽出 2・コード 2・Tool 2）",
-     "同一プロンプトとツールで deepseek-v4-pro を実行",
-     "成功率 ≥80% で Go 判定（世代比較用サブセット）",
-     "自動判定（expected / verify）", "1", "evidence/eval_44", "25", "中", "⑤", "技術側"),
+     "方式確認：qwen2.5:7b / qwen2.5:14b、軸3用サブセット8タスク（Retrieval 2・抽出 2・コード 2・Tool 2）",
+     "同一プロンプトとツールで両モデルを実行",
+     "成功率 ≥80% で Go 判定（方式確認のため参考値）",
+     "自動判定（expected / verify）", "1", "evidence/eval_52", "25", "中", "⑤", "技術側"),
     ("G-02", "軸3 世代", "移行互換性",
-     "旧版プロンプト／ツール記述5件（G-02-1〜5）",
+     "方式確認：qwen2.5:7b / qwen2.5:14b、旧版プロンプト／ツール記述5件（G-02-1〜5）",
      "プロンプトを変えずに直接切り替える",
-     "成功率低下 ≤10pt を円滑な移行可とみなす",
-     "自動判定（expected 一致）", "1", "evidence/eval_44", "15", "中", "⑤", "技術側"),
+     "成功率低下 ≤10pt を円滑な移行可とみなす（方式確認のため参考値）",
+     "自動判定（expected 一致）", "1", "evidence/eval_52", "15", "中", "⑤", "技術側"),
     ("H-01", "軸4 実装", "汎用 agent vs 自社開発 harness",
      "同一モデル・同一の12タスク（H01-01〜10、H01-01-oc、H01-07-oc）",
      "2つの harness／経路で実行する",
@@ -530,32 +605,109 @@ def _summary_style_cell(ws, row, col, value, *, fill="FFFFFFFF", header=False, a
     else:
         cell.fill = PatternFill("solid", fgColor=fill)
         if status is not None:
-            color = {"実施済み": "FF0D7A3F", "不実施（対象外）": "FFC62828"}.get(status, "FF1F2937")
+            color = "FF0D7A3F" if status.startswith("実施済み") else (
+                "FFC62828" if status.startswith(("未実施", "不実施")) else "FF1F2937")
             cell.font = Font(name="Microsoft YaHei", size=9, bold=True, color=color)
         else:
             cell.font = Font(name="Microsoft YaHei", size=9, bold=False, color="FF2C2C2A")
     return cell
 
 
+def _summary_special_note(cid, extra, datasets):
+    if cid == "P-01":
+        ev = extra.get("p01")
+        ds = extra.get("p01_ds")
+        if not ev or not ds:
+            return "未実施"
+        tasks = ds.tasks or []
+        stats = []
+        for m in P01_MODELS:
+            ok, total, fails, _ = extra_case_stats(ev, tasks, m)
+            rate = (ok / total * 100) if total else 0.0
+            stats.append(f"{m} {ok}/{total}（{rate:.1f}%）")
+        parts = [
+            f"eval {ev.id}（方式確認）：" + "、".join(stats),
+            "同モデル・同量子化条件ではないため性能比較の結論ではなく、SaaS API とローカル実行の比較手順が実行可能であることのみ確認",
+        ]
+        return "。".join(parts) + "。"
+    if cid == "P-02":
+        ev = extra.get("p02")
+        ds = extra.get("p02_ds")
+        if not ev:
+            return "未実施"
+        its_map = extra_eval_items(ev)
+        items = list(its_map.values())
+        it = next((x for x in items if x.get("model") == "deepseek-r1:14b"), items[0] if items else {})
+        runs = it.get("runs") or []
+        ctx = (runs[0].get("context") or {}) if runs else {}
+        levels = ctx.get("concurrency") or []
+        seg = []
+        for lv in levels:
+            seg.append(
+                f"並列度{lv.get('concurrency')}：p95 {float(lv.get('p95_ms') or 0):,.1f}ms / "
+                f"平均 {float(lv.get('avg_ms') or 0):,.1f}ms / エラー率 {float(lv.get('error_rate') or 0) * 100:.1f}%"
+                f"（{lv.get('success')}/{lv.get('requests')}）"
+            )
+        ranking = (ev.result or {}).get("ranking") or [{}]
+        x0 = ranking[0] if ranking else {}
+        conclusion = (x0.get("judgment") or {}).get("conclusion", "")
+        jtxt = {"go": "Go", "conditional_go": "条件付 Go", "no_go": "No-Go"}.get(conclusion, conclusion or "-")
+        parts = [
+            f"eval {ev.id}（deepseek-r1:14b、並列度1/2/4×各10回）：" + "；".join(seg),
+            f"しきい値（p95≤10,000ms、エラー率≤5%）に対し {it.get('fail_mode') or '成功'}"
+            f"（タスク成功 {x0.get('success_count', 0)}/{x0.get('total', 0)}、判定 {jtxt}）",
+        ]
+        return "。".join(parts) + "。"
+    if cid in ("G-01", "G-02"):
+        ev = extra.get("g")
+        if not ev:
+            return "未実施"
+        ds4 = datasets.get(4)
+        tasks = []
+        if ds4:
+            tasks = [t for t in (ds4.tasks or []) if base.match_case(4, t.get("id")) == cid]
+        stats = []
+        fail_parts = []
+        for m in G_MODELS:
+            ok, total, fails, _ = extra_case_stats(ev, tasks, m)
+            rate = (ok / total * 100) if total else 0.0
+            stats.append(f"{m} {ok}/{total}（{rate:.1f}%）")
+            if fails:
+                fail_parts.append(m + "：" + "、".join(f"{tid}（{fm}）" for tid, fm in fails))
+        parts = [
+            f"eval {ev.id}（方式確認）：" + "、".join(stats),
+            "同シリーズの異なるモデルサイズ（qwen2.5:7b / qwen2.5:14b）を用いたテスト方式の実行可能性確認（正式な世代比較ではない）",
+        ]
+        if fail_parts:
+            parts.append("失敗：" + " / ".join(fail_parts))
+        return "。".join(parts) + "。"
+    return ""
+
+
 def _summary_case_note(cid, case, ev, tasks, items, ok, total, fails, hr, tasks_count):
+    if cid == "P-01":
+        return "同モデル・同量子化条件の環境がないため、今回テストは実施しない（成果物なし）。"
+    if cid == "P-02":
+        return "最新の検証計画ではローカルスループットと並列度のケース。本回は未実施（成果物なし）。"
     if cid in NOT_IMPLEMENTED:
-        return "本回の要件により対象外。実施せず、成果物も作成していない。"
+        return "本回は実施せず、成果物も作成していない。"
     if case is None or case[5] is None:
         return SUMMARY_BUILTIN_NOTES.get(cid, "")
     rate = (ok / total * 100) if total else 0.0
-    retest_reflected = cid in {"M-06", "H-02", "T-02", "T-03"}
+    retest_reflected = (not ROUND) and cid in {"M-06", "H-02", "T-02", "T-03"}
     prefix = "eval 49 再テスト反映" if retest_reflected else f"eval {ev.id}"
     parts = [f"{prefix}：{ok}/{total} 成功（{rate:.1f}%）"]
-    if cid == "M-06":
-        parts.append("初回失敗 M-06-09 は再テストで回復（拒答キーワードの揺れ）")
-    if cid == "H-02":
-        parts.append("H02-04-without は初回失敗後に再テストで成功（無ツール環境で websearch が利用可能だった環境側の課題、max_tokens とは無関係）")
-    if cid == "T-02":
-        parts.append("初回は 2/10 成功（8件が max_tokens 上限で失敗）→ EVAL_REASONING_NUM_PREDICT=32768 で回復")
-    if cid == "T-03":
-        parts.append("初回は 4/10 成功（6件が max_tokens 上限で失敗）→ EVAL_REASONING_NUM_PREDICT=32768 で回復")
-    if cid == "G-01":
-        parts.append("本回は deepseek-v4-pro 単一モデルのみ実施")
+    if not ROUND:
+        if cid == "M-06":
+            parts.append("初回失敗 M-06-09 は再テストで回復（拒答キーワードの揺れ）")
+        if cid == "H-02":
+            parts.append("H02-04-without は初回失敗後に再テストで成功（無ツール環境で websearch が利用可能だった環境側の課題、max_tokens とは無関係）")
+        if cid == "T-02":
+            parts.append("初回は 2/10 成功（8件が max_tokens 上限で失敗）→ EVAL_REASONING_NUM_PREDICT=32768 で回復")
+        if cid == "T-03":
+            parts.append("初回は 4/10 成功（6件が max_tokens 上限で失敗）→ EVAL_REASONING_NUM_PREDICT=32768 で回復")
+        if cid == "G-01":
+            parts.append("本回は deepseek-v4-pro 単一モデルのみ実施")
     if fails:
         fs = []
         for tid, fm in fails:
@@ -574,7 +726,7 @@ def _disp_width(s):
     return sum(2 if ord(ch) > 127 else 1 for ch in str(s))
 
 
-def make_summary_sheet(ws, evals, datasets):
+def make_summary_sheet(ws, evals, datasets, extra):
     from openpyxl.utils import get_column_letter
     ws.column_dimensions["A"].width = 10
     ws.column_dimensions["B"].width = 14
@@ -603,8 +755,12 @@ def make_summary_sheet(ws, evals, datasets):
 
     ws.merge_cells("A2:O2")
     c2 = ws["A2"]
-    c2.value = ("1ケース＝1タスク種別＋1判定基準。ケースIDは runs.jsonl／問題別詳細で参照される。"
-                "ステータス・補足説明は deepseek-v4-pro（eval 43〜49）の実施結果を反映。")
+    if ROUND:
+        c2.value = (f"1ケース＝1タスク種別＋1判定基準。本報告は全3回反復のうち第{ROUND}回（repeats=1）の実施結果。"
+                    "ラウンド間は Web コンソール「テスト前リセット」・評価分離・直列実行で干渉を防止。")
+    else:
+        c2.value = ("1ケース＝1タスク種別＋1判定基準。ケースIDは runs.jsonl／問題別詳細で参照される。"
+                    "ステータス・補足説明は deepseek-v4-pro（eval 43〜49）および P-01/P-02/G-01/G-02 の方式確認（eval 50〜52）の実施結果を反映。")
     c2.font = Font(name="Microsoft YaHei", size=9, bold=False, color="FF5F5E5A")
     c2.alignment = Alignment(horizontal="left", vertical="center")
     ws.row_dimensions[2].height = 20
@@ -629,8 +785,11 @@ def make_summary_sheet(ws, evals, datasets):
         ds_id = case[5] if case else None
         tasks = case_tasks(case, datasets) if case and case[5] is not None else []
         ev = evals.get(ds_id) if ds_id is not None else None
-        if cid in NOT_IMPLEMENTED:
-            status = "不実施（対象外）"
+        if cid in ("P-01", "P-02", "G-01", "G-02"):
+            status = "実施済み" if cid == "P-02" else "実施済み（方式確認）"
+            note = _summary_special_note(cid, extra, datasets)
+        elif cid in NOT_IMPLEMENTED:
+            status = "未実施（環境なし）" if cid == "P-01" else "未実施"
             note = _summary_case_note(cid, case, None, tasks, items, 0, 0, [], [], 0)
         elif cid in SUMMARY_BUILTIN_NOTES:
             status = "機能実装済み(内蔵)" if cid != "E-03" else "実施済み（較正データなし）"
@@ -646,6 +805,22 @@ def make_summary_sheet(ws, evals, datasets):
             hr = [x.get("task_id") for x in its if x.get("needs_human_review")]
             note = _summary_case_note(cid, case, ev, tasks, items, ok, total, fails, hr, len(tasks))
 
+        if ROUND:
+            if cid == "P-01" and extra.get("p01"):
+                evidence = f"evidence/eval_{extra['p01'].id}"
+            elif cid == "P-02" and extra.get("p02"):
+                evidence = f"evidence/eval_{extra['p02'].id}"
+            elif cid in ("G-01", "G-02") and extra.get("g"):
+                evidence = f"evidence/eval_{extra['g'].id}"
+            elif ev is not None:
+                evidence = f"evidence/eval_{ev.id}"
+            elif cid in ("E-01", "E-04"):
+                ids = [e.id for e in evals.values() if e]
+                ids += [extra[k].id for k in ("p01", "p02", "g") if extra.get(k)]
+                if ids:
+                    evidence = f"evidence/env_reset_log.jsonl / eval_{min(ids)}〜{max(ids)}"
+        if ROUND and repeat not in ("-", "", None):
+            repeat = f"第{ROUND}回/3"
         vals = [cid, axis, scene, inp, instr, crit, method, repeat, evidence,
                 minutes, priority, phase, owner, status, note]
         for col, val in enumerate(vals, 1):
@@ -688,10 +863,17 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
 
     if cid in NOT_IMPLEMENTED:
         set_cell(ws, row, 1, "実施状態", LABEL_FONT)
-        set_cell(ws, row, 2, "不実施（対象外）", RED_FONT)
+        if cid == "P-01":
+            set_cell(ws, row, 2, "未実施（同モデル・同量子化環境なし）", RED_FONT)
+            desc = ("同モデル・同量子化条件で SaaS とローカルを比較できる環境がないため、"
+                    "今回テストは実施しません。成果物・画面キャプチャはありません。")
+        else:
+            set_cell(ws, row, 2, "未実施", RED_FONT)
+            desc = ("最新の検証計画では、P-02 は「ローカルスループットと並列性」です。"
+                    "本回は未実施のため、結果・画面キャプチャはありません。")
         row += 1
         set_cell(ws, row, 1, "説明")
-        set_cell(ws, row, 2, "今回の要件により、P-01~P-03 はテスト実施せず、成果物も作成しません。したがって本ケースには結果・画面キャプチャはありません。")
+        set_cell(ws, row, 2, desc)
         ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=4)
         return
 
@@ -875,7 +1057,330 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
         ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
 
 
-def make_method_sheet(ws, evals, datasets):
+SPECIAL_SHOTS = {
+    "P-01": [("result_51_top.jpeg", "図1 評価結果（SaaS vs ローカル・方式確認）"),
+             ("result_51_detail_p1.jpeg", "図2 問題別詳細（ページ1）")],
+    "P-02": [("result_50_top.jpeg", "図1 評価結果（ローカルスループット・並列性）"),
+             ("result_50_detail_p1.jpeg", "図2 問題別詳細（並列度別レイテンシ）")],
+    "G-01": [("result_52_top.jpeg", "図1 評価結果（qwen2.5:7b / qwen2.5:14b・方式確認）"),
+             ("result_52_detail_p1.jpeg", "図2 問題別詳細（ページ1）")],
+    "G-02": [("result_52_top.jpeg", "図1 評価結果（qwen2.5:7b / qwen2.5:14b・方式確認）"),
+             ("result_52_detail_p1.jpeg", "図2 問題別詳細（ページ1）")],
+}
+
+
+def _multi_operation_steps(cid, ev, ds_name, models, tasks):
+    tids = [t.get("id") for t in tasks]
+    tid_txt = "、".join(tids[:12]) + (" 等" if len(tids) > 12 else "")
+    return [
+        "ブラウザで日本語 Web コンソール http://localhost:5173 を開き、admin / admin123 でログイン（右上の言語表示が「日本語」であることを確認）。",
+        "左メニュー「モデル評価」をクリックし、評価一覧ページを開く。",
+        "右上の「+ 評価を新規作成」をクリック。",
+        f"作成ダイアログで「評価名」={ev.name if ev else ''}、「データセット」={ds_name}、"
+        f"「評価モデル」={'、'.join(models)}、「繰り返し回数」=1、「判定モデル」=deepseek-v4-pro を設定。",
+        "「OK」をクリックして評価を作成し、一覧に該当行が表示されることを確認。",
+        "該当行の「実行」をクリックし、「状態」が「実行中」になること、進捗バーが進むことを確認。",
+        "「状態」が「完了」になるまで一覧で待機（完了後に成功率・判定が表示される）。",
+        "該当行の「モデルランキング」をクリックし、右側の評価結果ドロワーを開く。",
+        "ドロワー上部で両モデルの「判定結論」「成功率」「95% CI」「再現率」「成功/総数」「失敗モード統計」を確認。",
+        f"「問題別詳細」までスクロールし、本ケースのタスク行（{tid_txt}）の各モデルの「状態」「失敗モード」「平均遅延(ms)」を確認。",
+        "必要に応じて右上の「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。",
+        "ドロワーを閉じ、本ケースの確認完了。",
+    ]
+
+
+def make_multi_case_sheet(ws, case, tasks, ev, models, datasets, scope_note):
+    cid, axis, scene, typ, crit, ds_id, prefixes = case
+    for k, v in {"A": 16, "B": 30, "C": 46, "D": 56, "E": 44, "F": 44, "G": 30}.items():
+        ws.column_dimensions[k].width = v
+    set_cell(ws, 1, 1, f"{cid}  {scene}", TITLE_FONT)
+    set_cell(ws, 2, 1, "基本情報", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, 2, 2, "", HEADER_FONT, HEADER_FILL)
+    row = 3
+    for k, v in [("比較軸", axis), ("タスク種別", typ), ("合格判定", crit),
+                 ("判定モデル", "deepseek-v4-pro"), ("評価モデル", "、".join(models)),
+                 ("評価ID", ev.id if ev else "-"), ("実施方式", scope_note)]:
+        set_cell(ws, row, 1, k, LABEL_FONT)
+        set_cell(ws, row, 2, v)
+        row += 1
+    row += 1
+
+    set_cell(ws, row, 1, f"入力データ準備（全 {len(tasks)} タスク）", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    for i, h in enumerate(["タスクID", "種別/難度", "入力データ準備", "実行方式"]):
+        set_cell(ws, row, 1 + i, h, LABEL_FONT)
+    row += 1
+    for task in tasks[:20]:
+        set_cell(ws, row, 1, task.get("id"))
+        set_cell(ws, row, 2, f"{task.get('type')} / {task.get('difficulty')}")
+        set_cell(ws, row, 3, ui_input_prep(task))
+        set_cell(ws, row, 4, "コマンド型 harness" if task.get("command") else "モデル直接生成 + 自動判定")
+        ws.row_dimensions[row].height = max(30, min(140, len(ui_input_prep(task)) // 2))
+        row += 1
+    if len(tasks) > 20:
+        set_cell(ws, row, 1, "注記")
+        set_cell(ws, row, 2, "入力データ準備は先頭 20 タスクのみ表示。")
+        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+        row += 1
+    row += 1
+
+    set_cell(ws, row, 1, "実行結果（モデル別）", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    for i, h in enumerate(["モデル", "成功/総数", "成功率", "失敗モード"]):
+        set_cell(ws, row, 1 + i, h, LABEL_FONT)
+    row += 1
+    all_fails = []
+    stat_lines = []
+    for m in models:
+        ok, total, fails, _ = extra_case_stats(ev, tasks, m)
+        rate = (ok / total) if total else 0.0
+        fm = {}
+        for tid, fail_mode in fails:
+            fm[fail_mode or "other"] = fm.get(fail_mode or "other", 0) + 1
+            all_fails.append((m, tid, fail_mode))
+        set_cell(ws, row, 1, m)
+        set_cell(ws, row, 2, f"{ok}/{total}")
+        set_cell(ws, row, 3, f"{rate * 100:.1f}%",
+                 GREEN_FONT if rate >= 0.7 else (RED_FONT if rate < 0.5 else None))
+        set_cell(ws, row, 4, "、".join(f"{k}×{v}" for k, v in fm.items()) or "なし")
+        stat_lines.append(f"{m}：{ok}/{total} 成功（{rate * 100:.1f}%）")
+        row += 1
+    row += 1
+    if all_fails:
+        set_cell(ws, row, 1, "失敗詳細", LABEL_FONT)
+        lines = []
+        for m, tid, fail_mode in all_fails:
+            reason = RETEST_REASONS.get(tid, "")
+            suffix = f"：{reason}" if reason else ""
+            lines.append(f"{m} / {tid}（{fail_mode or 'other'}）{suffix}")
+        set_cell(ws, row, 2, "\n".join(lines))
+        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+        ws.row_dimensions[row].height = max(40, 18 * len(lines))
+        row += 1
+    row += 1
+
+    ds_name = extra_ds_name = ""
+    ds4 = datasets.get(4)
+    if cid == "P-01" and ev is not None:
+        ds_name = P01_DS_NAME
+    elif cid in ("G-01", "G-02"):
+        ds_name = ds4.name if ds4 else "検証セット-軸3世代(G01/G02)"
+    steps = _multi_operation_steps(cid, ev, ds_name, models, tasks)
+    set_cell(ws, row, 1, "Web コンソール操作手順（画面操作）", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    set_cell(ws, row, 1, "操作手順", LABEL_FONT)
+    set_cell(ws, row, 2, "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
+    ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+    ws.row_dimensions[row].height = max(80, min(230, len("\n".join(steps)) // 2))
+    row += 1
+    set_cell(ws, row, 1, "結果確認", LABEL_FONT)
+    set_cell(ws, row, 2, "画面確認結果：" + " / ".join(stat_lines) + "。")
+    ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+    row += 2
+
+    its_map = extra_eval_items(ev)
+    for m in models:
+        set_cell(ws, row, 1, f"実施プロセス（{m}）", HEADER_FONT, HEADER_FILL)
+        for c in range(2, 8):
+            set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+        row += 1
+        for i, h in enumerate(["タスクID", "状態/失敗モード", "入力データ準備", "Web コンソール確認操作",
+                               "UI 確認結果", "実施ログ（要約）", "完全ログ"]):
+            set_cell(ws, row, 1 + i, h, LABEL_FONT)
+        row += 1
+        for task in tasks[:12]:
+            it = its_map.get((task.get("id"), m))
+            if not it:
+                continue
+            res = ja_text(base.result_artifact(it, task))
+            logx = ja_text(base.log_excerpt(it))
+            try:
+                logrel = base.write_full_log(cid, m, task.get("id"), it, task)
+            except Exception:
+                logrel = "-"
+            status = it.get("status")
+            fm_task = it.get("fail_mode") or "なし"
+            stxt, sfont = ("成功", GREEN_FONT) if status == "success" else (f"失敗 / {fm_task}", RED_FONT)
+            ui_confirm = (
+                "モデル評価 → モデルランキング → 問題別詳細 → "
+                f"{task.get('id')} 行を確認（モデル: {m}, 状態: {'成功' if status == 'success' else '失敗'}, "
+                f"失敗モード: {fm_task}, 平均遅延: {it.get('e2e_ms')}ms）"
+            )
+            ui_result = (f"UI 確認: {'成功' if status == 'success' else '失敗'} / 失敗モード {fm_task} / "
+                         f"平均遅延 {it.get('e2e_ms')}ms\n（技術結果: {res}）")
+            if status != "success":
+                reason = RETEST_REASONS.get(task.get("id"), "")
+                if reason:
+                    ui_result += f"\n失敗原因: {reason}"
+            set_cell(ws, row, 1, task.get("id"))
+            set_cell(ws, row, 2, stxt, sfont)
+            set_cell(ws, row, 3, ui_input_prep(task))
+            set_cell(ws, row, 4, ui_confirm)
+            set_cell(ws, row, 5, ui_result)
+            set_cell(ws, row, 6, logx)
+            if logrel and logrel != "-":
+                lc = set_cell(ws, row, 7, logrel, base.LINK_FONT)
+                try:
+                    lc.hyperlink = os.path.join(DOCS, logrel)
+                except Exception:
+                    pass
+            else:
+                set_cell(ws, row, 7, "-")
+            ws.row_dimensions[row].height = max(30, min(150, int(max(len(ui_input_prep(task)) / 22, len(ui_confirm) / 26, len(ui_result) / 22) * 15) + 20))
+            row += 1
+        if len(tasks) > 12:
+            set_cell(ws, row, 1, "注記")
+            set_cell(ws, row, 2, "実施プロセスは先頭 12 タスクのみ表示。残りは evidence と実行ログを参照。")
+            ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+            row += 1
+        row += 1
+
+    set_cell(ws, row, 1, "日本語 Web コンソール画面キャプチャ", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    for fname, cap in SPECIAL_SHOTS.get(cid, []):
+        row = add_image(ws, row, fname, max_w=820, caption=cap)
+
+
+def make_concurrency_case_sheet(ws, case, task, ev, datasets):
+    cid, axis, scene, typ, crit, ds_id, prefixes = case
+    for k, v in {"A": 18, "B": 30, "C": 22, "D": 22, "E": 22, "F": 22, "G": 30}.items():
+        ws.column_dimensions[k].width = v
+    model = "deepseek-r1:14b"
+    set_cell(ws, 1, 1, f"{cid}  {scene}", TITLE_FONT)
+    set_cell(ws, 2, 1, "基本情報", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, 2, 2, "", HEADER_FONT, HEADER_FILL)
+    row = 3
+    for k, v in [("比較軸", axis), ("タスク種別", "concurrency（ローカルスループット・並列性）"),
+                 ("合格判定", "p95 レイテンシが許容範囲、OOM なし（p95≤10,000ms、エラー率≤5%）"),
+                 ("判定モデル", "deepseek-v4-pro"), ("評価モデル", model),
+                 ("評価ID", ev.id if ev else "-"),
+                 ("実施方式", "実測（RTX 5070 12GB / Ollama deepseek-r1:14b Q4_K_M）")]:
+        set_cell(ws, row, 1, k, LABEL_FONT)
+        set_cell(ws, row, 2, v)
+        row += 1
+    row += 1
+
+    set_cell(ws, row, 1, "入力・前提条件", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    for k, v in [
+        ("タスクID", task.get("id") if task else "P-02"),
+        ("プロンプト", task.get("prompt") if task else ""),
+        ("並列度", str(task.get("concurrency_levels") or [1, 2, 4])),
+        ("各並列度のリクエスト数", str(task.get("requests_per_level") or 10)),
+        ("しきい値", json.dumps(task.get("expected") or {}, ensure_ascii=False)),
+        ("実行環境", "単機 RTX 5070 12GB VRAM、Ollama（deepseek-r1:14b, Q4_K_M）"),
+    ]:
+        set_cell(ws, row, 1, k, LABEL_FONT)
+        set_cell(ws, row, 2, v)
+        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=6)
+        row += 1
+    row += 1
+
+    its_map = extra_eval_items(ev)
+    it = next((x for x in its_map.values() if x.get("model") == model), {})
+    runs = it.get("runs") or []
+    ctx = (runs[0].get("context") or {}) if runs else {}
+    levels = ctx.get("concurrency") or []
+    exp = (task.get("expected") or {}) if task else {}
+    p95_max = float(exp.get("p95_ms_max") or 10000)
+    err_max = float(exp.get("error_rate_max") or 0.05)
+    set_cell(ws, row, 1, "実行結果（並列度別）", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    headers = ["並列度", "リクエスト数", "成功", "エラー", "エラー率", "p95(ms)", "平均(ms)", "しきい値判定"]
+    for i, h in enumerate(headers):
+        set_cell(ws, row, 1 + i, h, LABEL_FONT)
+    row += 1
+    exceeded = []
+    for lv in levels:
+        p95 = float(lv.get("p95_ms") or 0)
+        err = float(lv.get("error_rate") or 0)
+        ok_level = p95 <= p95_max and err <= err_max
+        if not ok_level:
+            exceeded.append(lv.get("concurrency"))
+        set_cell(ws, row, 1, lv.get("concurrency"))
+        set_cell(ws, row, 2, lv.get("requests"))
+        set_cell(ws, row, 3, lv.get("success"))
+        set_cell(ws, row, 4, lv.get("errors"))
+        set_cell(ws, row, 5, f"{err * 100:.1f}%")
+        set_cell(ws, row, 6, f"{p95:,.1f}")
+        set_cell(ws, row, 7, f"{float(lv.get('avg_ms') or 0):,.1f}")
+        set_cell(ws, row, 8, "合格" if ok_level else "不合格（p95超過）", GREEN_FONT if ok_level else RED_FONT)
+        row += 1
+    row += 1
+
+    ranking = ((ev.result or {}).get("ranking") or [{}]) if ev else [{}]
+    x0 = ranking[0] if ranking else {}
+    conclusion = (x0.get("judgment") or {}).get("conclusion", "")
+    jtxt = {"go": "Go", "conditional_go": "条件付 Go", "no_go": "No-Go"}.get(conclusion, conclusion or "-")
+    set_cell(ws, row, 1, "タスク判定", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    for i, h in enumerate(["モデル", "状態", "失敗モード", "成功率", "判定"]):
+        set_cell(ws, row, 1 + i, h, LABEL_FONT)
+    row += 1
+    set_cell(ws, row, 1, model)
+    set_cell(ws, row, 2, "失敗" if it.get("status") != "success" else "成功",
+             RED_FONT if it.get("status") != "success" else GREEN_FONT)
+    set_cell(ws, row, 3, it.get("fail_mode") or "-")
+    set_cell(ws, row, 4, f"{(x0.get('success_rate') or 0) * 100:.1f}% ({x0.get('success_count', 0)}/{x0.get('total', 0)})")
+    set_cell(ws, row, 5, jtxt, GREEN_FONT if conclusion == "go" else RED_FONT)
+    row += 1
+    set_cell(ws, row, 1, "判定理由", LABEL_FONT)
+    reason = (f"全リクエストはエラーなしで完了（OOMなし）。"
+              f"しきい値 p95≤{p95_max:,.0f}ms / エラー率≤{err_max * 100:.0f}% に対し、"
+              f"並列度 {exceeded} で p95 がしきい値を超過したため、タスクとして fail_mode="
+              f"{it.get('fail_mode') or '-'}、判定 {jtxt}。")
+    set_cell(ws, row, 2, reason)
+    ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=8)
+    ws.row_dimensions[row].height = 50
+    row += 2
+
+    ds_name = P02_DS_NAME
+    steps = [
+        "ブラウザで日本語 Web コンソール http://localhost:5173 を開き、admin / admin123 でログイン（右上の言語表示が「日本語」であることを確認）。",
+        "左メニュー「モデル評価」をクリックし、評価一覧ページを開く。",
+        "右上の「+ 評価を新規作成」をクリック。",
+        f"作成ダイアログで「評価名」={ev.name if ev else ''}、「データセット」={ds_name}、「評価モデル」={model}、「繰り返し回数」=1、「判定モデル」=deepseek-v4-pro を設定。",
+        "「OK」をクリックして評価を作成し、一覧に該当行が表示されることを確認。",
+        "該当行の「実行」をクリックし、「状態」が「実行中」になること、進捗バーが進むことを確認。",
+        "「状態」が「完了」になるまで一覧で待機（完了後に成功率・判定が表示される）。",
+        "該当行の「モデルランキング」をクリックし、右側の評価結果ドロワーを開く。",
+        "ドロワー上部で「判定結論」「成功率」「成功/総数」「失敗モード統計」を確認。",
+        "「問題別詳細」までスクロールし、P-02 行の「状態」「失敗モード」「平均遅延(ms)」、および詳細欄の並列度別 p95/平均/エラー率 JSON を確認。",
+        "必要に応じて右上の「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。",
+    ]
+    set_cell(ws, row, 1, "Web コンソール操作手順（画面操作）", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    set_cell(ws, row, 1, "操作手順", LABEL_FONT)
+    set_cell(ws, row, 2, "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
+    ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
+    ws.row_dimensions[row].height = max(80, min(220, len("\n".join(steps)) // 2))
+    row += 2
+
+    set_cell(ws, row, 1, "日本語 Web コンソール画面キャプチャ", HEADER_FONT, HEADER_FILL)
+    for c in range(2, 8):
+        set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
+    row += 1
+    for fname, cap in SPECIAL_SHOTS.get(cid, []):
+        row = add_image(ws, row, fname, max_w=820, caption=cap)
+
+
+def make_method_sheet(ws, evals, datasets, extra):
     ws.column_dimensions["A"].width = 6
     ws.column_dimensions["B"].width = 24
     ws.column_dimensions["C"].width = 110
@@ -884,12 +1389,13 @@ def make_method_sheet(ws, evals, datasets):
     sections = [
         ("前提", "ブラウザで日本語 Web コンソール http://localhost:5173 を開き、admin / admin123 でログイン。右上の言語表示が「日本語」であることを確認。"),
         ("手順1", "左メニュー「モデル評価」をクリックし、評価一覧ページを開く。"),
-        ("手順2", "右上「+ 評価を新規作成」をクリック。評価名を入力し、データセットを選択、評価モデルに deepseek-v4-pro を選択、繰り返し回数を 1 に設定して「OK」。"),
+        ("テスト前リセット", "各ラウンド開始前に、モデル評価画面右上の「テスト前リセット」をクリックし、確認ダイアログで「OK」を押す。作業ツリー（_gencoderepo/code・harness・tool）のベースライン復元、残留ファイル削除、ローカル Ollama モデル解放が Web コンソール内で実行され、完了メッセージが表示される。"),
+        ("手順2", "右上「+ 評価を新規作成」をクリック。評価名を入力し、データセットを選択、評価モデルを選択（本回は deepseek-v4-pro、方式確認で deepseek-r1:14b / qwen2.5:7b / qwen2.5:14b）、繰り返し回数を 1 に設定して「OK」。"),
         ("手順3", "一覧の該当行で「実行」をクリック。「状態」が「実行中」→「完了」になるまで進捗バーを確認。"),
         ("手順4", "該当行の「モデルランキング」をクリック。右側ドロワーで「判定結論」「成功率」「95% CI」「再現率」「成功/総数」「失敗モード統計」「難易度別」「性能・コスト」を確認。"),
         ("手順5", "ドロワー内の「問題別詳細」までスクロールし、各タスクの「状態」「失敗モード」「平均遅延(ms)」を1行ずつ確認。"),
         ("手順6", "必要に応じて右上「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。"),
-        ("対象外", "軸2 形態（P-01~P-03）は本回の対象外：評価を作成せず、実施も成果も出さない。"),
+        ("追加実施", "P-01 は同モデル・同量子化条件なしの方式確認（SaaS deepseek-v4-pro vs ローカル deepseek-r1:14b）、P-02 は deepseek-r1:14b のローカルスループット実測、G-01/G-02 は qwen2.5:7b / qwen2.5:14b の方式確認を実施。"),
         ("判定モデル", "評価作成時に「判定モデル」=deepseek-v4-pro を指定。タスク型は expected/verify で自動判定するが、設定値として記録。"),
         ("自動判定の注意", "客観的な自動判定条件が弱いタスクは、各評価の summary.md の「要追加人工レビュー」に明記。"),
     ]
@@ -908,6 +1414,22 @@ def make_method_sheet(ws, evals, datasets):
     row += 1
     axis_names = {2: "軸1 モデル", 4: "軸3 世代", 5: "軸4 実装", 6: "軸5 翻訳", 7: "軸6 コーディング", 8: "S07 実現可能性"}
     for ds_id in [2, 4, 5, 6, 7, 8]:
+        if ds_id == 4 and extra.get("g"):
+            evg = extra["g"]
+            its = (evg.result or {}).get("items", [])
+            pairs = []
+            for m in G_MODELS:
+                mis = [x for x in its if x.get("model") == m]
+                ok = sum(1 for x in mis if x.get("status") == "success")
+                total = len(mis)
+                rate = (ok / total * 100) if total else 0.0
+                pairs.append(f"{m} {ok}/{total}（{rate:.1f}%）")
+            set_cell(ws, row, 2, "軸3 世代（方式確認）")
+            set_cell(ws, row, 3, evg.id)
+            set_cell(ws, row, 4, "検証セット-軸3世代(G01/G02)（qwen2.5:7b / qwen2.5:14b）")
+            set_cell(ws, row, 5, " / ".join(pairs))
+            row += 1
+            continue
         ev = evals.get(ds_id)
         if not ev:
             continue
@@ -919,17 +1441,52 @@ def make_method_sheet(ws, evals, datasets):
         jtxt = {"go": "Go", "conditional_go": "条件付 Go", "no_go": "No-Go"}.get(j, j)
         set_cell(ws, row, 5, f"{(x.get('success_rate') or 0) * 100:.1f}% ({x.get('success_count')}/{x.get('total')}) {jtxt}")
         row += 1
-    set_cell(ws, row, 2, "軸2 形態（P-01~P-03）")
-    set_cell(ws, row, 4, "不実施（対象外）", RED_FONT)
-    row += 2
+    if extra.get("p01"):
+        evp = extra["p01"]
+        ds = extra.get("p01_ds")
+        tasks_p = (ds.tasks or []) if ds else []
+        pairs = []
+        for m in P01_MODELS:
+            ok, total, _, _ = extra_case_stats(evp, tasks_p, m)
+            rate = (ok / total * 100) if total else 0.0
+            pairs.append(f"{m} {ok}/{total}（{rate:.1f}%）")
+        set_cell(ws, row, 2, "軸2 形態（P-01 方式確認）")
+        set_cell(ws, row, 3, evp.id)
+        set_cell(ws, row, 4, ds.name if ds else P01_DS_NAME)
+        set_cell(ws, row, 5, " / ".join(pairs))
+        row += 1
+    if extra.get("reset_log"):
+        rr = extra["reset_log"]
+        set_cell(ws, row, 2, "環境リセット（Web コンソール）")
+        set_cell(ws, row, 3, "-")
+        set_cell(ws, row, 4, "Web コンソール「モデル評価」→「テスト前リセット」")
+        set_cell(ws, row, 5, f"実行時刻 {rr.get('reset_at', '-')} / 削除 {len(rr.get('removed_files') or [])} 件 / モデル解放 {rr.get('unloaded_models') or []} / 残留変更 {len(rr.get('remaining_changes') or [])} 件")
+        row += 1
+    if extra.get("p02"):
+        evp2 = extra["p02"]
+        ds2 = extra.get("p02_ds")
+        its_map = extra_eval_items(evp2)
+        it0 = next((x for x in its_map.values() if x.get("model") == "deepseek-r1:14b"), {})
+        runs = it0.get("runs") or []
+        ctx = (runs[0].get("context") or {}) if runs else {}
+        lv = ctx.get("concurrency") or []
+        p95s = ", ".join(f"並列度{x.get('concurrency')}={float(x.get('p95_ms') or 0):,.1f}ms" for x in lv)
+        set_cell(ws, row, 2, "軸2 形態（P-02 ローカルスループット）")
+        set_cell(ws, row, 3, evp2.id)
+        set_cell(ws, row, 4, ds2.name if ds2 else P02_DS_NAME)
+        set_cell(ws, row, 5, f"deepseek-r1:14b：{p95s} / 失敗モード {it0.get('fail_mode') or '-'}")
+        row += 1
+    row += 1
 
-    row = add_image(ws, row, "list_all_completed.jpeg", max_w=900, caption="図1 モデル評価一覧（全評価完了・日本語 UI）")
-    row = add_image(ws, row, "creation_axis6.jpeg", max_w=420, caption="図2 評価作成画面（入力データ準備）")
-    row = add_image(ws, row, "result_43_top.jpeg", max_w=820, caption="図3 評価結果（判定・成功率・失敗モード）")
-    row = add_image(ws, row, "result_46_detail_p1.jpeg", max_w=820, caption="図4 問題別詳細（タスク状態の確認）")
+    row = add_image(ws, row, "env_reset_button.jpeg", max_w=820, caption="図1 テスト前リセット（Web コンソール・モデル評価画面）")
+    row = add_image(ws, row, "list_all_completed.jpeg", max_w=900, caption="図2 モデル評価一覧（全評価完了・日本語 UI）")
+    row = add_image(ws, row, "creation_axis6.jpeg", max_w=420, caption="図3 評価作成画面（入力データ準備）")
+    row = add_image(ws, row, TOP.get(2, "result_43_top.jpeg"), max_w=820, caption="図4 評価結果（判定・成功率・失敗モード）")
+    detail_axis5 = (DETAIL_ALL.get(6) or ["result_46_detail_p1.jpeg"])[0]
+    row = add_image(ws, row, detail_axis5, max_w=820, caption="図5 問題別詳細（タスク状態の確認）")
 
 
-def make_logs_sheet(ws, evals):
+def make_logs_sheet(ws, evals, extra):
     ws.column_dimensions["A"].width = 14
     ws.column_dimensions["B"].width = 22
     ws.column_dimensions["C"].width = 18
@@ -944,10 +1501,27 @@ def make_logs_sheet(ws, evals):
     row += 1
     names = {2: "軸1", 4: "軸3", 5: "軸4", 6: "軸5", 7: "軸6", 8: "S07"}
     for ds_id, ev in sorted(evals.items()):
+        if ds_id == 4 and extra.get("g"):
+            continue  # 軸3 は方式確認 eval 52 を下で出力
         for it in (ev.result or {}).get("items", []):
             st = it.get("status")
             st_txt = {"success": "成功", "fail": "失敗", "needs_review": "要人工レビュー"}.get(st, st)
             set_cell(ws, row, 1, names.get(ds_id, str(ds_id)))
+            set_cell(ws, row, 2, it.get("model"))
+            set_cell(ws, row, 3, it.get("task_id"))
+            set_cell(ws, row, 4, st_txt, GREEN_FONT if st == "success" else RED_FONT)
+            set_cell(ws, row, 5, it.get("fail_mode") or "-")
+            set_cell(ws, row, 6, it.get("steps"))
+            set_cell(ws, row, 7, it.get("e2e_ms"))
+            row += 1
+    for key, label in (("p01", "P-01"), ("p02", "P-02"), ("g", "軸3（方式確認）")):
+        ev = extra.get(key)
+        if not ev:
+            continue
+        for it in (ev.result or {}).get("items", []):
+            st = it.get("status")
+            st_txt = {"success": "成功", "fail": "失敗", "needs_review": "要人工レビュー"}.get(st, st)
+            set_cell(ws, row, 1, label)
             set_cell(ws, row, 2, it.get("model"))
             set_cell(ws, row, 3, it.get("task_id"))
             set_cell(ws, row, 4, st_txt, GREEN_FONT if st == "success" else RED_FONT)
@@ -972,6 +1546,13 @@ def make_failmode_sheet(ws):
 
 
 def make_retest_sheet(ws, retest_meta, datasets):
+    if not retest_meta:
+        ws.column_dimensions["A"].width = 18
+        ws.column_dimensions["B"].width = 110
+        set_cell(ws, 1, 1, "再テスト結果・失敗原因", TITLE_FONT)
+        set_cell(ws, 2, 1, "再テスト", LABEL_FONT)
+        set_cell(ws, 2, 2, "本回は初回から EVAL_REASONING_NUM_PREDICT=32768 で全評価を実施したため、追加の再テストはありません。")
+        return
     ws.column_dimensions["A"].width = 14
     ws.column_dimensions["B"].width = 30
     ws.column_dimensions["C"].width = 12
@@ -1018,27 +1599,58 @@ def make_retest_sheet(ws, retest_meta, datasets):
 
 
 def main():
-    evals, datasets, retest_meta = load_db()
+    global SHOT_DIR, TOP, DETAIL_ALL, DETAIL_PAGES, SPECIAL_SHOTS
+    evals, datasets, retest_meta, extra = load_db()
+    if ROUND:
+        SHOT_DIR = os.path.join(DOCS, "report_assets", f"ui_shots_round{ROUND}")
+        os.makedirs(SHOT_DIR, exist_ok=True)
+        TOP = {ds_id: f"result_{ev.id}_top.jpeg" for ds_id, ev in evals.items()}
+        DETAIL_ALL = {ds_id: [f"result_{ev.id}_detail_p1.jpeg"] for ds_id, ev in evals.items()}
+        DETAIL_PAGES = {}
+        for key, cid in (("p01", "P-01"), ("p02", "P-02"), ("g", "G-01")):
+            ev = extra.get(key)
+            if ev:
+                pair = [
+                    (f"result_{ev.id}_top.jpeg", "図1 評価結果（方式確認）"),
+                    (f"result_{ev.id}_detail_p1.jpeg", "図2 問題別詳細（ページ1）"),
+                ]
+                SPECIAL_SHOTS[cid] = pair
+                if cid == "G-01":
+                    SPECIAL_SHOTS["G-02"] = pair
     items = build_items(evals)
 
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "01_テストケース"
-    make_summary_sheet(ws, evals, datasets)
+    make_summary_sheet(ws, evals, datasets, extra)
     wb.create_sheet("再テスト結果・失敗原因")
     make_retest_sheet(wb["再テスト結果・失敗原因"], retest_meta, datasets)
     wb.create_sheet("テスト手順")
-    make_method_sheet(wb["テスト手順"], evals, datasets)
+    make_method_sheet(wb["テスト手順"], evals, datasets, extra)
     wb.create_sheet("実行ログ")
-    make_logs_sheet(wb["実行ログ"], evals)
+    make_logs_sheet(wb["実行ログ"], evals, extra)
     wb.create_sheet("失敗モード説明")
     make_failmode_sheet(wb["失敗モード説明"])
 
     for case in CASES_JA:
         cid = case[0]
-        tasks = case_tasks(case, datasets)
+        if cid == "P-01":
+            tasks = (extra.get("p01_ds").tasks or []) if extra.get("p01_ds") else []
+        elif cid == "P-02":
+            tasks = (extra.get("p02_ds").tasks or []) if extra.get("p02_ds") else []
+        else:
+            tasks = case_tasks(case, datasets)
         ws2 = wb.create_sheet(cid)
-        make_case_sheet(ws2, case, tasks, items, evals, datasets)
+        if cid == "P-01":
+            make_multi_case_sheet(ws2, case, tasks, extra.get("p01"), P01_MODELS, datasets,
+                                  "方式確認（同モデル・同量子化条件なし）")
+        elif cid == "P-02":
+            make_concurrency_case_sheet(ws2, case, tasks[0] if tasks else {}, extra.get("p02"), datasets)
+        elif cid in ("G-01", "G-02"):
+            make_multi_case_sheet(ws2, case, tasks, extra.get("g"), G_MODELS, datasets,
+                                  "方式確認（qwen2.5:7b / qwen2.5:14b）")
+        else:
+            make_case_sheet(ws2, case, tasks, items, evals, datasets)
 
     wb.save(OUT)
     print("已生成:", OUT, os.path.getsize(OUT), "bytes,", len(wb.sheetnames), "个 sheet")

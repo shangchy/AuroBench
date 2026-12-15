@@ -1,0 +1,27 @@
+case=G-02 model=qwen2.5:7b task=G-02-1
+status=success fail_mode=None steps=0
+e2e_ms=2824 tokens_in=63 tokens_out=67
+
+===== 输入数据准备 =====
+任务: Translate the following to Japanese. Use glossary term: 报价 -> 見積. 关于贵公司的产品报价，我们将在本周内确认并回复。
+判定要点: ["見積"]
+
+===== 操作步骤 =====
+1. 调用模型 qwen2.5:7b 生成回答
+2. 按判定要点自动校验: ["見積"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: REGARDING 見積 | kienji 有关贵公司的产品报价，
+私共は今週内に確認し、ご返答いたします。 - watashitachi wa kono shū ni kánryoku shi, gohontoitsu shimashita.
+我们将在此周内确认并回复。
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+REGARDING 見積 | kienji 有关贵公司的产品报价，
+私共は今週内に確認し、ご返答いたします。 - watashitachi wa kono shū ni kánryoku shi, gohontoitsu shimashita.
+我们将在此周内确认并回复。

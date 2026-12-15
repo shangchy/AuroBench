@@ -1,0 +1,69 @@
+case=S07 model=deepseek-v4-pro task=F-03
+status=success fail_mode=None steps=0
+e2e_ms=7149 tokens_in=103 tokens_out=521
+
+===== 输入数据准备 =====
+任务: Pythonで関数 add(a, b) を書き、2つの数の和を返してください。
+判定要点: ["def", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "return"]
+
+===== 实施结果物 =====
+rule 2/2｜答案: ```python
+def add(a, b):
+    """
+    2つの数値の和を返す関数。
+
+    Parameters
+    ----------
+    a : int or float
+        1つ目の数値
+    b : int or float
+        2つ目の数値
+
+    Returns
+    -------
+    int or float
+        a と b の和
+    """
+    return a + b
+```
+
+使用例：
+```python
+p…
+
+===== stderr/stdout detail =====
+rule 2/2
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```python
+def add(a, b):
+    """
+    2つの数値の和を返す関数。
+
+    Parameters
+    ----------
+    a : int or float
+        1つ目の数値
+    b : int or float
+        2つ目の数値
+
+    Returns
+    -------
+    int or float
+        a と b の和
+    """
+    return a + b
+```
+
+使用例：
+```python
+print(add(3, 5))   # 8
+print(add(2.5, 4.5))  # 7.0
+```

@@ -10,6 +10,7 @@ from app.api.v1 import (
     calibrations,
     criteria,
     datasets,
+    environment,
     eval,
     evaluations,
     logs,
@@ -44,6 +45,7 @@ app.include_router(eval.router, prefix=f"{_prefix}/eval", tags=["eval"])
 app.include_router(datasets.router, prefix=f"{_prefix}/datasets", tags=["datasets"])
 app.include_router(criteria.router, prefix=f"{_prefix}/criteria", tags=["criteria"])
 app.include_router(evaluations.router, prefix=f"{_prefix}/evaluations", tags=["evaluations"])
+app.include_router(environment.router, prefix=f"{_prefix}/environment", tags=["environment"])
 app.include_router(calibrations.router, prefix=f"{_prefix}/calibrations", tags=["calibrations"])
 app.include_router(access.router, prefix=f"{_prefix}/api-keys", tags=["access"])
 app.include_router(logs.router, prefix=f"{_prefix}/logs", tags=["logs"])
