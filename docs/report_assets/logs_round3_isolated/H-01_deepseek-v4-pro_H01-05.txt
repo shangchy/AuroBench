@@ -1,0 +1,23 @@
+case=H-01 model=deepseek-v4-pro task=H01-05
+status=success fail_mode=None steps=0
+e2e_ms=2141 tokens_in=115 tokens_out=109
+
+===== 输入数据准备 =====
+任务: りんごはオレンジより4個多く、合計12個です。りんごは何個ですか？数字だけ答えてください。
+判定要点: ["8"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["8"]
+
+===== 实施结果物 =====
+rule 1/1｜答案: 8
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+8
