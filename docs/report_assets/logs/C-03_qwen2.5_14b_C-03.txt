@@ -4,7 +4,7 @@ e2e_ms=24742 tokens_in=4100 tokens_out=905
 
 ===== 输入数据准备 =====
 任务: 重构仓库中所有模块（fib.py、data.py、parse.py），保持输入输出行为完全不变，只优化实现，使所有 pytest 测试通过。
-工作目录: D:\workspace\AuroBench\_gencoderepo\code/c03_refactor
+工作目录: D:\workspace\AuraBench\_gencoderepo\code/c03_refactor
 命令: opencode run {prompt} --format json --model litellm/{model}
 校验命令: python -m pytest -q（执行时自动解析为可用 Python 解释器）
 数据准备: 任务开始前 git checkout 复位基准仓库

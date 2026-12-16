@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableDelayedExpansion
-title AuroBench Deploy
+title AuraBench Deploy
 
 rem ================= Config (edit as needed) =================
-set "REPO_URL=https://github.com/shangchy/AuroBench.git"
+set "REPO_URL=https://github.com/shangchy/AuraBench.git"
 set "INSTALL_DIR=%~dp0aurbench"
 set "LITELLM_PORT=4000"
 set "BACKEND_PORT=8000"
@@ -11,7 +11,7 @@ set "FRONTEND_PORT=4173"
 rem ============================================================
 
 echo ============================================
-echo   AuroBench Evaluation System - One-Click Deploy
+echo   AuraBench Evaluation System - One-Click Deploy
 echo ============================================
 
 echo [0/6] Checking prerequisites (auto-install if missing)...

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# AuroBench 评测系统 - Linux + ollama 一键部署（两个最高参数模型）
+# AuraBench 评测系统 - Linux + ollama 一键部署（两个最高参数模型）
 # 模型：deepseek-r1:14b（走 ollama 直连）、qwen2.5:14b（走 LiteLLM 网关）
 # 用法：bash deploy.sh
 set -e
 
 # ================= 可配置项 =================
-REPO_URL="https://github.com/shangchy/AuroBench.git"
+REPO_URL="https://github.com/shangchy/AuraBench.git"
 INSTALL_DIR="$(pwd)/aurbench"
 LITELLM_PORT=4000
 BACKEND_PORT=8000
@@ -14,7 +14,7 @@ OLLAMA_MODELS="deepseek-r1:14b qwen2.5:14b qwen3-embedding:0.6b"
 # ============================================
 
 echo "============================================"
-echo "  AuroBench Evaluation System - Linux + ollama Deploy"
+echo "  AuraBench Evaluation System - Linux + ollama Deploy"
 echo "============================================"
 
 echo "[1/7] Checking prerequisites..."

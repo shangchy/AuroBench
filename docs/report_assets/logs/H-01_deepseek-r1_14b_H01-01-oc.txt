@@ -4,7 +4,7 @@ e2e_ms=30865 tokens_in=665 tokens_out=397
 
 ===== 输入数据准备 =====
 任务: 修复 solution.py 中的 add 函数，使 pytest 测试通过。
-工作目录: D:\workspace\AuroBench\_gencoderepo\harness/bench/h01_01_add
+工作目录: D:\workspace\AuraBench\_gencoderepo\harness/bench/h01_01_add
 命令: opencode run {prompt} --format json --model litellm/{model}
 校验命令: python -m pytest -q（执行时自动解析为可用 Python 解释器）
 数据准备: 任务开始前 git checkout 复位基准仓库

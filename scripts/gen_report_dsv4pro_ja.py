@@ -33,11 +33,8 @@ OUT = os.environ.get("REPORT_OUT") or os.path.join(DOCS, "テストケース実�
 SHOT_DIR = os.path.join(DOCS, "report_assets", "ui_shots_ja")
 MODEL = "deepseek-v4-pro"
 ROUND = int(os.environ.get("REPORT_ROUND") or 0)
-REPORT_TAG = os.environ.get("REPORT_TAG") or ""
-ROUND_PREFIX = os.environ.get("REPORT_PREFIX") or f"第{ROUND}回"
-ROUND_DIR_SUFFIX = f"_{REPORT_TAG}" if REPORT_TAG else ""
 if ROUND:
-    base.LOG_DIR = os.path.join(DOCS, "report_assets", f"logs_round{ROUND}{ROUND_DIR_SUFFIX}")
+    base.LOG_DIR = os.path.join(DOCS, "report_assets", f"logs_round{ROUND}")
     os.makedirs(base.LOG_DIR, exist_ok=True)
 
 EVAL_MAP = {2: 43, 4: 44, 5: 45, 6: 46, 7: 47, 8: 48}
@@ -213,7 +210,7 @@ def load_db():
     from app.models import Dataset, Evaluation
     db = SessionLocal()
     if ROUND:
-        prefix = f"{ROUND_PREFIX}-"
+        prefix = f"第{ROUND}回-"
         def _find_eval(base_name):
             return (db.query(Evaluation).filter(Evaluation.name == prefix + base_name)
                     .order_by(Evaluation.id.desc()).first())
@@ -759,7 +756,7 @@ def make_summary_sheet(ws, evals, datasets, extra):
     ws.merge_cells("A2:O2")
     c2 = ws["A2"]
     if ROUND:
-        c2.value = (f"1ケース＝1タスク種別＋1判定基準。本報告は {ROUND_PREFIX}（全3回反復のうち第{ROUND}回、repeats=1）の実施結果。"
+        c2.value = (f"1ケース＝1タスク種別＋1判定基準。本報告は全3回反復のうち第{ROUND}回（repeats=1）の実施結果。"
                     "ラウンド間は Web コンソール「テスト前リセット」・評価分離・直列実行で干渉を防止。")
     else:
         c2.value = ("1ケース＝1タスク種別＋1判定基準。ケースIDは runs.jsonl／問題別詳細で参照される。"
@@ -1398,7 +1395,6 @@ def make_method_sheet(ws, evals, datasets, extra):
         ("手順4", "該当行の「モデルランキング」をクリック。右側ドロワーで「判定結論」「成功率」「95% CI」「再現率」「成功/総数」「失敗モード統計」「難易度別」「性能・コスト」を確認。"),
         ("手順5", "ドロワー内の「問題別詳細」までスクロールし、各タスクの「状態」「失敗モード」「平均遅延(ms)」を1行ずつ確認。"),
         ("手順6", "必要に応じて右上「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。"),
-        ("コンテキスト洞察", "左メニュー「コンテキスト洞察」をクリックし、完了済み評価を選択。「Token 統計」タブ（入力/出力/推論/キャッシュヒット/ヒット率）と「所要時間統計」タブ（総所要時間/モデル/ツール/出力速度）を確認する。"),
         ("追加実施", "P-01 は同モデル・同量子化条件なしの方式確認（SaaS deepseek-v4-pro vs ローカル deepseek-r1:14b）、P-02 は deepseek-r1:14b のローカルスループット実測、G-01/G-02 は qwen2.5:7b / qwen2.5:14b の方式確認を実施。"),
         ("判定モデル", "評価作成時に「判定モデル」=deepseek-v4-pro を指定。タスク型は expected/verify で自動判定するが、設定値として記録。"),
         ("自動判定の注意", "客観的な自動判定条件が弱いタスクは、各評価の summary.md の「要追加人工レビュー」に明記。"),
@@ -1602,73 +1598,11 @@ def make_retest_sheet(ws, retest_meta, datasets):
     ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=9)
 
 
-def make_context_sheet(ws, evals, extra):
-    from app.services.context_insights import build_context_insights
-
-    ws.column_dimensions["A"].width = 10
-    ws.column_dimensions["B"].width = 38
-    ws.column_dimensions["C"].width = 20
-    ws.column_dimensions["D"].width = 9
-    for col in "EFGHIJKLMNOP":
-        ws.column_dimensions[col].width = 14
-    set_cell(ws, 1, 1, "コンテキスト洞察（Token 統計・所要時間統計）", TITLE_FONT)
-    set_cell(ws, 2, 1, "Web コンソール「コンテキスト洞察」画面（モデル評価メニュー）で確認できる Token 消費・キャッシュヒット・所要時間の集計結果。")
-    set_cell(ws, 3, 1, "画面操作：モデル評価 → コンテキスト洞察 → 完了済み評価を選択 → 「Token 統計」タブ／「所要時間統計」タブを確認（評価ごとにモデル別集計とタスク別詳細を表示）。")
-    ws.merge_cells("A2:P2")
-    ws.merge_cells("A3:P3")
-    row = 5
-    headers = [
-        "評価ID", "評価名", "モデル", "タスク数", "入力Token", "出力Token", "推論Token",
-        "キャッシュヒット", "キャッシュミス", "合計Token", "ヒット率", "計測カバー率",
-        "平均総所要時間(ms)", "平均モデル(ms)", "平均ツール(ms)", "平均出力速度(tok/s)",
-    ]
-    for i, h in enumerate(headers):
-        set_cell(ws, row, 1 + i, h, LABEL_FONT)
-    row += 1
-    all_evs = [ev for ev in evals.values() if ev]
-    for key in ("p01", "p02", "g"):
-        if extra.get(key):
-            all_evs.append(extra[key])
-    seen = set()
-    for ev in sorted(all_evs, key=lambda e: e.id):
-        if ev.id in seen:
-            continue
-        seen.add(ev.id)
-        try:
-            data = build_context_insights(ev)
-        except Exception:
-            continue
-        for m in data.get("by_model", []):
-            vals = [
-                ev.id, ev.name, m.get("model"), m.get("tasks"),
-                m.get("prompt_tokens"), m.get("completion_tokens"), m.get("reasoning_tokens"),
-                m.get("cache_hit_tokens"), m.get("cache_miss_tokens"), m.get("total_tokens"),
-                f"{(m.get('cache_hit_rate') or 0) * 100:.1f}%" if m.get("cache_hit_rate") is not None else "—",
-                f"{(m.get('cache_coverage') or 0) * 100:.1f}%",
-                m.get("avg_total_ms"), m.get("avg_model_ms"), m.get("avg_tool_ms"), m.get("avg_output_speed"),
-            ]
-            for i, v in enumerate(vals):
-                set_cell(ws, row, 1 + i, v)
-            row += 1
-    row += 1
-    set_cell(ws, row, 1, "画面キャプチャ（Web コンソール・コンテキスト洞察）", LABEL_FONT)
-    row += 1
-    for fname, cap in [
-        ("context_insights_token.jpeg", "図1 Token 統計モジュール（入力/出力/推論/キャッシュヒット/ヒット率）"),
-        ("context_insights_duration.jpeg", "図2 所要時間統計モジュール（総所要時間/モデル/ツール/出力速度）"),
-    ]:
-        if os.path.exists(img(fname)):
-            row = add_image(ws, row, fname, max_w=900, caption=cap)
-        else:
-            set_cell(ws, row, 1, f"（画面キャプチャ未取得: {fname}）")
-            row += 2
-
-
 def main():
     global SHOT_DIR, TOP, DETAIL_ALL, DETAIL_PAGES, SPECIAL_SHOTS
     evals, datasets, retest_meta, extra = load_db()
     if ROUND:
-        SHOT_DIR = os.path.join(DOCS, "report_assets", f"ui_shots_round{ROUND}{ROUND_DIR_SUFFIX}")
+        SHOT_DIR = os.path.join(DOCS, "report_assets", f"ui_shots_round{ROUND}")
         os.makedirs(SHOT_DIR, exist_ok=True)
         TOP = {ds_id: f"result_{ev.id}_top.jpeg" for ds_id, ev in evals.items()}
         DETAIL_ALL = {ds_id: [f"result_{ev.id}_detail_p1.jpeg"] for ds_id, ev in evals.items()}
@@ -1689,8 +1623,6 @@ def main():
     ws = wb.active
     ws.title = "01_テストケース"
     make_summary_sheet(ws, evals, datasets, extra)
-    wb.create_sheet("コンテキスト洞察")
-    make_context_sheet(wb["コンテキスト洞察"], evals, extra)
     wb.create_sheet("再テスト結果・失敗原因")
     make_retest_sheet(wb["再テスト結果・失敗原因"], retest_meta, datasets)
     wb.create_sheet("テスト手順")
