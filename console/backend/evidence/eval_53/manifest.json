@@ -139,7 +139,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_words",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_words",
         "prompt": "solution.py の count_words 関数を修正して、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -150,7 +150,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_words",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_words",
         "verify": [
           "python",
           "-m",
@@ -176,7 +176,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_sum",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_sum",
         "prompt": "solution.py の sum_even 関数を修正し、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -187,7 +187,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_sum",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_sum",
         "verify": [
           "python",
           "-m",
@@ -213,7 +213,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_max",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_max",
         "prompt": "solution.py の find_max 関数を修正し、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -224,7 +224,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_max",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_max",
         "verify": [
           "python",
           "-m",
@@ -250,7 +250,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_reverse",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_reverse",
         "prompt": "solution.py の reverse_words 関数を修正し、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -261,7 +261,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_reverse",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_reverse",
         "verify": [
           "python",
           "-m",
@@ -287,7 +287,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_dedup",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_dedup",
         "prompt": "solution.py の dedupe 関数を修正し、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -298,7 +298,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_dedup",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_dedup",
         "verify": [
           "python",
           "-m",
@@ -334,7 +334,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
@@ -360,7 +360,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
@@ -386,7 +386,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
@@ -412,7 +412,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
@@ -438,7 +438,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",

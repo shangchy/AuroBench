@@ -4,7 +4,7 @@ e2e_ms=31799 tokens_in=6150 tokens_out=1238
 
 ===== 输入数据准备 =====
 任务: 为仓库中所有函数（calc.py 的 add/divide、validators.py 的 is_valid_email、converter.py 的 to_celsius）补充单元测试，覆盖正常输入、边界值和异常输入，使 pytest 通过。
-工作目录: D:\workspace\AuroBench\_gencoderepo\code/c04_unit_test
+工作目录: D:\workspace\AuraBench\_gencoderepo\code/c04_unit_test
 命令: opencode run {prompt} --format json --model litellm/{model}
 校验命令: python -m pytest -q（执行时自动解析为可用 Python 解释器）
 数据准备: 任务开始前 git checkout 复位基准仓库

@@ -97,7 +97,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",

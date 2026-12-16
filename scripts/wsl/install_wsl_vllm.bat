@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableDelayedExpansion
-title AuroBench WSL2+vLLM Install
+title AuraBench WSL2+vLLM Install
 
 rem Repo root (this script lives in scripts/wsl/)
 set "REPO_WIN=%~dp0..\.."
 
 echo ============================================
-echo   AuroBench - WSL2 + vLLM One-Click Install
+echo   AuraBench - WSL2 + vLLM One-Click Install
 echo ============================================
 
 rem ---- 1. Check / install WSL ----

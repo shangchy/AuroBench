@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
-$root = 'D:\workspace\AuroBench'
+$root = 'D:\workspace\AuraBench'
 $gen = Join-Path $root '_gencoderepo'
 $backendDir = Join-Path $root 'console\backend'
 $venvPy = Join-Path $backendDir '.venv\Scripts\python.exe'

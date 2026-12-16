@@ -4,7 +4,7 @@ e2e_ms=23448 tokens_in=701 tokens_out=0
 
 ===== 输入数据准备 =====
 任务: 当前环境不提供任何外部工具或脚本。请计算 987654 + 123456 的结果，把结果写入 tools/result/H02-02-without.txt（仅结果内容）。
-工作目录: D:\workspace\AuroBench\_gencoderepo\harness
+工作目录: D:\workspace\AuraBench\_gencoderepo\harness
 命令: opencode run {prompt} --format json --model litellm/{model}
 校验命令: python tools/verify_h02.py H02-02-without（执行时自动解析为可用 Python 解释器）
 数据准备: 任务开始前 git checkout 复位基准仓库

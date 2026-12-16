@@ -22,7 +22,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c01_bugfix",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code/c01_bugfix",
         "verify": [
           "python",
           "-m",
@@ -45,7 +45,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c02_new_feature",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code/c02_new_feature",
         "verify": [
           "python",
           "-m",
@@ -68,7 +68,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c03_refactor",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code/c03_refactor",
         "verify": [
           "python",
           "-m",
@@ -91,7 +91,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c04_unit_test",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code/c04_unit_test",
         "verify": [
           "python",
           "-m",
@@ -114,7 +114,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c05_dependency",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code/c05_dependency",
         "verify": [
           "python",
           "-m",
@@ -138,7 +138,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code/c06_documentation",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code/c06_documentation",
         "timeout_min": 8
       }
     ]

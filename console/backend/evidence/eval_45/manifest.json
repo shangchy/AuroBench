@@ -136,7 +136,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness/bench/h01_01_add",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness/bench/h01_01_add",
         "verify": [
           "python",
           "-m",
@@ -159,7 +159,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness/bench/h01_07_reverse",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness/bench/h01_07_reverse",
         "verify": [
           "python",
           "-m",
@@ -182,7 +182,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -204,7 +204,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -226,7 +226,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -248,7 +248,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -270,7 +270,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -292,7 +292,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -314,7 +314,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -336,7 +336,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -358,7 +358,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -380,7 +380,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -402,7 +402,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -424,7 +424,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -446,7 +446,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -468,7 +468,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -490,7 +490,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -512,7 +512,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -534,7 +534,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -556,7 +556,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -578,7 +578,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -600,7 +600,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\harness",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\harness",
         "verify": [
           "python",
           "tools/verify_h02.py",
@@ -619,7 +619,7 @@
           "--profile",
           "headless",
           "--patch",
-          "D:\\workspace\\AuroBench\\scripts\\gateway\\dsh_litellm_patch.yml",
+          "D:\\workspace\\AuraBench\\scripts\\gateway\\dsh_litellm_patch.yml",
           "--json",
           "{prompt}"
         ],

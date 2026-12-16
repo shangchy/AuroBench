@@ -64,7 +64,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_words",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_words",
         "prompt": "solution.py の count_words 関数を修正して、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -75,7 +75,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_words",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_words",
         "verify": [
           "python",
           "-m",
@@ -101,7 +101,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_sum",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_sum",
         "prompt": "solution.py の sum_even 関数を修正し、pytest テストが通るようにしてください。",
         "command": [
           "opencode",
@@ -112,7 +112,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_sum",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_sum",
         "verify": [
           "python",
           "-m",
@@ -148,7 +148,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
@@ -174,7 +174,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",

@@ -1,6 +1,6 @@
-# GenCodeRepo — AuroBench C 轴编码 bench 测试场景
+# GenCodeRepo — AuraBench C 轴编码 bench 测试场景
 
-用于 AuroBench 验证的「自动 bench」测试场景（每个子目录一个用例）：
+用于 AuraBench 验证的「自动 bench」测试场景（每个子目录一个用例）：
 
 | 目录 | 用例 | 判定方式 |
 |------|------|----------|

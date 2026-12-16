@@ -4,7 +4,7 @@ e2e_ms=6872 tokens_in=0 tokens_out=0
 
 ===== 输入数据准备 =====
 任务: 以下の複数ステップの操作を完了し、最終成果物を自動検証可能にしてください：data/numbers.txt（各行に数字が1つ）を読み取り、合計を data/sum.txt に書き込んでください。
-工作目录: D:\workspace\AuroBench\_gencoderepo\tool
+工作目录: D:\workspace\AuraBench\_gencoderepo\tool
 命令: opencode run {prompt} --format json --model litellm/{model}
 校验命令: python scripts/verify_tool.py TO-01（执行时自动解析为可用 Python 解释器）
 数据准备: 任务开始前 git checkout 复位基准仓库

@@ -39,8 +39,8 @@ def fix_name(prs):
             if sh.has_text_frame:
                 for par in sh.text_frame.paragraphs:
                     for run in par.runs:
-                        if "AuroBench" in run.text:
-                            run.text = run.text.replace("AuroBench", "AuraBench")
+                        if "AuraBench" in run.text:
+                            run.text = run.text.replace("AuraBench", "AuraBench")
 
 
 def add_slide_design(prs):

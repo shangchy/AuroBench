@@ -47,7 +47,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",

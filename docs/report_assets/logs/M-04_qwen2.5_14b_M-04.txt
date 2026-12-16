@@ -4,7 +4,7 @@ e2e_ms=12056 tokens_in=4100 tokens_out=178
 
 ===== 输入数据准备 =====
 任务: 完成以下多步操作，最终产物需可自动校验：读取 data/numbers.txt，求和后将结果写入 data/sum.txt。
-工作目录: D:\workspace\AuroBench\_gencoderepo\tool
+工作目录: D:\workspace\AuraBench\_gencoderepo\tool
 命令: opencode run {prompt} --format json --model litellm/{model}
 校验命令: python scripts/verify_tool.py TO-01（执行时自动解析为可用 Python 解释器）
 数据准备: 任务开始前 git checkout 复位基准仓库

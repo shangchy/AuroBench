@@ -88,7 +88,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_words",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_words",
         "prompt": "修复 solution.py 中的 count_words 函数，使 pytest 测试通过。",
         "command": [
           "opencode",
@@ -99,7 +99,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_words",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_words",
         "verify": [
           "python",
           "-m",
@@ -125,7 +125,7 @@
         "type": "code",
         "subtype": "bugfix",
         "difficulty": "easy",
-        "repo": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_sum",
+        "repo": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_sum",
         "prompt": "修复 solution.py 中的 sum_even 函数，使 pytest 测试通过。",
         "command": [
           "opencode",
@@ -136,7 +136,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\code\\num_sum",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\code\\num_sum",
         "verify": [
           "python",
           "-m",
@@ -172,7 +172,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
@@ -198,7 +198,7 @@
           "--model",
           "litellm/{model}"
         ],
-        "cwd": "D:\\workspace\\AuroBench\\_gencoderepo\\tool",
+        "cwd": "D:\\workspace\\AuraBench\\_gencoderepo\\tool",
         "verify": [
           "python",
           "scripts/verify_tool.py",
