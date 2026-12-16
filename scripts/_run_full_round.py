@@ -32,8 +32,11 @@ USER, PASS = "admin", "admin123"
 JUDGE = "deepseek-v4-pro"
 TOKEN = None
 ROUND = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-OUT = os.path.join(EVIDENCE, f"round_{ROUND}_summary.json")
-DONE = os.path.join(EVIDENCE, f"ROUND_{ROUND}_DONE.txt")
+ROUND_TAG = os.environ.get("ROUND_TAG") or ""
+ROUND_PREFIX = os.environ.get("ROUND_PREFIX") or f"第{ROUND}回"
+_FILE_SUFFIX = f"_{ROUND_TAG}" if ROUND_TAG else ""
+OUT = os.path.join(EVIDENCE, f"round_{ROUND}{_FILE_SUFFIX}_summary.json")
+DONE = os.path.join(EVIDENCE, f"ROUND_{ROUND}{_FILE_SUFFIX.upper()}_DONE.txt")
 
 
 def log(msg):
@@ -201,14 +204,14 @@ def main():
         "evals": {},
     }
     plan = [
-        ("p02", f"第{ROUND}回-P-02 ローカルスループット-deepseek-r1:14b", 11, ["deepseek-r1:14b"]),
-        ("p01", f"第{ROUND}回-P-01方式確認-SaaS vs ローカル-dsv4pro-deepseek-r1:14b", 10, ["deepseek-v4-pro", "deepseek-r1:14b"]),
-        ("g", f"第{ROUND}回-G-01/G-02 方式確認-qwen2.5:7b-qwen2.5:14b", 4, ["qwen2.5:7b", "qwen2.5:14b"]),
-        ("axis1", f"第{ROUND}回-軸1 モデル-dsv4pro-日本語データ", 2, ["deepseek-v4-pro"]),
-        ("axis4", f"第{ROUND}回-軸4 実装-dsv4pro-日本語データ", 5, ["deepseek-v4-pro"]),
-        ("axis5", f"第{ROUND}回-軸5 翻訳-dsv4pro-日本語データ", 6, ["deepseek-v4-pro"]),
-        ("axis6", f"第{ROUND}回-軸6 コーディング-dsv4pro-日本語データ", 7, ["deepseek-v4-pro"]),
-        ("s07", f"第{ROUND}回-S07 実現可能性-dsv4pro-日本語データ", 8, ["deepseek-v4-pro"]),
+        ("p02", f"{ROUND_PREFIX}-P-02 ローカルスループット-deepseek-r1:14b", 11, ["deepseek-r1:14b"]),
+        ("p01", f"{ROUND_PREFIX}-P-01方式確認-SaaS vs ローカル-dsv4pro-deepseek-r1:14b", 10, ["deepseek-v4-pro", "deepseek-r1:14b"]),
+        ("g", f"{ROUND_PREFIX}-G-01/G-02 方式確認-qwen2.5:7b-qwen2.5:14b", 4, ["qwen2.5:7b", "qwen2.5:14b"]),
+        ("axis1", f"{ROUND_PREFIX}-軸1 モデル-dsv4pro-日本語データ", 2, ["deepseek-v4-pro"]),
+        ("axis4", f"{ROUND_PREFIX}-軸4 実装-dsv4pro-日本語データ", 5, ["deepseek-v4-pro"]),
+        ("axis5", f"{ROUND_PREFIX}-軸5 翻訳-dsv4pro-日本語データ", 6, ["deepseek-v4-pro"]),
+        ("axis6", f"{ROUND_PREFIX}-軸6 コーディング-dsv4pro-日本語データ", 7, ["deepseek-v4-pro"]),
+        ("s07", f"{ROUND_PREFIX}-S07 実現可能性-dsv4pro-日本語データ", 8, ["deepseek-v4-pro"]),
     ]
     for key, name, ds_id, models in plan:
         ev = run_eval(key, name, ds_id, models)

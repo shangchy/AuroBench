@@ -7,8 +7,10 @@
 - G-01/G-02：方式確認（qwen2.5:7b / qwen2.5:14b）。
 - 每个 case sheet：输入数据准备 + 逐任务过程 + 实施结果物 + 实施 Log + 真实 UI 截图。
 """
+import copy
 import json
 import os
+import re
 import sys
 
 try:
@@ -33,8 +35,11 @@ OUT = os.environ.get("REPORT_OUT") or os.path.join(DOCS, "テストケース実�
 SHOT_DIR = os.path.join(DOCS, "report_assets", "ui_shots_ja")
 MODEL = "deepseek-v4-pro"
 ROUND = int(os.environ.get("REPORT_ROUND") or 0)
+REPORT_TAG = os.environ.get("REPORT_TAG") or ""
+ROUND_PREFIX = os.environ.get("REPORT_PREFIX") or f"第{ROUND}回"
+ROUND_DIR_SUFFIX = f"_{REPORT_TAG}" if REPORT_TAG else ""
 if ROUND:
-    base.LOG_DIR = os.path.join(DOCS, "report_assets", f"logs_round{ROUND}")
+    base.LOG_DIR = os.path.join(DOCS, "report_assets", f"logs_round{ROUND}{ROUND_DIR_SUFFIX}")
     os.makedirs(base.LOG_DIR, exist_ok=True)
 
 EVAL_MAP = {2: 43, 4: 44, 5: 45, 6: 46, 7: 47, 8: 48}
@@ -210,7 +215,7 @@ def load_db():
     from app.models import Dataset, Evaluation
     db = SessionLocal()
     if ROUND:
-        prefix = f"第{ROUND}回-"
+        prefix = f"{ROUND_PREFIX}-"
         def _find_eval(base_name):
             return (db.query(Evaluation).filter(Evaluation.name == prefix + base_name)
                     .order_by(Evaluation.id.desc()).first())
@@ -356,7 +361,6 @@ def ui_operation_steps(case, ev, datasets, tasks):
         "続けて「失敗モード統計」「難易度別」「性能・コスト」を確認。",
         f"「問題別詳細」までスクロールし、本ケースのタスク行（{tid_txt}）の「状態」「失敗モード」「平均遅延(ms)」を1行ずつ確認。",
         "必要に応じて右上の「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。",
-        "ドロワーを閉じ、本ケースの確認完了。",
     ]
 
 
@@ -396,6 +400,14 @@ def ja_text(s):
     return s
 
 
+def _rel_log_path(logrel):
+    r"""完全ログのパスを \docs\report_assets\... 形式の相対パスへ変換する。"""
+    if not logrel or logrel == "-":
+        return logrel
+    p = str(logrel).replace("\\", "/").lstrip("/")
+    return "\\docs\\" + p.replace("/", "\\")
+
+
 def add_image(ws, row, filename, max_w=760, caption=None):
     if caption:
         set_cell(ws, row, 1, caption, LABEL_FONT)
@@ -410,7 +422,7 @@ def add_image(ws, row, filename, max_w=760, caption=None):
         im.width = int(im.width * scale)
         im.height = int(im.height * scale)
         ws.add_image(im, f"A{row}")
-        return row + int(im.height / 12) + 4
+        return row + int(im.height / 12) + 2
     except Exception as e:  # noqa: BLE001
         set_cell(ws, row, 1, f"（スクリーンショット読込失敗: {e}）")
         return row + 2
@@ -756,8 +768,8 @@ def make_summary_sheet(ws, evals, datasets, extra):
     ws.merge_cells("A2:O2")
     c2 = ws["A2"]
     if ROUND:
-        c2.value = (f"1ケース＝1タスク種別＋1判定基準。本報告は全3回反復のうち第{ROUND}回（repeats=1）の実施結果。"
-                    "ラウンド間は Web コンソール「テスト前リセット」・評価分離・直列実行で干渉を防止。")
+        c2.value = (f"1ケース＝1タスク種別＋1判定基準。本報告は {ROUND_PREFIX}（全3回反復のうち第{ROUND}回、repeats=1）の実施結果。"
+                    "ラウンド間の Web コンソール「テスト前リセット」に加え、各テストケース実行前にも作業領域を自動リセットして干渉を防止。")
     else:
         c2.value = ("1ケース＝1タスク種別＋1判定基準。ケースIDは runs.jsonl／問題別詳細で参照される。"
                     "ステータス・補足説明は deepseek-v4-pro（eval 43〜49）および P-01/P-02/G-01/G-02 の方式確認（eval 50〜52）の実施結果を反映。")
@@ -890,7 +902,7 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
             ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=6)
             row += 1
         row += 1
-        set_cell(ws, row, 1, "日本語 Web コンソール画面キャプチャ", HEADER_FONT, HEADER_FILL)
+        set_cell(ws, row, 1, "画面キャプチャ", HEADER_FONT, HEADER_FILL)
         for c in range(2, 8):
             set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
         row += 1
@@ -961,7 +973,7 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
     # Web 控制台页面操作步骤（本用例）
     ev_obj = evals.get(ds_id)
     steps = ui_operation_steps(case, ev_obj, datasets, tasks)
-    set_cell(ws, row, 1, "Web コンソール操作手順（画面操作）", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, row, 1, "操作手順", HEADER_FONT, HEADER_FILL)
     for c in range(2, 8):
         set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
     row += 1
@@ -1017,9 +1029,10 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
         set_cell(ws, row, 4, ui_confirm)
         set_cell(ws, row, 5, ui_result)
         set_cell(ws, row, 6, logx)
-        lc = set_cell(ws, row, 7, logrel, base.LINK_FONT)
+        logdisp = _rel_log_path(logrel)
+        lc = set_cell(ws, row, 7, logdisp, base.LINK_FONT)
         try:
-            lc.hyperlink = os.path.join(DOCS, logrel)
+            lc.hyperlink = logdisp
         except Exception:
             pass
         longest = max(len(ui_input_prep(task)) / 22, len(ui_confirm) / 26, len(ui_result) / 22, len(logx) / 22)
@@ -1033,7 +1046,7 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
     row += 1
 
     # 真实 UI 截图
-    set_cell(ws, row, 1, "日本語 Web コンソール画面キャプチャ", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, row, 1, "画面キャプチャ", HEADER_FONT, HEADER_FILL)
     for c in range(2, 8):
         set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
     row += 1
@@ -1046,15 +1059,6 @@ def make_case_sheet(ws, case, tasks, items, evals, datasets):
     for p in pages:
         if 1 <= p <= len(all_pages):
             row = add_image(ws, row, all_pages[p - 1], max_w=820, caption=f"図{2 + p} 問題別詳細（ページ {p}）")
-
-    # 人工复核提示
-    ev_result = (ev.result or {}) if ev else {}
-    hr = ev_result.get("needs_human_review_tasks") or []
-    hr_case = [t.get("id") for t in tasks if t.get("id") in hr]
-    if hr_case:
-        set_cell(ws, row, 1, "自動判定の注意", LABEL_FONT)
-        set_cell(ws, row, 2, f"以下タスクは自動判定の信頼度が低いため、人工レビューを推奨：{'、'.join(hr_case)}")
-        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=7)
 
 
 SPECIAL_SHOTS = {
@@ -1085,7 +1089,6 @@ def _multi_operation_steps(cid, ev, ds_name, models, tasks):
         "ドロワー上部で両モデルの「判定結論」「成功率」「95% CI」「再現率」「成功/総数」「失敗モード統計」を確認。",
         f"「問題別詳細」までスクロールし、本ケースのタスク行（{tid_txt}）の各モデルの「状態」「失敗モード」「平均遅延(ms)」を確認。",
         "必要に応じて右上の「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。",
-        "ドロワーを閉じ、本ケースの確認完了。",
     ]
 
 
@@ -1170,7 +1173,7 @@ def make_multi_case_sheet(ws, case, tasks, ev, models, datasets, scope_note):
     elif cid in ("G-01", "G-02"):
         ds_name = ds4.name if ds4 else "検証セット-軸3世代(G01/G02)"
     steps = _multi_operation_steps(cid, ev, ds_name, models, tasks)
-    set_cell(ws, row, 1, "Web コンソール操作手順（画面操作）", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, row, 1, "操作手順", HEADER_FONT, HEADER_FILL)
     for c in range(2, 8):
         set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
     row += 1
@@ -1225,9 +1228,10 @@ def make_multi_case_sheet(ws, case, tasks, ev, models, datasets, scope_note):
             set_cell(ws, row, 5, ui_result)
             set_cell(ws, row, 6, logx)
             if logrel and logrel != "-":
-                lc = set_cell(ws, row, 7, logrel, base.LINK_FONT)
+                logdisp = _rel_log_path(logrel)
+                lc = set_cell(ws, row, 7, logdisp, base.LINK_FONT)
                 try:
-                    lc.hyperlink = os.path.join(DOCS, logrel)
+                    lc.hyperlink = logdisp
                 except Exception:
                     pass
             else:
@@ -1241,7 +1245,7 @@ def make_multi_case_sheet(ws, case, tasks, ev, models, datasets, scope_note):
             row += 1
         row += 1
 
-    set_cell(ws, row, 1, "日本語 Web コンソール画面キャプチャ", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, row, 1, "画面キャプチャ", HEADER_FONT, HEADER_FILL)
     for c in range(2, 8):
         set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
     row += 1
@@ -1362,7 +1366,7 @@ def make_concurrency_case_sheet(ws, case, task, ev, datasets):
         "「問題別詳細」までスクロールし、P-02 行の「状態」「失敗モード」「平均遅延(ms)」、および詳細欄の並列度別 p95/平均/エラー率 JSON を確認。",
         "必要に応じて右上の「証跡ファイル」を開き、runs.jsonl / manifest.json / summary.md を確認。",
     ]
-    set_cell(ws, row, 1, "Web コンソール操作手順（画面操作）", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, row, 1, "操作手順", HEADER_FONT, HEADER_FILL)
     for c in range(2, 8):
         set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
     row += 1
@@ -1372,7 +1376,7 @@ def make_concurrency_case_sheet(ws, case, task, ev, datasets):
     ws.row_dimensions[row].height = max(80, min(220, len("\n".join(steps)) // 2))
     row += 2
 
-    set_cell(ws, row, 1, "日本語 Web コンソール画面キャプチャ", HEADER_FONT, HEADER_FILL)
+    set_cell(ws, row, 1, "画面キャプチャ", HEADER_FONT, HEADER_FILL)
     for c in range(2, 8):
         set_cell(ws, row, c, "", HEADER_FONT, HEADER_FILL)
     row += 1
@@ -1390,6 +1394,8 @@ def make_method_sheet(ws, evals, datasets, extra):
         ("前提", "ブラウザで日本語 Web コンソール http://localhost:5173 を開き、admin / admin123 でログイン。右上の言語表示が「日本語」であることを確認。"),
         ("手順1", "左メニュー「モデル評価」をクリックし、評価一覧ページを開く。"),
         ("テスト前リセット", "各ラウンド開始前に、モデル評価画面右上の「テスト前リセット」をクリックし、確認ダイアログで「OK」を押す。作業ツリー（_gencoderepo/code・harness・tool）のベースライン復元、残留ファイル削除、ローカル Ollama モデル解放が Web コンソール内で実行され、完了メッセージが表示される。"),
+        ("ケース前リセット", "タスク評価の各テストケース実行前に、評価ランナーが作業領域（_gencoderepo/code・harness・tool）をベースラインへ復元し、残留ファイルと .omo を削除する（Web コンソールから起動した評価内で自動実行）。"),
+        ("コンテキストインサイト", "左メニュー「コンテキストインサイト」をクリックし、完了済み評価を選択。「トークン統計」タブ（入力/出力/推論/キャッシュヒット/ヒット率）と「所要時間統計」タブ（総所要時間/モデル/ツール/出力速度）を確認する。"),
         ("手順2", "右上「+ 評価を新規作成」をクリック。評価名を入力し、データセットを選択、評価モデルを選択（本回は deepseek-v4-pro、方式確認で deepseek-r1:14b / qwen2.5:7b / qwen2.5:14b）、繰り返し回数を 1 に設定して「OK」。"),
         ("手順3", "一覧の該当行で「実行」をクリック。「状態」が「実行中」→「完了」になるまで進捗バーを確認。"),
         ("手順4", "該当行の「モデルランキング」をクリック。右側ドロワーで「判定結論」「成功率」「95% CI」「再現率」「成功/総数」「失敗モード統計」「難易度別」「性能・コスト」を確認。"),
@@ -1598,11 +1604,125 @@ def make_retest_sheet(ws, retest_meta, datasets):
     ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=9)
 
 
+def make_context_sheet(ws, evals, extra):
+    from app.services.context_insights import build_context_insights
+
+    ws.column_dimensions["A"].width = 10
+    ws.column_dimensions["B"].width = 38
+    ws.column_dimensions["C"].width = 20
+    ws.column_dimensions["D"].width = 9
+    for col in "EFGHIJKLMNOP":
+        ws.column_dimensions[col].width = 14
+    set_cell(ws, 1, 1, "コンテキストインサイト（トークン統計・所要時間統計）", TITLE_FONT)
+    set_cell(ws, 2, 1, "Web コンソール「コンテキストインサイト」画面（モデル評価メニュー）で確認できるトークン消費・キャッシュヒット・所要時間の集計結果。")
+    set_cell(ws, 3, 1, "画面操作：モデル評価 → コンテキストインサイト → 完了済み評価を選択 → 「トークン統計」タブ／「所要時間統計」タブを確認（評価ごとにモデル別集計とタスク別詳細を表示）。")
+    ws.merge_cells("A2:P2")
+    ws.merge_cells("A3:P3")
+    row = 5
+    headers = [
+        "評価ID", "評価名", "モデル", "タスク数", "入力トークン", "出力トークン", "推論トークン",
+        "キャッシュヒット", "キャッシュミス", "合計トークン", "ヒット率", "計測カバー率",
+        "平均総所要時間(ms)", "平均モデル(ms)", "平均ツール(ms)", "平均出力速度(トークン/秒)",
+    ]
+    for i, h in enumerate(headers):
+        set_cell(ws, row, 1 + i, h, LABEL_FONT)
+    row += 1
+    all_evs = [ev for ev in evals.values() if ev]
+    for key in ("p01", "p02", "g"):
+        if extra.get(key):
+            all_evs.append(extra[key])
+    seen = set()
+    for ev in sorted(all_evs, key=lambda e: e.id):
+        if ev.id in seen:
+            continue
+        seen.add(ev.id)
+        try:
+            data = build_context_insights(ev)
+        except Exception:
+            continue
+        for m in data.get("by_model", []):
+            vals = [
+                ev.id, ev.name, m.get("model"), m.get("tasks"),
+                m.get("prompt_tokens"), m.get("completion_tokens"), m.get("reasoning_tokens"),
+                m.get("cache_hit_tokens"), m.get("cache_miss_tokens"), m.get("total_tokens"),
+                f"{(m.get('cache_hit_rate') or 0) * 100:.1f}%" if m.get("cache_hit_rate") is not None else "—",
+                f"{(m.get('cache_coverage') or 0) * 100:.1f}%",
+                m.get("avg_total_ms"), m.get("avg_model_ms"), m.get("avg_tool_ms"), m.get("avg_output_speed"),
+            ]
+            for i, v in enumerate(vals):
+                set_cell(ws, row, 1 + i, v)
+            row += 1
+    row += 1
+    set_cell(ws, row, 1, "画面キャプチャ（Web コンソール・コンテキストインサイト）", LABEL_FONT)
+    row += 1
+    for fname, cap in [
+        ("context_insights_token.jpeg", "図1 トークン統計モジュール（入力/出力/推論/キャッシュヒット/ヒット率）"),
+        ("context_insights_duration.jpeg", "図2 所要時間統計モジュール（総所要時間/モデル/ツール/出力速度）"),
+    ]:
+        if os.path.exists(img(fname)):
+            row = add_image(ws, row, fname, max_w=900, caption=cap)
+        else:
+            set_cell(ws, row, 1, f"（画面キャプチャ未取得: {fname}）")
+            row += 2
+
+
+def _finalize_workbook(wb):
+    """パスの相対化と、見出し・キャプション・説明段落の折り返しなし設定を行う。"""
+    root = os.path.abspath(os.path.join(HERE, "..")).replace("\\", "/")
+    root_parts = [re.escape(p) for p in root.split("/") if p]
+    root_re = re.compile(r"[\\/]+".join(root_parts) + r"[\\/]", re.IGNORECASE)
+
+    def norm_paths(s):
+        if not isinstance(s, str):
+            return s
+        return root_re.sub("\\\\", s)
+
+    for ws in wb.worksheets:
+        merged_span = {}
+        for rng in ws.merged_cells.ranges:
+            span = rng.max_col - rng.min_col + 1
+            for r in range(rng.min_row, rng.max_row + 1):
+                for c in range(rng.min_col, rng.max_col + 1):
+                    merged_span[(r, c)] = max(span, merged_span.get((r, c), 1))
+        for row in ws.iter_rows():
+            nonempty = [c for c in row if c.value not in (None, "")]
+            for c in row:
+                if isinstance(c.value, str):
+                    c.value = norm_paths(c.value)
+                if c.hyperlink is not None and getattr(c.hyperlink, "target", None):
+                    c.hyperlink.target = norm_paths(c.hyperlink.target)
+                if c.value in (None, ""):
+                    continue
+                v = str(c.value)
+                if not (c.alignment and c.alignment.wrap_text):
+                    continue
+                should_nowrap = False
+                font = c.font
+                if font and font.bold and (font.sz or 0) >= 14:
+                    should_nowrap = True
+                fill_color = ""
+                try:
+                    fill_color = str(c.fill.fgColor.rgb or "")
+                except Exception:
+                    fill_color = ""
+                if (len(nonempty) == 1 and c.fill is not None
+                        and c.fill.fill_type == "solid" and fill_color.endswith("4F46E5")):
+                    should_nowrap = True
+                if v.startswith("図"):
+                    should_nowrap = True
+                if merged_span.get((c.row, c.column), 1) >= 2 and "\n" not in v:
+                    should_nowrap = True
+                if should_nowrap:
+                    al = copy.copy(c.alignment)
+                    al.wrap_text = False
+                    c.alignment = al
+
+
 def main():
     global SHOT_DIR, TOP, DETAIL_ALL, DETAIL_PAGES, SPECIAL_SHOTS
     evals, datasets, retest_meta, extra = load_db()
     if ROUND:
-        SHOT_DIR = os.path.join(DOCS, "report_assets", f"ui_shots_round{ROUND}")
+        SHOT_DIR = os.path.join(DOCS, "report_assets", f"ui_shots_round{ROUND}{ROUND_DIR_SUFFIX}")
         os.makedirs(SHOT_DIR, exist_ok=True)
         TOP = {ds_id: f"result_{ev.id}_top.jpeg" for ds_id, ev in evals.items()}
         DETAIL_ALL = {ds_id: [f"result_{ev.id}_detail_p1.jpeg"] for ds_id, ev in evals.items()}
@@ -1623,6 +1743,8 @@ def main():
     ws = wb.active
     ws.title = "01_テストケース"
     make_summary_sheet(ws, evals, datasets, extra)
+    wb.create_sheet("コンテキストインサイト")
+    make_context_sheet(wb["コンテキストインサイト"], evals, extra)
     wb.create_sheet("再テスト結果・失敗原因")
     make_retest_sheet(wb["再テスト結果・失敗原因"], retest_meta, datasets)
     wb.create_sheet("テスト手順")
@@ -1652,6 +1774,7 @@ def main():
         else:
             make_case_sheet(ws2, case, tasks, items, evals, datasets)
 
+    _finalize_workbook(wb)
     wb.save(OUT)
     print("已生成:", OUT, os.path.getsize(OUT), "bytes,", len(wb.sheetnames), "个 sheet")
 

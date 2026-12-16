@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  Alert,
   Button,
   Drawer,
   Empty,
@@ -276,6 +277,7 @@ export default function Evaluations() {
           </Button>
         </Space>
       </div>
+      <Alert type="info" showIcon message={t('evaluations.autoResetNote')} style={{ marginBottom: 12 }} />
       <Table
         rowKey="id"
         columns={columns}

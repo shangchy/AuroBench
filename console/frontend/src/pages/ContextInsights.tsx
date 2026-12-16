@@ -24,7 +24,7 @@ const fmtNum = (v: any) => (v === null || v === undefined ? '—' : Number(v).to
 const fmtPct = (v: any) => (v === null || v === undefined ? '—' : `${(Number(v) * 100).toFixed(1)}%`)
 const fmtMs = (v: any) =>
   v === null || v === undefined ? '—' : `${Number(v).toLocaleString(undefined, { maximumFractionDigits: 1 })} ms`
-const fmtSpeed = (v: any) => (v === null || v === undefined ? '—' : `${Number(v).toFixed(1)} tok/s`)
+const fmtSpeed = (v: any) => (v === null || v === undefined ? '—' : `${Number(v).toFixed(1)} トークン/秒`)
 
 function CacheRate({ value }: { value: any }) {
   if (value === null || value === undefined) return <span>—</span>
@@ -35,6 +35,25 @@ function CacheRate({ value }: { value: any }) {
       <span>{pct.toFixed(1)}%</span>
     </Space>
   )
+}
+
+const TYPE_KEY: Record<string, string> = {
+  retrieval: 'typeRetrieval',
+  extraction: 'typeExtraction',
+  code: 'typeCode',
+  tool: 'typeTool',
+  translation: 'typeTranslation',
+  safety: 'typeSafety',
+  summary: 'typeSummary',
+  reasoning: 'typeReasoning',
+  knowledge: 'typeKnowledge',
+  concurrency: 'typeConcurrency',
+  bugfix: 'typeBugfix',
+  new_feature: 'typeNewFeature',
+  refactor: 'typeRefactor',
+  unit_test: 'typeUnitTest',
+  dependency: 'typeDependency',
+  documentation: 'typeDocumentation',
 }
 
 export default function ContextInsights() {
@@ -96,6 +115,19 @@ export default function ContextInsights() {
     [evals],
   )
 
+  const statusText = (s: string) => {
+    if (s === 'success') return t('contextInsights.statusSuccess')
+    if (s === 'fail') return t('contextInsights.statusFail')
+    if (s === 'needs_review') return t('contextInsights.statusReview')
+    return s || '-'
+  }
+  const typeText = (s: string) => {
+    const key = TYPE_KEY[s]
+    if (!key) return s || '-'
+    const val = t(`contextInsights.${key}`)
+    return val === `contextInsights.${key}` ? s : val
+  }
+
   const tokenByModelCols = [
     { title: t('contextInsights.model'), dataIndex: 'model', fixed: 'left' as const },
     { title: t('contextInsights.tasks'), dataIndex: 'tasks', render: fmtNum },
@@ -118,13 +150,13 @@ export default function ContextInsights() {
   const tokenRowsCols = [
     { title: t('contextInsights.model'), dataIndex: 'model', width: 150, fixed: 'left' as const },
     { title: t('contextInsights.taskId'), dataIndex: 'task_id', width: 150 },
-    { title: t('contextInsights.type'), dataIndex: 'type', width: 110 },
+    { title: t('contextInsights.type'), dataIndex: 'type', width: 110, render: (s: string) => typeText(s) },
     {
       title: t('contextInsights.status'),
       dataIndex: 'status',
       width: 90,
       render: (s: string) => (
-        <Tag color={s === 'success' ? 'success' : s === 'fail' ? 'error' : 'default'}>{s || '-'}</Tag>
+        <Tag color={s === 'success' ? 'success' : s === 'fail' ? 'error' : 'default'}>{statusText(s)}</Tag>
       ),
     },
     { title: t('contextInsights.promptTokens'), dataIndex: 'prompt_tokens', render: fmtNum },
@@ -151,13 +183,13 @@ export default function ContextInsights() {
   const durationRowsCols = [
     { title: t('contextInsights.model'), dataIndex: 'model', width: 150, fixed: 'left' as const },
     { title: t('contextInsights.taskId'), dataIndex: 'task_id', width: 150 },
-    { title: t('contextInsights.type'), dataIndex: 'type', width: 110 },
+    { title: t('contextInsights.type'), dataIndex: 'type', width: 110, render: (s: string) => typeText(s) },
     {
       title: t('contextInsights.status'),
       dataIndex: 'status',
       width: 90,
       render: (s: string) => (
-        <Tag color={s === 'success' ? 'success' : s === 'fail' ? 'error' : 'default'}>{s || '-'}</Tag>
+        <Tag color={s === 'success' ? 'success' : s === 'fail' ? 'error' : 'default'}>{statusText(s)}</Tag>
       ),
     },
     { title: t('contextInsights.totalMs'), dataIndex: 'total_ms', render: fmtMs },

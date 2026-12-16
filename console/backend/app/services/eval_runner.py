@@ -13,6 +13,7 @@ from typing import Any
 import httpx
 
 from app.core.config import settings
+from app.services.env_reset import reset_case_workspace
 
 DEFAULT_TEMPLATE = """你是一名严格的评测裁判。请根据题目要求和参考答案要点，从以下维度评估模型回答的质量。
 
@@ -1102,6 +1103,8 @@ def run_task_evaluation(
                 treat_human = is_human and not settings.EVAL_FORCE_AUTO_JUDGE
                 runs: list[dict[str, Any]] = []
                 for _ in range(repeats):
+                    # 各テストケース（各試行）の実行前に作業領域の残留物を初期化し、相互干渉を防ぐ
+                    reset_case_workspace()
                     t0 = time.time()
                     if ttype == "concurrency":
                         r = _run_concurrency_task(client, task, model, configs.get(model))

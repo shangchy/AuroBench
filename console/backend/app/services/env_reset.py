@@ -51,6 +51,40 @@ def _unload_ollama_models() -> list[str]:
     return unloaded
 
 
+def reset_case_workspace() -> bool:
+    """各テストケース実行前に作業領域をベースラインへ戻し、残留ファイルを削除する。
+    DB・証跡・Ollama モデルには触れない軽量リセット。
+    """
+    try:
+        repo_root = _repo_root()
+        existing_dirs = []
+        for rel in RESET_DIRS:
+            full = os.path.abspath(os.path.join(repo_root, rel))
+            if os.path.isdir(full) and full.startswith(os.path.abspath(repo_root) + os.sep):
+                existing_dirs.append(rel)
+        if not existing_dirs:
+            return False
+        subprocess.run(
+            ["git", "checkout", "--", *existing_dirs],
+            cwd=repo_root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        subprocess.run(
+            ["git", "clean", "-fd", "--", *existing_dirs],
+            cwd=repo_root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        for rel in existing_dirs:
+            base_dir = os.path.join(repo_root, rel)
+            for root, dirs, _files in os.walk(base_dir):
+                if ".omo" in dirs:
+                    shutil.rmtree(os.path.join(root, ".omo"), ignore_errors=True)
+                    dirs.remove(".omo")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def reset_test_environment(db, user_id: int | None = None) -> dict:
     running = (
         db.query(Evaluation)
