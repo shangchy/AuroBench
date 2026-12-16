@@ -1,0 +1,29 @@
+case=H-01 model=deepseek-v4-pro task=H01-01
+status=success fail_mode=None steps=0
+e2e_ms=4264 tokens_in=103 tokens_out=118
+
+===== 输入数据准备 =====
+任务: Pythonで関数 add(a, b) を書き、2つの数の和を返してください。
+判定要点: ["def", "add", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "add", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: ```python
+def add(a, b):
+    return a + b
+```
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+```python
+def add(a, b):
+    return a + b
+```

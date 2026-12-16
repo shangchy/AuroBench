@@ -1,0 +1,26 @@
+case=H-01 model=deepseek-v4-pro task=H01-09
+status=success fail_mode=None steps=0
+e2e_ms=2448 tokens_in=207 tokens_out=141
+
+===== 输入数据准备 =====
+任务: 参考ファイル（X-02）から「請求書番号」を抽出し、JSON（フィールド名: 請求書番号）で出力してください。欠落は不可です。
+参考文件: documents_ja/extraction/X-02.txt
+判定要点: {"請求書番号": "76327003"}
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: documents_ja/extraction/X-02.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: {"請求書番号": "76327003"}
+
+===== 实施结果物 =====
+rule 1/1｜答案: {"請求書番号": "76327003"}
+
+===== stderr/stdout detail =====
+rule 1/1
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+{"請求書番号": "76327003"}

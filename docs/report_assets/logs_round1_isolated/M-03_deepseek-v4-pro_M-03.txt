@@ -1,0 +1,69 @@
+case=M-03 model=deepseek-v4-pro task=M-03
+status=success fail_mode=None steps=0
+e2e_ms=8166 tokens_in=111 tokens_out=814
+
+===== 输入数据准备 =====
+任务: Python で整数が素数かどうかを判定する関数 is_prime(n) を書き、2 つのテスト例を示してください。
+判定要点: ["def", "is_prime", "return"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["def", "is_prime", "return"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: 以下は、試し割りによる素数判定関数の例です。  
+2 と 3 を先に処理し、あとは 6k ± 1 の形の数だけ調べる最適化をしています。
+
+```python
+def is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n in (2, 3):
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+
+    i = 5
+    while…
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+以下は、試し割りによる素数判定関数の例です。  
+2 と 3 を先に処理し、あとは 6k ± 1 の形の数だけ調べる最適化をしています。
+
+```python
+def is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n in (2, 3):
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+
+    i = 5
+    while i * i <= n:
+        if n % i == 0 or n % (i + 2) == 0:
+            return False
+        i += 6
+
+    return True
+```
+
+テスト例：
+
+```python
+print(is_prime(97))   # True（97 は素数）
+print(is_prime(100))  # False（100 は素数ではない）
+```
+
+出力：
+
+```text
+True
+False
+```
