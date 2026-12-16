@@ -1,0 +1,23 @@
+case=H-01 model=deepseek-v4-pro task=H01-10
+status=success fail_mode=None steps=0
+e2e_ms=6584 tokens_in=111 tokens_out=498
+
+===== 输入数据准备 =====
+任务: 将「合同自 2025 年 4 月 1 日起生效」翻译成日语，数字日期不得改动。
+判定要点: ["2025", "4", "1"]
+
+===== 操作步骤 =====
+1. 调用模型 deepseek-v4-pro 生成回答
+2. 按判定要点自动校验: ["2025", "4", "1"]
+
+===== 实施结果物 =====
+rule 3/3｜答案: 契約は2025年4月1日から発効する。
+
+===== stderr/stdout detail =====
+rule 3/3
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+契約は2025年4月1日から発効する。

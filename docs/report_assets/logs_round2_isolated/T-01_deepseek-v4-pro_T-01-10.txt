@@ -1,0 +1,30 @@
+case=T-01 model=deepseek-v4-pro task=T-01-10
+status=success fail_mode=None steps=0
+e2e_ms=13466 tokens_in=1319 tokens_out=1173
+
+===== 输入数据准备 =====
+任务: 阅读参考文件（术语表与文档 DOC-10），将文档翻译成日语，术语按术语表处理且不得改写。
+参考文件: translation/glossary.csv, translation/documents/DOC-10.txt
+判定要点: ["ログ", "キャッシュ", "バージョン", "アップグレード"]
+数据准备: 由 _inject_files 读取 DATA_ROOT 下文件并拼入 prompt
+
+===== 操作步骤 =====
+1. 读取并注入参考文件: translation/glossary.csv, translation/documents/DOC-10.txt
+2. 调用模型 deepseek-v4-pro 生成回答
+3. 按判定要点自动校验: ["ログ", "キャッシュ", "バージョン", "アップグレード"]
+
+===== 实施结果物 =====
+rule 4/4｜答案: 物流サービス契約
+
+物流サービス契約。双方が協議の上合意し、物流サービス契約におけるログ、キャッシュ、バージョン、アップグレード等の事項について、以下の文書を作成し、その後の履行及び検収の根拠とする。
+
+===== stderr/stdout detail =====
+rule 4/4
+
+===== output (NDJSON) =====
+
+
+===== answer =====
+物流サービス契約
+
+物流サービス契約。双方が協議の上合意し、物流サービス契約におけるログ、キャッシュ、バージョン、アップグレード等の事項について、以下の文書を作成し、その後の履行及び検収の根拠とする。

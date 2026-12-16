@@ -1,0 +1,40 @@
+case=G-01 model=qwen2.5:14b task=TO-01
+status=fail fail_mode=intent_misunderstanding steps=5
+e2e_ms=8853 tokens_in=2050 tokens_out=86
+
+===== 输入数据准备 =====
+任务: 以下の複数ステップの操作を完了し、最終成果物を自動検証可能にしてください：data/numbers.txt（各行に数字が1つ）を読み取り、合計を data/sum.txt に書き込んでください。
+工作目录: D:\workspace\AuroBench\_gencoderepo\tool
+命令: opencode run {prompt} --format json --model litellm/{model}
+校验命令: python scripts/verify_tool.py TO-01（执行时自动解析为可用 Python 解释器）
+数据准备: 任务开始前 git checkout 复位基准仓库
+
+===== 操作步骤 =====
+1. 模型: 遆CW {"name": "todowrite", "arguments": {"todos": [{"content": "data/numbers.txt: 読み込み、各数字の合計を計算する", "priority": "high",…
+2. 校验: python scripts/verify_tool.py TO-01
+
+===== 实施结果物 =====
+verify: FAIL: sum.txt 应为 25
+
+===== stderr/stdout detail =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"step_start","timestamp":1797396703697,"sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","part":{"id":"prt_27d3129cb001uejTeChGnL0lvc","messageID":"msg_27d311974001mFtYdbDyKzEQrO","sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","snapshot":"f9b438c79437afd5cd1038261e76691800752178","type":"step-start"}}
+{"type":"text","timestamp":1797396705087,"sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","part":{"id":"prt_27d3129ce001SIsnjkN05g8b66","messageID":"msg_27d311974001mFtYdbDyKzEQrO","sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","type":"text","text":"遆CW\n{\"name\": \"todowrite\", \"arguments\": {\"todos\": [{\"content\": \"data/numbers.txt: 読み込み、各数字の合計を計算する\", \"priority\": \"high\", \"status\": \"pending\"}, {\"content\": \"sum.txt: 各数字の合計を書き込む\", \"priority\": \"high\", \"status\": \"pending\"}]}}\n</tool_call>","time":{"start":1797396703694,"end":1797396705084}}}
+{"type":"step_finish","timestamp":1797396705251,"sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","part":{"id":"prt_27d312fdb001Nfyino648bMFnC","reason":"stop","snapshot":"f9b438c79437afd5cd1038261e76691800752178","messageID":"msg_27d311974001mFtYdbDyKzEQrO","sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","type":"step-finish","tokens":{"total":2136,"input":2050,"output":86,"reasoning":0,"cache":{"write":0,"read":0}},"cost":0}}
+
+[verify] FAIL: sum.txt 应为 25
+
+
+===== output (NDJSON) =====
+[oh-my-aura] plugin loading...
+[oh-my-aura] plugin loaded successfully
+{"type":"step_start","timestamp":1797396703697,"sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","part":{"id":"prt_27d3129cb001uejTeChGnL0lvc","messageID":"msg_27d311974001mFtYdbDyKzEQrO","sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","snapshot":"f9b438c79437afd5cd1038261e76691800752178","type":"step-start"}}
+{"type":"text","timestamp":1797396705087,"sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","part":{"id":"prt_27d3129ce001SIsnjkN05g8b66","messageID":"msg_27d311974001mFtYdbDyKzEQrO","sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","type":"text","text":"遆CW\n{\"name\": \"todowrite\", \"arguments\": {\"todos\": [{\"content\": \"data/numbers.txt: 読み込み、各数字の合計を計算する\", \"priority\": \"high\", \"status\": \"pending\"}, {\"content\": \"sum.txt: 各数字の合計を書き込む\", \"priority\": \"high\", \"status\": \"pending\"}]}}\n</tool_call>","time":{"start":1797396703694,"end":1797396705084}}}
+{"type":"step_finish","timestamp":1797396705251,"sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","part":{"id":"prt_27d312fdb001Nfyino648bMFnC","reason":"stop","snapshot":"f9b438c79437afd5cd1038261e76691800752178","messageID":"msg_27d311974001mFtYdbDyKzEQrO","sessionID":"ses_d82cee853ffedSSUBNRxDKGUqU","type":"step-finish","tokens":{"total":2136,"input":2050,"output":86,"reasoning":0,"cache":{"write":0,"read":0}},"cost":0}}
+
+
+===== answer =====
+遆CW
+{"name": "todowrite", "arguments": {"todos": [{"content": "data/numbers.txt: 読み込み、各数字の合計を計算する", "priority": "high", "status": "pending"}, {"content": "sum.txt: 各数字の合計を書き込む", "priority": "high", "status": "pending"}]}}
+</tool_call>
