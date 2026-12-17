@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """生成 deepseek-v4-pro 单模型测试报告（日文 Web 控制台 + 真实界面截图）。
 
-- 评测：eval 33(軸6) / 34(軸1) / 35(軸3) / 36(軸4) / 37(軸5) / 38(S07)
+- 評価対象：軸1（M-01〜M-06）、軸2（P-01/P-02）、軸3（G-01/G-02）、軸4（H-01〜H-03）、軸5（T-01〜T-04）、軸6（C-01〜C-06）、共通（E-01〜E-04）の全27ケース
+- 注：S07 実現可能性検証（F-01〜F-10）は既存ケースと重複するため 2026-12-17 に対象から除外
 - P-01：方式確認（SaaS deepseek-v4-pro vs ローカル deepseek-r1:14b、同モデル・同量子化条件なし）。
 - P-02：ローカルスループットと並列性（deepseek-r1:14b、並列度1/2/4×各10回）。
 - G-01/G-02：方式確認（qwen2.5:7b / qwen2.5:14b）。
@@ -156,7 +157,7 @@ CRIT_JA = {
 # P-03 は最新 01_テストケースに存在しないため、P-02 に統合する。
 CASES_JA = []
 for _cid, _axis, _scene, _typ, _crit, _ds_id, _prefixes in base.CASES:
-    if _cid == "P-03":
+    if _cid in ("P-03", "S07"):
         continue
     if _cid == "P-02":
         _scene = "本地吞吐与并发"
@@ -225,7 +226,6 @@ def load_db():
             (5, "軸4 実装-dsv4pro-日本語データ"),
             (6, "軸5 翻訳-dsv4pro-日本語データ"),
             (7, "軸6 コーディング-dsv4pro-日本語データ"),
-            (8, "S07 実現可能性-dsv4pro-日本語データ"),
         ]:
             ev = _find_eval(base_name)
             if ev:
@@ -580,15 +580,10 @@ SUMMARY_PLAN = [
      "κ 0.6以上、不一致は3人目が裁定",
      "人評価", "-", "キャリブレーション表（データなし）", "6", "高", "②", "業務側"),
     ("E-04", "共通", "データ品質チェック",
-     "runs.jsonl（eval 43〜49）",
+     "runs.jsonl（第1〜3回の評価結果）",
      "統計スクリプトを実行し「データ品質の警告」を確認する",
      "重複ID=0・未分類の失敗=0・通貨が一致",
      "スクリプトチェック", "1", "evidence/eval_43〜49 の checks 出力", "2", "高", "各フェーズ", "技術側"),
-    ("S07", "S07 実現可能性", "実現可能性検証（F01〜F10）",
-     "日本語 Retrieval 文書（documents_ja/retrieval/R-04.txt 等）、質問10件（F-01〜F-10）",
-     "質問に回答し出典（ファイル名＋段落）を示す",
-     "成功率 ≥80% で Go 判定",
-     "自動判定（expected 一致）＋人工レビュー要", "1", "evidence/eval_48", "10", "中", "⑤", "技術側"),
 ]
 
 SUMMARY_BUILTIN_NOTES = {
@@ -1418,8 +1413,8 @@ def make_method_sheet(ws, evals, datasets, extra):
     for i, h in enumerate(["軸", "評価ID", "データセット", "結果"]):
         set_cell(ws, row, 2 + i, h, LABEL_FONT)
     row += 1
-    axis_names = {2: "軸1 モデル", 4: "軸3 世代", 5: "軸4 実装", 6: "軸5 翻訳", 7: "軸6 コーディング", 8: "S07 実現可能性"}
-    for ds_id in [2, 4, 5, 6, 7, 8]:
+    axis_names = {2: "軸1 モデル", 4: "軸3 世代", 5: "軸4 実装", 6: "軸5 翻訳", 7: "軸6 コーディング"}
+    for ds_id in [2, 4, 5, 6, 7]:
         if ds_id == 4 and extra.get("g"):
             evg = extra["g"]
             its = (evg.result or {}).get("items", [])
@@ -1505,7 +1500,7 @@ def make_logs_sheet(ws, evals, extra):
     for i, h in enumerate(["軸", "モデル", "タスク", "状態", "失敗モード", "ステップ数", "所要時間(ms)"]):
         set_cell(ws, row, 1 + i, h, LABEL_FONT)
     row += 1
-    names = {2: "軸1", 4: "軸3", 5: "軸4", 6: "軸5", 7: "軸6", 8: "S07"}
+    names = {2: "軸1", 4: "軸3", 5: "軸4", 6: "軸5", 7: "軸6"}
     for ds_id, ev in sorted(evals.items()):
         if ds_id == 4 and extra.get("g"):
             continue  # 軸3 は方式確認 eval 52 を下で出力
